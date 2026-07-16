@@ -1,0 +1,93 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Titlepage %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newgeometry{margin=1in}
+
+\begin{titlepage}
+\makeatletter
+\centering
+
+%------------------------------------------------
+% Logos + addresses side by side
+%------------------------------------------------
+\begin{minipage}[t]{0.45\textwidth}
+    \centering
+    \includegraphics[width=5cm]{images/RPTU-Logo-RGB-trimmed.png}
+    \vspace{1cm}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.45\textwidth}
+    \centering
+    \includegraphics[width=5cm]{images/dfki_logo-trimmed.png}
+    \vspace{1cm}
+\end{minipage}
+
+\vspace{2cm}
+
+%------------------------------------------------
+% Title information
+%------------------------------------------------
+{\scshape\LARGE \@title \par}
+
+\vspace{2cm}
+
+{\bfseries \thesisType's Thesis \par}
+
+\vspace{1cm}
+
+{by \par}
+
+\vspace{1cm}
+
+{\Large\itshape \@author \par}
+
+\vspace{1cm}
+
+{\@date \par}
+
+\vspace{2cm}
+%\vspace*{\fill}
+
+%---------------------------------------------
+% Addresses
+%--------------------------------------------
+
+\begin{minipage}[t]{0.45\textwidth}
+    \centering
+    {\small
+    RPTU University Kaiserslautern-Landau\\
+    Department of Computer Science\\
+    67663 Kaiserslautern\\
+    Germany
+    }
+    \vspace{2cm}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.45\textwidth}
+    \centering
+	{\small
+    German Research Center for Artificial Intelligence (DFKI)\\
+    67663 Kaiserslautern\\
+    Germany
+    }
+    \vspace{2cm}
+\end{minipage}
+
+%------------------------------------------------
+% Examiners
+%------------------------------------------------
+\vspace{1cm}
+
+\begin{center}
+\begin{tabular}{ll}
+\textbf{First Examiner:}  & \examinerA \\
+\textbf{Second Examiner:} & \examinerB
+\end{tabular}
+\end{center}
+
+
+
+\makeatother
+\end{titlepage}
+
+\restoregeometry
