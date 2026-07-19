@@ -34,7 +34,7 @@ To overcome the locality bias of \gls{cnn}, a novel \gls{vit} architecture was i
 \subsection{Vision Transformer Architecture}
 \label{chap:vision-transformer-architecture}
 
-In \gls{vit}, each image is treated as a sequence of patches similar to a token in \gls{nlp}. And each patch is linearly embedded and combined with a positional encoding and learnable class token, then the entire sequence is processed by self-attention and feedforward blocks. This setup leads the model to learn the relationships across the whole image and not only local relationships. In Vision Transformer, the Transformer encoder is the main part of the Vision Transformer. As shown in the Figure \ref{chap:vision-transformers}, it consists of $L$ alternating layers of the \gls{msa} and \gls{mlp} blocks. \gls{ln} is applied before every \gls{msa} and \gls{mlp} block. Residual connections are applied after each block, \citep{vaswaniAttentionAllYou2023, dosovitskiyImageWorth16x162021a}. 
+In \gls{vit}, each image is treated as a sequence of patches similar to a token in \gls{nlp}. And each patch is linearly embedded and combined with a positional encoding and learnable class token, then the entire sequence is processed by self-attention and feedforward blocks. This setup leads the model to learn the relationships across the whole image and not only local relationships. In Vision Transformer, the Transformer encoder is the main part of the Vision Transformer. As shown in Figure \ref{chap:vision-transformers}, it consists of $L$ alternating layers of the \gls{msa} and \gls{mlp} blocks. \gls{ln} is applied before every \gls{msa} and \gls{mlp} block. Residual connections inspired by \citet{heDeepResidualLearning2015} are applied after each block \citep{vaswaniAttentionAllYou2023, dosovitskiyImageWorth16x162021a}. 
 
 \begin{figure}[h]
     \centering
@@ -119,7 +119,7 @@ Relative to \glspl{cnn}, \gls{vit} has very few image-specific biases. The only 
 
 \subsection{Vision Transformer Variants}
 
-In \citet{dosovitskiyImageWorth16x162021a} paper, mainly three \gls{vit} model variants, ViT-Base (ViT-B), ViT-Large (ViT-L), and ViT-Huge (ViT-H) are presented. Later \citet{touvronTrainingDataefficientImage2021} introduce DeiT-Tiny and DeiT-S models, which are simply scaled-down versions of the original \gls{vit} architecture. For simplicity from now onwards, we will refer to DeiT-Tiny as ViT-Tiny (ViT-Ti) and DeiT-Small as ViT-Small (ViT-S). Table \ref{tab:vit-variants} summarizes the architectural configurations of the commonly used \gls{vit} variants.  
+In \citet{dosovitskiyImageWorth16x162021a} paper, mainly three \gls{vit} model variants, ViT-Base (ViT-B), ViT-Large (ViT-L), and ViT-Huge (ViT-H) are presented. Later \citet{touvronTrainingDataefficientImage2021} introduce DeiT-Tiny and DeiT-S models, which are scaled-down versions of the original \gls{vit} architecture. For simplicity from now onwards, we will refer to DeiT-Tiny as ViT-Tiny (ViT-Ti) and DeiT-Small as ViT-Small (ViT-S). Table \ref{tab:vit-variants} summarizes the architectural configurations of the commonly used \gls{vit} variants.  
 
 \begin{table}[ht]
 \centering
@@ -147,10 +147,11 @@ Smaller models like ViT-Ti or ViT-S have fewer model parameters and can be train
 
 As we have seen in Chapter \ref{chap:vision-transformer-architecture}, relative to \glspl{cnn}, \glspl{vit} requires bigger datasets for training. But building massive, diverse image datasets is a very challenging task, which involves challenges like query noise, semantic ambiguity, annotation noise, and selection bias, etc. \citep{dengImageNetLargeScaleHierarchical, russakovskyImageNetLargeScale2015}. To increase effective data diversity without collecting new samples, researchers use a technique called \textit{data augmentation}. Data augmentation is a technique to artificially increase the diversity and size of the training dataset by creating modified versions of the image samples in the training set. So that at each training epoch, the model sees a different version of the same image, and instead of memorizing the image, it learns the general pattern in the image and makes predictions based on that. 
 
-In this chapter, we will see some widely used augmentation types, \gls{vit} specific augmentations, limits of the traditional augmentations, as well as a brief introduction to regularization.
+In this chapter, we will see some widely used data augmentations, \gls{vit} specific augmentations, limitations of the traditional augmentations, as well as a brief introduction to regularization.
 
 
 \subsection{Traditional Data Augmentations}
+\label{chap:traditional-data-augmentations}
 
 Traditional data augmentations are generally grouped into five families: geometric, color, occlusion-based, mixing-based, and policy-search-based. In this chapter, we will discuss all of them one by one. 
 
@@ -160,6 +161,16 @@ Under color space augmentations come \textit{brightness} and \textit{contrast ad
 
 Occlusion-based augmentations intentionally hide or block some parts of the image during training to simulate real-world situations. \textit{Cutout} (masking out fixed-size square regions \citep{devriesImprovedRegularizationConvolutional2017}) and \textit{random erasing} (replacing random rectangular regions with constant color, random values, or noise \citep{zhongRandomErasingData2017}) are two popular occlusion-based augmentation techniques.
 
+Unlike the above mentioned augmentation techniques, which work with one image at a time, mixing-based augmentations like \textit{mixup} (creating a new image by taking a weighted average of two images \citep{zhangMixupEmpiricalRisk2018}) and \textit{cutmix} (pasting a patch from one image into another \citep{yunCutMixRegularizationStrategy2019}) combine information from two images during training and change their labels accordingly. These mixing-based augmentations encourage smoother decision boundaries, better generalization, and improved calibration. 
+
+Policy-based augmentations are advance automatically learned augmentations where a policy specifies which augmentation to apply, in which magnitude and with what probability and intensity. \textit{AutoAugment} \citep{cubukAutoAugmentLearningAugmentation2019} and \textit{RandAugment} \citet{cubukRandAugmentPracticalAutomated2019} are two of the widely used policy-based augmentation techniques. AutoAugment uses reinforcement learning on validation dataset to search the best augmentation policy and then learned policy is used to train the final model. In RandAugment instead of using policy search only two hyperparameters $N$ and $M$ are used. It chooses $N$ many augmentations and applies all of them with $M$ magnitude. This augmentation gives comparable performance to AutoAugment without expensive search.    
+
+
+\subsection{Vision Transformer Specific Augmentations}
+\label{chap:vision-transformer-specific-augmentations}
+
+Since \glspl{vit} have to learn spatial invariances from data, data augmentation is the neccessity for them. Before the work of \citet{touvronTrainingDataefficientImage2021}, \glspl{vit} were believed to require hundreds of millions of images to train. They were trained on datasets like JFT-300M and ImageNet-21k. The training configuration and data augmentations used by \citet{touvronTrainingDataefficientImage2021} made \glspl{vit} trainable on the relatively smaller datasets like ImageNet-1k alone. As main data augmentations, \citet{touvronTrainingDataefficientImage2021} use RandAugment on each image and then apply MixUp or CutMix to the pairs of the images. But originally RandAugment was designed by searching augementation policy for \glspl{cnn} and since \glspl{vit} process images differently, this augmentation policy could be architecturally mismatch. To address this, in later work they replace RandAugment with \textit{3-Augment} policy, where one randomly selected augmentation from grayscale, solarization, and Guassian blur is applied to the image \citep{touvronDeiTIIIRevenge2022}. This replacement made the augmentation pipeline simpler while maintaining or improving performance for \glspl{vit}. For example, DeiT III-B model trained on ImageNet-1k dataset,  achieves $84.5\%$ top-1 accuracy, which outperforms original DeiT-B ($81.8\%$) while matching the accuracy reported for ViT-B/16 models trained on ImageNet-21k (approx. $84-84.6\%$) \citep{touvronTrainingDataefficientImage2021, touvronDeiTIIIRevenge2022,dosovitskiyImageWorth16x162021a}. Since then these data augmentation configurations have became the state-of-the-art default \gls{vit} augmentations.
+
 
 \subsection{Regularization}
 
@@ -167,14 +178,17 @@ TODO
 
 \subsection{Limits of Traditional Augmentations}
 
-TODO
+Altough data augmentation techniques described in chapters \ref{chap:traditional-data-augmentations} and \ref{chap:vision-transformer-specific-augmentations} compensate the requirement of more data to some extent, they have some limitations. All of these mentioned augmentations share one structural property, either they operate completely on a single image or they mix multiple images. But the augmented image is always "pixel-level" modified image and not "composition-level" modified image. Therefore semantic composition of the image, such as object-background correlation remains the same. Additionally, these conventional augmentation techniques do not reduce the background bias. Even a aggresive mixing method like CutMix pastes a patch cut from a one full image onto another image, but this does not change the underlying image composition \citep{yunCutMixRegularizationStrategy2019}. This contraint is important because it is documented, independent source of model bias. We discuss this in great detail in chapter \ref{chap:foreground-background-bias-in-vision-models}. These traditional augmentations increase diversity through geometric and photometric transformations. But they cannot generate new scenes, new context, and new object-background combinations, which leads to limited data diversity. These traditional augmentations are mainly designed to improve model accuracy and not to mitigate the dataset biases. 
+
+To address this issues, a novel \textit{ForAug} augmentation technique is introduced by \citet{nauenForAugRecombiningForegrounds2025b}, which is specifically desinged to operate at composition level, by segmenting foregrounds from backgrounds before training and recombining them during training, resulting in very diverse training sample pool. In chapter \ref{chap:related-work} we discuss this method in more detail. 
+
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Neural Scaling Laws}
 
-
-Neural scaling laws are empirical relationships between loss \textit{(L)}, model parameter count \textit{(N)}, dataset size \textit{(D)}, and compute \textit{(C)}. In this section, we will mainly discuss the foundations of neural scaling and the progress made in the neural scaling research area in the \gls{nlp} and computer vision domains.
+Augmentation is a one way to increase effective data diversity, but it does not change the underlying dataset size in the sense scaling laws measure. Neural scaling laws are empirical relationships between loss \textit{(L)}, model parameter count \textit{(N)}, dataset size \textit{(D)}, and compute \textit{(C)}. In this section, we will mainly discuss the foundations of neural scaling and the progress made in the neural scaling research area in the \gls{nlp} and computer vision domains.
 
 
 \subsection{Scaling in Natural Language Processing}
@@ -225,6 +239,8 @@ TODO
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Foreground-Background Bias in Vision Models}
+\label{chap:foreground-background-bias-in-vision-models}
+
 TODO
 
 
