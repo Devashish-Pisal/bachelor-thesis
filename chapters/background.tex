@@ -1,14 +1,14 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Background} 
 
-This chapter provides a theoretical foundation for understanding the methods and experiment design choices made in this thesis. It covers topics like foundations of supervised learning, vision Transformer architecture, data augmentation, and comparison of \glspl{cnn} with \glspl{vit}. Additionally, in this section, we also give a brief overview of the neural scaling research area in natural language processing as well as the computer vision domain. 
+This chapter provides a theoretical foundation for understanding the methods and experiment design choices made in this thesis. It covers topics like foundations of supervised learning, vision Transformer architecture, traditional and \gls{vit} specific data augmentations, and comparison of \glspl{cnn} with \glspl{vit}. Additionally, in this section, we also give a brief overview of the neural scaling research area in \gls{nlp} as well as the \gls{cv} domain. 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 \section{Supervised Learning for Image Classification}
 
-Supervised learning is one of the most widely used paradigms in machine learning, particularly for image classification tasks. This section introduces the basic principles of supervised learning in the computer vision domain, the role and importance of datasets, and the historical dominance and limitations of \gls{cnn}. 
+Supervised learning is one of the most widely used paradigms in machine learning, particularly for image classification tasks. This section introduces the basic principles of supervised learning in the \gls{cv} domain, the role and importance of datasets, and the historical dominance and limitations of \gls{cnn}. 
 
 \subsection{Fundamentals of Supervised Learning}
 
@@ -19,7 +19,7 @@ To train the models and evaluate the generalization, data in most setup typicall
 
 \subsection{Convolutional Neural Networks}
 
-Before the introduction of Vision Transformers, the computer vision field was mostly dominated by \glspl{cnn} for large-scale image recognition tasks. During that period, various \gls{cnn} architectures were introduced. The ImageNet dataset \citep{dengImageNetLargeScaleHierarchical} and the \gls{ilsvrc} \citep{russakovskyImageNetLargeScale2015} played a key role by providing diverse training samples and a standardized benchmark to evaluate these different model architectures. The success of the AlexNet in \gls{ilsvrc}-2012 has shown the effectiveness of the deep \glspl{cnn} \citep{krizhevskyImageNetClassificationDeep2017a}, which led to the more advanced architectures such as ResNet \citep{heDeepResidualLearning2015}. But \glspl{cnn} have some limitations. They have inductive biases such as locality (each feature depends only on its small neighborhood) and translation equivariance (the pattern can appear anywhere in the image), \citep{dosovitskiyImageWorth16x162021a}. Because of these biases, \glspl{cnn} are efficient to train, and they are very effective in many vision tasks. However, \glspl{cnn} with only local receptive fields can fail to capture long-range global context relationships in the image. For example, \citet{krizhevskyImageNetClassificationDeep2017a} claim that \glspl{cnn} do not capture global dependencies unless they are architecturally deepened by adding more layers to the network. As the number of layers increases, each layer sees a larger and larger region of the image, because each layer combines information from the previous layers. But this can lead to slow convergence because more layers introduce more model parameters, which makes optimization harder, and each training iteration requires more computation. Adding more layers can also introduce overfitting, because larger models have greater capacity, so they are more prone to memorize the training dataset rather than generalize on it.
+Before the introduction of Vision Transformers, the \gls{cv} field was mostly dominated by \glspl{cnn} for large-scale image recognition tasks. During that period, various \gls{cnn} architectures were introduced. The ImageNet dataset \citep{dengImageNetLargeScaleHierarchical} and the \gls{ilsvrc} \citep{russakovskyImageNetLargeScale2015} played a key role by providing diverse training samples and a standardized benchmark to evaluate these different model architectures. The success of the AlexNet in \gls{ilsvrc}-2012 has shown the effectiveness of the deep \glspl{cnn} \citep{krizhevskyImageNetClassificationDeep2017a}, which led to the more advanced architectures such as ResNet \citep{heDeepResidualLearning2015}. But \glspl{cnn} have some limitations. They have inductive biases such as locality (each feature depends only on its small neighborhood) and translation equivariance (the pattern can appear anywhere in the image), \citep{dosovitskiyImageWorth16x162021a}. Because of these biases, \glspl{cnn} are efficient to train, and they are very effective in many vision tasks. However, \glspl{cnn} with only local receptive fields can fail to capture long-range global context relationships in the image. For example, \citet{krizhevskyImageNetClassificationDeep2017a} claim that \glspl{cnn} do not capture global dependencies unless they are architecturally deepened by adding more layers to the network. As the number of layers increases, each layer sees a larger and larger region of the image, because each layer combines information from the previous layers. But this can lead to slow convergence because more layers introduce more model parameters, which makes optimization harder, and each training iteration requires more computation. Adding more layers can also introduce overfitting, because larger models have greater capacity, so they are more prone to memorize the training dataset rather than generalize on it.
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -28,7 +28,7 @@ Before the introduction of Vision Transformers, the computer vision field was mo
 \label{chap:vision-transformers}
 
 
-To overcome the locality bias of \gls{cnn}, a novel \gls{vit} architecture was introduced by \citet{dosovitskiyImageWorth16x162021a} by applying the standard \gls{nlp} Transformer encoder to images. In this Chapter, we discuss the in-depth \gls{vit} architecture, a brief comparison between \gls{vit} and \gls{cnn}, and some of the most common \gls{vit} variants used in computer vision research. 
+To overcome the locality bias of \gls{cnn}, a novel \gls{vit} architecture was introduced by \citet{dosovitskiyImageWorth16x162021a} by applying the standard \gls{nlp} Transformer encoder to images. In this Chapter, we discuss the in-depth \gls{vit} architecture, a brief comparison between \gls{vit} and \gls{cnn}, and some of the most common \gls{vit} variants used in \gls{cv} research. 
 
 
 \subsection{Vision Transformer Architecture}
@@ -188,7 +188,7 @@ To address this issues, a novel \textit{ForAug} augmentation technique is introd
 
 \section{Neural Scaling Laws}
 
-Augmentation is a one way to increase effective data diversity, but it does not change the underlying dataset size in the sense scaling laws measure. Neural scaling laws are empirical relationships between loss \textit{(L)}, model parameter count \textit{(N)}, dataset size \textit{(D)}, and compute \textit{(C)}. In this section, we will mainly discuss the foundations of neural scaling and the progress made in the neural scaling research area in the \gls{nlp} and computer vision domains.
+Augmentation is a one way to increase effective data diversity, but it does not change the underlying dataset size in the sense scaling laws measure. Neural scaling laws are empirical relationships between loss \textit{(L)}, model parameter count \textit{(N)}, dataset size \textit{(D)}, and compute \textit{(C)}. In this section, we will mainly discuss the foundations of neural scaling and the progress made in the neural scaling research area in the \gls{nlp} and \gls{cv} domains.
 
 
 \subsection{Scaling in Natural Language Processing}
@@ -231,10 +231,21 @@ To find an optimal trade-off between model size and data, \citet{hoffmannTrainin
 
 \subsection{Scaling in Computer Vision}
 
-TODO
+As presented in section \ref{chap:vision-transformer-architecture}, \glspl{vit} import Transformer encoder as it as from \gls{nlp} Transformer. Because of that, a natural question arises, whether scaling laws transfer unchanged from \gls{nlp} to the \gls{cv}. In this section we answer that question by outlining the progress made in \gls{cv} scaling laws.  
+
+To study the scaling behavior of \glspl{vit}, \citet{zhaiScalingVisionTransformers2022a} varied the model size $(N)$, dataset size $(D)$, and compute $(C)$ analogous to the scaling law studies conducted for \glspl{llm} and derived their relationship with error rate $(E)$. They trained multiple \gls{vit} variants such as ViT-Ti, ViT-S, ViT-B, ViT-L, and ViT-G (their scaled-up version of original \gls{vit} architecture with 2B parameters) on different datasets, which contains image samples up to 3B and 
+as error rate they use primarily ImageNet finetune error rate and ImageNet 10-shot error rate. \citet{zhaiScalingVisionTransformers2022a} found out that similar to \gls{nlp} in \gls{cv} scaling laws follow a power law. One of the emperically fitted scaling equation they gave, is as follows:
+
+\begin{equation}
+    E = 0.09 + 0.26(C + 0.01)^{-0.35}.
+    \label{eq:bg-scaling-eq-6}
+\end{equation}
+
+Above equation \ref{eq:bg-scaling-eq-6} is an relationship between ImageNet finetune error rate and compute, where $0.09$ is minimum achievable error, $0.26$ is scaling coefficient, $0.01$ is offset introduced to improve the fit, and $-0.35$ is the scaling exponent. The scaling exponent is negative, it means increasing compute reduces error rate predictably. For example by doubling the training compute and taking $9\%$ irreducible error into account, the reducible portion of the error rate is descreased by $21.5\%$ \citep{zhaiScalingVisionTransformers2022a}. 
 
 
-
+Although the main underlying scaling principles between \gls{nlp} and \gls{cv} are same, but still the scaling laws don't transfer cleanly. In early \gls{nlp} scaling work \citep{kaplanScalingLawsNeural2020b} it is assumed that huge text corpus is available for training and most attention was given to the model parameters and compute. Unlike \gls{nlp}, in \gls{cv} there are very few large datasets and creating new \gls{cv} datasets is very expensive tasks. Due to these contraints we observe a \textit{double saturation} problem in \gls{cv} scaling. The performance can be saturated by two different reasons.
+First due to \textit{model-size saturation}, meaning that with fixed amount of data, increasing model size eventually stops improving model performance because model has enough capacity to fit the all information present in the fixed dataset. And then in order to improve the performance further one must increase the data. And Second due to \textit{data saturation}, meaning that for a fixed model, adding more data either stops improving model or yields diminishing returns because model is not sufficiently large enough to exploit all additional information. Therefore, scaling only one dimension is inefficient. Model size and dataset size must be scaled together \citep{zhaiScalingVisionTransformers2022a}. But none of the reviewed \gls{cv} scaling literature treats image composition as a one of the scaling axis. They treat dataset size a homogenous composition. We discuss this topic further in chapter \ref{chap:problem-framing-and-research-gap}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -249,7 +260,7 @@ TODO
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\section{Problem Framing \& Research Gap}
-TODO
+\section{Problem Framing and Research Gap}
+\label{chap:problem-framing-and-research-gap}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
