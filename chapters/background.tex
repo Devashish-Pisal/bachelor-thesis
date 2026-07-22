@@ -1,14 +1,19 @@
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Background} 
 
 This chapter provides a theoretical foundation for understanding the methods and experiment design choices made in this thesis. It covers topics like foundations of supervised learning, vision Transformer architecture, traditional and \gls{vit} specific data augmentations, and comparison of \glspl{cnn} with \glspl{vit}. Additionally, in this section, we also give a brief overview of the neural scaling research area in \gls{nlp} as well as the \gls{cv} domain. 
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Supervised Learning for Image Classification}
-
 Supervised learning is one of the most widely used paradigms in machine learning, particularly for image classification tasks. This section introduces the basic principles of supervised learning in the \gls{cv} domain, the role and importance of datasets, and the historical dominance and limitations of \gls{cnn}. 
+
+%====================================================================================================
 
 \subsection{Fundamentals of Supervised Learning}
 
@@ -16,25 +21,30 @@ In supervised learning, models are trained on labeled datasets to map the input 
 
 To train the models and evaluate the generalization, data in most setup typically divided into three subsets, namely training, validation, and testing datasets. The model is trained on the training dataset, tuned on the validation dataset, and evaluated on the testing dataset, which is completely unseen data by the model. Good generalization means that the model performs well on the train as well as the test dataset. If the model performs well only on the training set and not on the test dataset, then the model is \textit{overfitting} and does not generalize well.  Modern practice emphasizes mitigating overfitting via regularization or data augmentation so that performance on the test set reflects true generalization. But excessive regularization and data augmentation can also lead to the \textit{underfitting} problem, where the model fails to capture the underlying general pattern and performs very poorly on training as well as the test dataset. Hence, these techniques should be tuned to avoid underfitting as well as overfitting. 
 
+%====================================================================================================
 
 \subsection{Convolutional Neural Networks}
 
 Before the introduction of Vision Transformers, the \gls{cv} field was mostly dominated by \glspl{cnn} for large-scale image recognition tasks. During that period, various \gls{cnn} architectures were introduced. The ImageNet dataset \citep{dengImageNetLargeScaleHierarchical} and the \gls{ilsvrc} \citep{russakovskyImageNetLargeScale2015} played a key role by providing diverse training samples and a standardized benchmark to evaluate these different model architectures. The success of the AlexNet in \gls{ilsvrc}-2012 has shown the effectiveness of the deep \glspl{cnn} \citep{krizhevskyImageNetClassificationDeep2017a}, which led to the more advanced architectures such as ResNet \citep{heDeepResidualLearning2015}. But \glspl{cnn} have some limitations. They have inductive biases such as locality (each feature depends only on its small neighborhood) and translation equivariance (the pattern can appear anywhere in the image), \citep{dosovitskiyImageWorth16x162021a}. Because of these biases, \glspl{cnn} are efficient to train, and they are very effective in many vision tasks. However, \glspl{cnn} with only local receptive fields can fail to capture long-range global context relationships in the image. For example, \citet{krizhevskyImageNetClassificationDeep2017a} claim that \glspl{cnn} do not capture global dependencies unless they are architecturally deepened by adding more layers to the network. As the number of layers increases, each layer sees a larger and larger region of the image, because each layer combines information from the previous layers. But this can lead to slow convergence because more layers introduce more model parameters, which makes optimization harder, and each training iteration requires more computation. Adding more layers can also introduce overfitting, because larger models have greater capacity, so they are more prone to memorize the training dataset rather than generalize on it.
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Vision Transformer}
 \label{chap:vision-transformers}
 
-
 To overcome the locality bias of \gls{cnn}, a novel \gls{vit} architecture was introduced by \citet{dosovitskiyImageWorth16x162021a} by applying the standard \gls{nlp} Transformer encoder to images. In this Chapter, we discuss the in-depth \gls{vit} architecture, a brief comparison between \gls{vit} and \gls{cnn}, and some of the most common \gls{vit} variants used in \gls{cv} research. 
 
+%====================================================================================================
 
 \subsection{Vision Transformer Architecture}
 \label{chap:vision-transformer-architecture}
 
-In \gls{vit}, each image is treated as a sequence of patches similar to a token in \gls{nlp}. And each patch is linearly embedded and combined with a positional encoding and learnable class token, then the entire sequence is processed by self-attention and feedforward blocks. This setup leads the model to learn the relationships across the whole image and not only local relationships. In Vision Transformer, the Transformer encoder is the main part of the Vision Transformer. As shown in Figure \ref{chap:vision-transformers}, it consists of $L$ alternating layers of the \gls{msa} and \gls{mlp} blocks. \gls{ln} is applied before every \gls{msa} and \gls{mlp} block. Residual connections inspired by \citet{heDeepResidualLearning2015} are applied after each block \citep{vaswaniAttentionAllYou2023, dosovitskiyImageWorth16x162021a}. 
+In \gls{vit}, each image is treated as a sequence of patches similar to a token in \gls{nlp}. And each patch is linearly embedded and combined with a positional encoding and learnable class token, then the entire sequence is processed by self-attention and feedforward blocks. This setup leads the model to learn the relationships across the whole image and not only local relationships. In Vision Transformer, the Transformer encoder is the main part of the Vision Transformer. As shown in \Cref{fig:vit-architecture}, it consists of $L$ alternating layers of the \gls{msa} and \gls{mlp} blocks. \gls{ln} is applied before every \gls{msa} and \gls{mlp} block. Residual connections inspired by \citet{heDeepResidualLearning2015} are applied after each block \citep{vaswaniAttentionAllYou2023, dosovitskiyImageWorth16x162021a}. 
 
 \begin{figure}[h]
     \centering
@@ -42,7 +52,6 @@ In \gls{vit}, each image is treated as a sequence of patches similar to a token 
     \caption{Overview of the \gls{vit} architecture (left) and the Transformer Encoder (right) taken from \citet{dosovitskiyImageWorth16x162021a}. The input image is divided into patches, linearly embedded, combined with positional and class embedding, and fed to the L layers of the Transformer encoder. For classification, the final representation of the class token is used.}
     \label{fig:vit-architecture}
 \end{figure}
-
 
 To process the input image $x \in \mathbb{R}^{H \times W \times C}$, it is divided into multiple patches of size $P \times P$ and whole image is reshaped into a flattened 2D patches $x_p \in \mathbb{R}^{N \times (P^{2}.C)}$. Here $(H, W)$ is the resolution of the original image, $(P, P)$ is the resolution of one patch, and C is the number of channels in the image. After that, we get $N = HW/P^{2}$ many patches. For example, an image sample from the ImageNet-1K dataset with resolution $224 \times 224$ will be divided into $14 \times 14$ patches, each $16 \times 16$ pixels. These patches are mapped to the constant latent vector size $D$ using a trainable linear projection.  A learnable classification token, which represents the class label, is prepended to the patch embeddings sequence so the Transformer can learn the relation between the classification token and the image, denoted as $z_0^{0} = x_{class}$. At the output, this specific token is denoted as $z_{L}^0$. \citep{dosovitskiyImageWorth16x162021a} 
 
@@ -56,7 +65,6 @@ As the Transformer has no inherent notion of 2D position, a learnable (1D) posit
 Where $E \in \mathbb{R}^{(P^2.C) \times D},\ \ E_{pos} \in \mathbb{R}^{(N+1) \times D}.$
 
 In the Transformer encoder \gls{msa} block, the \gls{sa} mechanism for multiple heads takes place, which lets each image patch selectively focus on the most relevant patches in the image to build a better feature representation. Mathematically, single-head \gls{sa} is defined as follows. 
-
 
 \begin{equation}
     [q,k,v] = zU_{qkv}
@@ -72,7 +80,6 @@ In the Transformer encoder \gls{msa} block, the \gls{sa} mechanism for multiple 
     A \in \mathbb{R}^{N \times N}
     \label{eq:vit3}
 \end{equation}
-
 
 \begin{equation}
     SA(z) = Av
@@ -112,14 +119,15 @@ The final image classification is performed entirely on the current state of the
     \label{eq:vit8}
 \end{equation}
 
-The above equations ~(\ref{eq:vit1})--(\ref{eq:vit8}) are reproduced from \citet{dosovitskiyImageWorth16x162021a}. 
+The above Equations ~(\ref{eq:vit1})--(\ref{eq:vit8}) are reproduced from \citet{dosovitskiyImageWorth16x162021a}. 
 
 Relative to \glspl{cnn}, \gls{vit} has very few image-specific biases. The only locality bias they have is the patch splitting itself; within the Transformer, locality and equivariance are not enforced. As the \gls{vit} paper notes, "in \gls{vit}, only \gls{mlp} layers are local and translationally equivariant, while the self-attention layers are global". It means that, except for patch extraction, all other spatial relations must be learned from the data, \citep{dosovitskiyImageWorth16x162021a}. \gls{vit} can learn arbitrary dependencies. With enough training data, \glspl{vit} have shown very strong performance compared to \glspl{cnn}. For instance, A \gls{vit} model pretrained on large datasets achieved excellent results compared to convolutional networks on ImageNet and CIFAR benchmarks \citep{dosovitskiyImageWorth16x162021a}. But with limited data, \gls{vit} may not generalize as well as \gls{cnn}. Hence, \glspl{vit} require more data and more regularization than \glspl{cnn} to reach their peak performance.
 
+%====================================================================================================
 
 \subsection{Vision Transformer Variants}
 
-In \citet{dosovitskiyImageWorth16x162021a} paper, mainly three \gls{vit} model variants, ViT-Base (ViT-B), ViT-Large (ViT-L), and ViT-Huge (ViT-H) are presented. Later \citet{touvronTrainingDataefficientImage2021} introduce DeiT-Tiny and DeiT-S models, which are scaled-down versions of the original \gls{vit} architecture. For simplicity from now onwards, we will refer to DeiT-Tiny as ViT-Tiny (ViT-Ti) and DeiT-Small as ViT-Small (ViT-S). Table \ref{tab:vit-variants} summarizes the architectural configurations of the commonly used \gls{vit} variants.  
+In \citet{dosovitskiyImageWorth16x162021a} paper, mainly three \gls{vit} model variants, ViT-Base (ViT-B), ViT-Large (ViT-L), and ViT-Huge (ViT-H) are presented. Later \citet{touvronTrainingDataefficientImage2021} introduce DeiT-Tiny and DeiT-S models, which are scaled-down versions of the original \gls{vit} architecture. For simplicity from now onwards, we will refer to DeiT-Tiny as ViT-Tiny (ViT-Ti) and DeiT-Small as ViT-Small (ViT-S). \Cref{tab:vit-variants} summarizes the architectural configurations of the commonly used \gls{vit} variants.  
 
 \begin{table}[ht]
 \centering
@@ -140,20 +148,25 @@ ViT-H  & 32 & 1280 & 5120 & 16 & 632M \\
 
 Smaller models like ViT-Ti or ViT-S have fewer model parameters and can be trained faster on modest datasets by using relatively less compute. Still, their upper-bound accuracy is limited by their size. On the other hand, larger models like ViT-H have far more model parameters and can learn more complex patterns when trained on enough data and computing power. Since in this thesis, we will be working with the subsets of ImageNet-1k and ForNet (segmented foregrounds and backgrounds of the ImageNet-1k dataset), which in total consist of $\approx 1.27M$ image samples each, we will mainly focus on ViT-Ti, ViT-S, ViT-B, and ViT-L variants to study the scaling effect. 
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Data Augmentation}
 
-As we have seen in Chapter \ref{chap:vision-transformer-architecture}, relative to \glspl{cnn}, \glspl{vit} requires bigger datasets for training. But building massive, diverse image datasets is a very challenging task, which involves challenges like query noise, semantic ambiguity, annotation noise, and selection bias, etc. \citep{dengImageNetLargeScaleHierarchical, russakovskyImageNetLargeScale2015}. To increase effective data diversity without collecting new samples, researchers use a technique called \textit{data augmentation}. Data augmentation is a technique to artificially increase the diversity and size of the training dataset by creating modified versions of the image samples in the training set. So that at each training epoch, the model sees a different version of the same image, and instead of memorizing the image, it learns the general pattern in the image and makes predictions based on that. 
+As we have seen in \Cref{chap:vision-transformer-architecture}, relative to \glspl{cnn}, \glspl{vit} requires bigger datasets for training. But building massive, diverse image datasets is a very challenging task, which involves challenges like query noise, semantic ambiguity, annotation noise, and selection bias, etc. \citep{dengImageNetLargeScaleHierarchical, russakovskyImageNetLargeScale2015}. To increase effective data diversity without collecting new samples, researchers use a technique called \textit{data augmentation}. Data augmentation is a technique to artificially increase the diversity and size of the training dataset by creating modified versions of the image samples in the training set. So that at each training epoch, the model sees a different version of the same image, and instead of memorizing the image, it learns the general pattern in the image and makes predictions based on that. 
 
 In this chapter, we will see some widely used data augmentations, \gls{vit} specific augmentations, limitations of the traditional augmentations, as well as a brief introduction to regularization.
 
+%====================================================================================================
 
 \subsection{Traditional Data Augmentations}
 \label{chap:traditional-data-augmentations}
 
-Traditional data augmentations are generally grouped into five families: geometric, color, occlusion-based, mixing-based, and policy-search-based. In this chapter, we will discuss all of them one by one. 
+Traditional data augmentations are generally grouped into five families: geometric, color, occlusion-based, mixing-based, and policy-search-based augmentations. In this chapter, we will discuss all of them one by one. 
 
 In the geometric augmentation family come classic augmentations like \textit{flipping} (flipping the image along horizontal or vertical axis), \textit{random cropping} (randomly removing fixed-size patches from the image), \textit{rotation} (rotating the image left or right by a few degrees), \textit{translation} (shifting images left, right, up, and down), \textit{zooming} (zoom in or out), and \textit{noise injection} (injecting a matrix of random values typically drawn from Gaussian distribution)  \citep{shortenSurveyImageData2019}.  
 
@@ -165,31 +178,39 @@ Unlike the above mentioned augmentation techniques, which work with one image at
 
 Policy-based augmentations are advance automatically learned augmentations where a policy specifies which augmentation to apply, in which magnitude and with what probability and intensity. \textit{AutoAugment} \citep{cubukAutoAugmentLearningAugmentation2019} and \textit{RandAugment} \citet{cubukRandAugmentPracticalAutomated2019} are two of the widely used policy-based augmentation techniques. AutoAugment uses reinforcement learning on validation dataset to search the best augmentation policy and then learned policy is used to train the final model. In RandAugment instead of using policy search only two hyperparameters $N$ and $M$ are used. It chooses $N$ many augmentations and applies all of them with $M$ magnitude. This augmentation gives comparable performance to AutoAugment without expensive search.    
 
+%====================================================================================================
 
 \subsection{Vision Transformer Specific Augmentations}
 \label{chap:vision-transformer-specific-augmentations}
 
 Since \glspl{vit} have to learn spatial invariances from data, data augmentation is the neccessity for them. Before the work of \citet{touvronTrainingDataefficientImage2021}, \glspl{vit} were believed to require hundreds of millions of images to train. They were trained on datasets like JFT-300M and ImageNet-21k. The training configuration and data augmentations used by \citet{touvronTrainingDataefficientImage2021} made \glspl{vit} trainable on the relatively smaller datasets like ImageNet-1k alone. As main data augmentations, \citet{touvronTrainingDataefficientImage2021} use RandAugment on each image and then apply MixUp or CutMix to the pairs of the images. But originally RandAugment was designed by searching augementation policy for \glspl{cnn} and since \glspl{vit} process images differently, this augmentation policy could be architecturally mismatch. To address this, in later work they replace RandAugment with \textit{3-Augment} policy, where one randomly selected augmentation from grayscale, solarization, and Guassian blur is applied to the image \citep{touvronDeiTIIIRevenge2022}. This replacement made the augmentation pipeline simpler while maintaining or improving performance for \glspl{vit}. For example, DeiT III-B model trained on ImageNet-1k dataset,  achieves $84.5\%$ top-1 accuracy, which outperforms original DeiT-B ($81.8\%$) while matching the accuracy reported for ViT-B/16 models trained on ImageNet-21k (approx. $84-84.6\%$) \citep{touvronTrainingDataefficientImage2021, touvronDeiTIIIRevenge2022,dosovitskiyImageWorth16x162021a}. Since then these data augmentation configurations have became the state-of-the-art default \gls{vit} augmentations.
 
+%====================================================================================================
 
-\subsection{Regularization}
+%\subsection{Regularization}
 
-TODO
+%TODO
+
+%====================================================================================================
 
 \subsection{Limits of Traditional Augmentations}
 
-Altough data augmentation techniques described in chapters \ref{chap:traditional-data-augmentations} and \ref{chap:vision-transformer-specific-augmentations} compensate the requirement of more data to some extent, they have some limitations. All of these mentioned augmentations share one structural property, either they operate completely on a single image or they mix multiple images. But the augmented image is always "pixel-level" modified image and not "composition-level" modified image. Therefore semantic composition of the image, such as object-background correlation remains the same. Additionally, these conventional augmentation techniques do not reduce the background bias. Even a aggresive mixing method like CutMix pastes a patch cut from a one full image onto another image, but this does not change the underlying image composition \citep{yunCutMixRegularizationStrategy2019}. This contraint is important because it is documented, independent source of model bias. We discuss this in great detail in chapter \ref{chap:foreground-background-bias-in-vision-models}. These traditional augmentations increase diversity through geometric and photometric transformations. But they cannot generate new scenes, new context, and new object-background combinations, which leads to limited data diversity. These traditional augmentations are mainly designed to improve model accuracy and not to mitigate the dataset biases. 
+Altough data augmentation techniques described in \Cref{chap:traditional-data-augmentations} and \Cref{chap:vision-transformer-specific-augmentations} compensate the requirement of more data to some extent, they have some limitations. All of these mentioned augmentations either operate completely on a single image or they mix multiple images. But they share one structural property, that the augmented image is always "pixel-level" modified image and not "composition-level" modified image. Therefore semantic composition of the image, such as object-background correlation remains the same. Additionally, these conventional augmentation techniques do not reduce the background bias. Even a aggresive mixing method like CutMix pastes a patch cut from a one full image onto another image, but this does not change the underlying image composition \citep{yunCutMixRegularizationStrategy2019}. This contraint is important because it is documented, independent source of model bias. We discuss this in great detail in \Cref{chap:foreground-background-bias-in-vision-models}. These traditional augmentations increase diversity through geometric and photometric transformations. But they cannot generate new scenes, new context, and new object-background combinations, which leads to limited data diversity. These traditional augmentations are mainly designed to improve model accuracy and not to mitigate the dataset biases. 
 
-To address this issues, a novel \textit{ForAug} augmentation technique is introduced by \citet{nauenForAugRecombiningForegrounds2025b}, which is specifically desinged to operate at composition level, by segmenting foregrounds from backgrounds before training and recombining them during training, resulting in very diverse training sample pool. In chapter \ref{chap:related-work} we discuss this method in more detail. 
+To address this issues, a novel \textit{ForAug} augmentation technique is introduced by \citet{nauenForAugRecombiningForegrounds2025b}, which is specifically desinged to operate at composition level, by segmenting foregrounds from backgrounds before training and recombining them during training, resulting in very diverse training sample pool. In \Cref{chap:related-work} we discuss this method in more detail. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Neural Scaling Laws}
 
 Augmentation is a one way to increase effective data diversity, but it does not change the underlying dataset size in the sense scaling laws measure. Neural scaling laws are empirical relationships between loss \textit{(L)}, model parameter count \textit{(N)}, dataset size \textit{(D)}, and compute \textit{(C)}. In this section, we will mainly discuss the foundations of neural scaling and the progress made in the neural scaling research area in the \gls{nlp} and \gls{cv} domains.
 
+%====================================================================================================
 
 \subsection{Scaling in Natural Language Processing}
 
@@ -202,7 +223,6 @@ From multiple empirical experiments \citep{hestnessDeepLearningScaling2017,kapla
 \end{equation}
 
 Since the exponent of $N$ is negative, as we increase the model size, $L$ decreases. Quantitatively, doubling the model parameters reduces the test loss by about 5.1\%. The improvement is small because the exponent $(-0.076)$ is close to zero, which also shows the \textit{diminishing returns} behavior of the neural scaling laws, which means additional increase in a resource gives relatively smaller improvement than the previous increase. 
-
 
 \citet{kaplanScalingLawsNeural2020b} also claim that over many orders of magnitude, loss decreases smoothly with size, and even derive formulas for the optimal trade-off of model vs data under a fixed computing budget. Under a fixed compute budget $C$, \citet{kaplanScalingLawsNeural2020b} suggest to allocate the compute budget as follows:
 
@@ -226,12 +246,13 @@ This means that if more compute budget becomes available, then one should spend 
     \label{eq:bg-scaling-eq-5}
 \end{equation}
 
-To find an optimal trade-off between model size and data, \citet{hoffmannTrainingComputeOptimalLarge2022a} trained a smaller model called \textit{Chinchilla} with $70B$ model parameters, on $4\times$ more training tokens than bigger models like Gopher ($280B$), GPT-3 ($175B$), Jurassic-1 ($178B$), and Megatron-Turing ($530B$) with same compute budget. And found out that these bigger model are undertrained for the invested training compute and their size. The Chinchilla model beats these bigger models on the \gls{mmlu} benchmark and reaches the state of the art $67.5\%$ average accuracy. 
+To find an optimal trade-off between model size and data, \citet{hoffmannTrainingComputeOptimalLarge2022a} trained a smaller model called \textit{Chinchilla} with $70B$ model parameters, on $4\times$ more training tokens than bigger models like Gopher ($280B$), GPT-3 ($175B$), Jurassic-1 ($178B$), and Megatron-Turing ($530B$) with same compute budget. And found out that these bigger model are undertrained for the invested training compute and their size. The Chinchilla model beats all these bigger models on the \gls{mmlu} benchmark and reaches the state of the art $67.5\%$ average accuracy. 
 
+%====================================================================================================
 
 \subsection{Scaling in Computer Vision}
 
-As presented in section \ref{chap:vision-transformer-architecture}, \glspl{vit} import Transformer encoder as it as from \gls{nlp} Transformer. Because of that, a natural question arises, whether scaling laws transfer unchanged from \gls{nlp} to the \gls{cv}. In this section we answer that question by outlining the progress made in \gls{cv} scaling laws.  
+As presented in \Cref{chap:vision-transformer-architecture}, \glspl{vit} import Transformer encoder as it as from \gls{nlp} Transformer. Because of that, a natural question arises, whether scaling laws transfer unchanged from \gls{nlp} to the \gls{cv}. In this section we answer that question by outlining the progress made in \gls{cv} scaling laws.  
 
 To study the scaling behavior of \glspl{vit}, \citet{zhaiScalingVisionTransformers2022a} varied the model size $(N)$, dataset size $(D)$, and compute $(C)$ analogous to the scaling law studies conducted for \glspl{llm} and derived their relationship with error rate $(E)$. They trained multiple \gls{vit} variants such as ViT-Ti, ViT-S, ViT-B, ViT-L, and ViT-G (their scaled-up version of original \gls{vit} architecture with 2B parameters) on different datasets, which contains image samples up to 3B and 
 as error rate they use primarily ImageNet finetune error rate and ImageNet 10-shot error rate. \citet{zhaiScalingVisionTransformers2022a} found out that similar to \gls{nlp} in \gls{cv} scaling laws follow a power law. One of the emperically fitted scaling equation they gave, is as follows:
@@ -241,26 +262,38 @@ as error rate they use primarily ImageNet finetune error rate and ImageNet 10-sh
     \label{eq:bg-scaling-eq-6}
 \end{equation}
 
-Above equation \ref{eq:bg-scaling-eq-6} is an relationship between ImageNet finetune error rate and compute, where $0.09$ is minimum achievable error, $0.26$ is scaling coefficient, $0.01$ is offset introduced to improve the fit, and $-0.35$ is the scaling exponent. The scaling exponent is negative, it means increasing compute reduces error rate predictably. For example by doubling the training compute and taking $9\%$ irreducible error into account, the reducible portion of the error rate is descreased by $21.5\%$ \citep{zhaiScalingVisionTransformers2022a}. 
-
+Above \Cref{eq:bg-scaling-eq-6} is an relationship between ImageNet finetune error rate and compute, where $0.09$ is minimum achievable error, $0.26$ is scaling coefficient, $0.01$ is offset introduced to improve the fit, and $-0.35$ is the scaling exponent. The scaling exponent is negative, it means increasing compute reduces error rate predictably. For example by doubling the training compute and taking $9\%$ irreducible error into account, the reducible portion of the error rate is descreased by $21.5\%$ \citep{zhaiScalingVisionTransformers2022a}. 
 
 Although the main underlying scaling principles between \gls{nlp} and \gls{cv} are same, but still the scaling laws don't transfer cleanly. In early \gls{nlp} scaling work \citep{kaplanScalingLawsNeural2020b} it is assumed that huge text corpus is available for training and most attention was given to the model parameters and compute. Unlike \gls{nlp}, in \gls{cv} there are very few large datasets and creating new \gls{cv} datasets is very expensive tasks. Due to these contraints we observe a \textit{double saturation} problem in \gls{cv} scaling. The performance can be saturated by two different reasons.
-First due to \textit{model-size saturation}, meaning that with fixed amount of data, increasing model size eventually stops improving model performance because model has enough capacity to fit the all information present in the fixed dataset. And then in order to improve the performance further one must increase the data. And Second due to \textit{data saturation}, meaning that for a fixed model, adding more data either stops improving model or yields diminishing returns because model is not sufficiently large enough to exploit all additional information. Therefore, scaling only one dimension is inefficient. Model size and dataset size must be scaled together \citep{zhaiScalingVisionTransformers2022a}. But none of the reviewed \gls{cv} scaling literature treats image composition as a one of the scaling axis. They treat dataset size a homogenous composition. We discuss this topic further in chapter \ref{chap:problem-framing-and-research-gap}
+First due to \textit{model-size saturation}, meaning that with fixed amount of data, increasing model size eventually stops improving model performance because model has enough capacity to fit the all information present in the fixed dataset. And then in order to improve the performance further one must increase the data. And Second due to \textit{data saturation}, meaning that for a fixed model, adding more data either stops improving model or yields diminishing returns because model is not sufficiently large enough to exploit all additional information. Therefore, scaling only one dimension is inefficient. Model size and dataset size must be scaled together \citep{zhaiScalingVisionTransformers2022a}. But none of the reviewed \gls{cv} scaling literature treats image composition as a one of the scaling axis. They treat dataset size a homogenous composition. We discuss this topic further in \Cref{chap:problem-framing-and-research-gap}.
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Foreground-Background Bias in Vision Models}
 \label{chap:foreground-background-bias-in-vision-models}
 
-It has been proven, that impressive performance of vision models for task image classification on standard benchmark datasets does not necessarily mean that they have learned and mapped the class labels to the correct visual concepts in the image. 
+From the work of \cite{geirhosShortcutLearningDeep2020} it has been confirmed, that impressive performance of vision models for task image classification on standard benchmark datasets does not necessarily mean that they have learned and mapped the class labels to the correct visual concepts in the image. Models can exploit shortcut decision rules present in the data and perform well on the standard benchmarks but will fail to transfer to more challenging testing conditions under distribution shifts, such as real world scenarios. This concept is called \textit{shortcut learning}. \citet{geirhosShortcutLearningDeep2020} discuss multiple shortcut decision rules, such as color cues (using color as a primary cue), position bias (predicting class label based on the position of the object in image), watermarks/text markers (using logos and watermarks as a primary cue for prediction), and statistical biases (learning common co-occurrences or label frequencies). 
+
+Background bias is one such shortcut, where model makes prediction based on background and when foreground object is swapped with adversarial background, model fails to classify the image correctly \citep{geirhosShortcutLearningDeep2020}. From background alone models can classify images well above chance, this has been illustrated by \citet{xiaoNoiseSignalRole2020a}, where they removed object information completely from ImageNet-9 dataset and trained models only on background. Despite having no foregrounds, their models achieved about $40\% - 50\%$ accuracy, which is 4x better than random guessing accuracy that is $11\%$ for ImageNet-9 dataset. The authors of \citet{xiaoNoiseSignalRole2020a} also performed a opposite experiment, where they kept object unchanged and replaced the backgrounds with adversarial backgrounds. For this experiment up to $85\%$ of the correctly-present foregrounds were misclassified. These are a strong evidences that models rely heavily on backgrounds rather than foreground object. Their additional finding is that stronger models (models with higher ImageNet accuracy) rely less on backgrounds but are not completely immune to background bias. The single most effective bias mitigation strategy they propose is to randomize the backgrounds during training, so that model can no longer rely on the backgrounds and forced to learn the actual repeateadly shown object in the image. This strategy is even more effective than additional data and finer labels \citep{xiaoNoiseSignalRole2020a}.    
+
+Image texture is also one such shortcuts models use to classify the images. Especially, \glspl{cnn} classify objects using local texture patterns, such as scales, stripes, wrinkles, etc., instead of the global shape. To demonstrate that \citet{geirhosShortcutLearningDeep2020} created a cue-conflict images by intentionally making shape and texture disagree. One example of such cue-conflict image is a image with cat-like shape and elephant-like texture. A standard ImageNet trained ResNet-50 model predicts this image as 'elephant' with $85.4\%$ confidence, which used texture cue for prediction and on the other hand most humans classify it as a 'cat', because humans rely on shape cue. To analyse this texture bias further, they trained ResNet-50 model on stylized-ImageNet. Using style transfer they randomized the texture of every ImageNet sample while keeping the overall shape of the image same. With this new data distribution they successfully mitigated the texture bias, because the same architecture is now relying on the shape for the classification. This shape-bias network also performed well on the tasks, which involve distribution shift, such as image corruptions and object detection \citep{geirhosShortcutLearningDeep2020}.
+
+Background bias and texture bias are different examples of same underlying phenomenon. It is that standard image datasets contains correlations between object and  its surrounding visual context. Therefore object identity is tied with co-occuring context. And these correlations present in the datasets are exploited as shortcuts by the models. Neither pixel-level augmentations mentioned in \Cref{chap:traditional-data-augmentations} nor scaling same biased data can mitigate these biases, because the underlying composition remains same. To mitigate these biases successfully we need composition-level data augmentation.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 
 
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Problem Framing and Research Gap}
 \label{chap:problem-framing-and-research-gap}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+TODO
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
