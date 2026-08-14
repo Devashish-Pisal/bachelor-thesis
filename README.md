@@ -29,7 +29,7 @@ The thesis can be compiled using **LaTeX**. The recommended method is using `lat
 - LaTeX Workshop extension (James Yu)
 - LaTeX distribution:
   - **MiKTeX** (Windows)
-  - **TeX Live** (Linux/macOS)
+  - **TeX Live** (Linux/macOS) (use command ´sudo apt install texlive-full´ to donwload the full package (10-15 GB), gives better experience)
 - `latexmk`
 - BibTeX
 - `makeglossaries`
