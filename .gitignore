@@ -20,6 +20,7 @@
 *.glo
 *.gls
 *.ist
+*.Identifier 
 
 # Build folders
 out/
