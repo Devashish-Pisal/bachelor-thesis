@@ -207,12 +207,14 @@ To address this issues, a novel \textit{ForAug} augmentation technique is introd
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Neural Scaling Laws}
+\label{chap:neural-scaling-laws}
 
 Augmentation is a one way to increase effective data diversity, but it does not change the underlying dataset size in the sense scaling laws measure. Neural scaling laws are empirical relationships between loss \textit{(L)}, model parameter count \textit{(N)}, dataset size \textit{(D)}, and compute \textit{(C)}. In this section, we will mainly discuss the foundations of neural scaling and the progress made in the neural scaling research area in the \gls{nlp} and \gls{cv} domains.
 
 %====================================================================================================
 
 \subsection{Scaling in Natural Language Processing}
+\label{chap:scaling-in-natural-language-processing}
 
 From multiple empirical experiments \citep{hestnessDeepLearningScaling2017,kaplanScalingLawsNeural2020b,hoffmannTrainingComputeOptimalLarge2022a,bahriExplainingNeuralScaling2024a}, it is proven that neural scaling laws follow a power law, which means model performance metric (e.g, test loss) improves predictably as a function of scaling different factors such as model size, dataset size, training compute, and also architectural hyperparameters like depth and width of the network. This relationship indicates that increasing these quantities can lead to an improvement in the model performance metric. For instance, \citet{kaplanScalingLawsNeural2020b} demonstrated for neural language models, the test loss \textit{L} scales as:
 
@@ -251,6 +253,7 @@ To find an optimal trade-off between model size and data, \citet{hoffmannTrainin
 %====================================================================================================
 
 \subsection{Scaling in Computer Vision}
+\label{chap:scaling-in-computer-vision}
 
 As presented in \Cref{chap:vision-transformer-architecture}, \glspl{vit} import Transformer encoder as it as from \gls{nlp} Transformer. Because of that, a natural question arises, whether scaling laws transfer unchanged from \gls{nlp} to the \gls{cv}. In this section we answer that question by outlining the progress made in \gls{cv} scaling laws.  
 
@@ -295,5 +298,18 @@ Background bias and texture bias are different examples of same underlying pheno
 \section{Problem Framing and Research Gap}
 \label{chap:problem-framing-and-research-gap}
 
-TODO
+As stated in \Cref{chap:traditional-data-augmentations}, traditional augmentations only modifies pixels within a fixed composition, while \Cref{chap:foreground-background-bias-in-vision-models} outlines composition as independently documented driver of model performance. The ForAug method can address this gap because it operates at the composition level. 
+
+The authors of \citet{nauenForAugRecombiningForegrounds2025b} benchmark the performance of this method against augmentations mentioned in \Cref{chap:vision-transformer-specific-augmentations}. But none of the reviewed literature and the original ForAug work investigates the effect of this augmentation method on scaling laws. 
+
+This work addresses that gap by doing scaling analysis using ForAug augmentation. More precisely, this work investigates following research questions:
+
+\begin{enumerate}
+    \item How do the fitted scaling laws for the ForNet
+    (ForAug-augmented) dataset differ from those for the ImageNet
+    (DeiT-III-augmented) dataset?
+    \item How much does the observed differences in scaling laws within the ForNet dataset can be attributed to foreground diversity versus background diversity?
+\end{enumerate}
+
+While comparing the fitted scaling laws, we will specifically compare scaling exponent $\alpha$. Because ...
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
