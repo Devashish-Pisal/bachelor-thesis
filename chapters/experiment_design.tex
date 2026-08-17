@@ -1,17 +1,20 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\chapter{Experiment Design} %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Experiment Design} 
+\label{chap:experiment-design}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-
+In this chapter we will see how the complete experiment is organized, which datasets, model variants, evaluation metrics are used to study the scaling effect, which training configuration we used to train the models and most important our compute-aware scaling methodology. 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Overview}
+%\section{Overview}
+%\label{sec:overview}
 
-TODO
+To study the scaling effect and the contribution of foregrounds and backgrounds, we scale all three scaling axis. The compute is scaled from TODO to TODO \glspl{flop}, dataset size is scaled from 1 image to 1.28M images and model size is scaled from 5.7M to 307M parameters.
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Datasets}
+\label{sec:datasets}
 
-TODO
+To train our models we use two dataset families namely ImageNet-1k and ForNet dataset. ImageNet-1k is dataset is a subset of ImageNet-21k dataset, and it used as a standard benchmark dataset in \gls{cv} \citep{russakovskyImageNetLargeScale2015}. And ForNet dataset is the dataset obtained after performing the segmentation step mentioned in \Cref{labellist}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
