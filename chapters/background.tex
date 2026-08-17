@@ -306,18 +306,14 @@ Background bias and texture bias are different examples of same underlying pheno
 \section{Problem Framing and Research Gap}
 \label{sec:problem-framing-and-research-gap}
 
-As stated in \Cref{subsec:traditional-data-augmentations}, traditional augmentations only modifies pixels within a fixed composition, while \Cref{sec:foreground-background-bias-in-vision-models} outlines composition as documented driver of model performance. The ForAug augmentation method closes that gap by operating at the composition level. 
+As stated in \Cref{subsec:traditional-data-augmentations}, traditional augmentations only modifies pixels within a fixed composition, while \Cref{sec:foreground-background-bias-in-vision-models} outlines composition as documented driver of model performance. The ForAug augmentation method closes that gap by operating at the composition level. \citet{nauenForAugRecombiningForegrounds2025b} benchmark the performance of ForAug augmentation against augmentations mentioned in \Cref{sec:data-augmentation}. However, none of the reviewed literature and the original ForAug work investigates the effect of this augmentation method on scaling laws. 
 
-The authors of \citet{nauenForAugRecombiningForegrounds2025b} benchmark the performance of this method against augmentations mentioned in \Cref{subsec:vision-transformer-specific-augmentations}. But none of the reviewed literature and the original ForAug work investigates the effect of this augmentation method on scaling laws. 
-
-This work addresses that gap by doing scaling analysis using ForAug augmentation. More precisely, this work investigates following research questions:
+This work addresses that gap by doing scaling analysis on ImageNet dataset using ForAug augmentation and comparing it with scaling analysis of DeiT-III augmentation pipeline. More precisely, this work investigates following research questions:
 
 \begin{enumerate}
-    \item How do the fitted scaling laws for the ForNet
-    (ForAug-augmented) dataset differ from those for the ImageNet
-    (DeiT-III-augmented) dataset?
-    \item How much does the observed differences in scaling laws within the ForNet dataset can be attributed to foreground pool diversity versus background pool diversity?
+    \item What are the scaling laws for ForAug and DeiT-III augmentation, and how they differ from each other?
+    \item To what extent the observed differences in scaling laws within the ForNet dataset can be attributed to foreground pool diversity versus background pool diversity?
 \end{enumerate}
 
-While comparing the fitted scaling laws, we will specifically compare scaling exponent $\alpha$. Because ...
+While comparing the fitted scaling laws, we will specifically compare scaling exponent $\alpha$ and the fitted constants. Because if ForAug augmentation shifts the $\alpha$, then it implies how much less or more data is required at any scale over DeiT-III augmentation pipeline. And if ForAug only changes the fitted constants, then ForAug gives one-time, scale-independent gain. These results would be specifically important to decide whether to invest in Foreground-Background recombination instead of collecting more data. 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
