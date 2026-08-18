@@ -135,7 +135,7 @@ Relative to \glspl{cnn}, \gls{vit} has very few image-specific biases. The only 
 
 In \citet{dosovitskiyImageWorth16x162021a} paper, mainly three \gls{vit} model variants, ViT-Base (ViT-B), ViT-Large (ViT-L), and ViT-Huge (ViT-H) are presented. Later \citet{touvronTrainingDataefficientImage2021} introduce DeiT-Tiny and DeiT-Small models, which are scaled-down versions of the original \gls{vit} architecture. For simplicity from now onwards, we will refer to DeiT-Tiny as ViT-Tiny (ViT-Ti) and DeiT-Small as ViT-Small (ViT-S). \Cref{tab:vit-variants} summarizes the architectural configurations of the commonly used \gls{vit} variants.  
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \begin{tabular}{lccccc}
 \toprule
@@ -306,9 +306,10 @@ Background bias and texture bias are different examples of same underlying pheno
 \section{Problem Framing and Research Gap}
 \label{sec:problem-framing-and-research-gap}
 
-As stated in \Cref{subsec:traditional-data-augmentations}, traditional augmentations only modifies pixels within a fixed composition, while \Cref{sec:foreground-background-bias-in-vision-models} outlines composition as documented driver of model performance. The ForAug augmentation method closes that gap by operating at the composition level. \citet{nauenForAugRecombiningForegrounds2025b} benchmark the performance of ForAug augmentation against augmentations mentioned in \Cref{sec:data-augmentation}. However, none of the reviewed literature and the original ForAug work investigates the effect of this augmentation method on scaling laws. 
+As stated in \Cref{subsec:traditional-data-augmentations}, traditional augmentations only modifies pixels within a fixed composition, while \Cref{sec:foreground-background-bias-in-vision-models} outlines composition as documented driver of model performance. The ForAug augmentation method closes that gap by operating at the composition level. \citet{nauenForAugRecombiningForegrounds2025b} benchmark the performance of ForAug augmentation against augmentations mentioned in \Cref{sec:data-augmentation}. However, none of the reviewed literature and the original ForAug work investigates the effect of this augmentation method on scaling laws and how foreground and background pool diversity affect this scaling laws. 
 
-This work addresses that gap by doing scaling analysis on ImageNet dataset using ForAug augmentation and comparing it with scaling analysis of DeiT-III augmentation pipeline. More precisely, this work investigates following research questions:
+
+To address this gap, we augment ImageNet-1k dataset with ForAug and DeiT-III augmentation and do the scaling analysis for both augmentation methods. More precisely, this work investigates the following research questions:
 
 \begin{enumerate}
     \item What are the scaling laws for ForAug and DeiT-III augmentation, and how they differ from each other?
