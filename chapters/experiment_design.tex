@@ -14,7 +14,7 @@ To study the scaling effect and the contribution of foregrounds and backgrounds,
 \section{Datasets}
 \label{sec:datasets}
 
-To train our models we use two dataset families namely ImageNet-1k and ForNet dataset. ImageNet-1k is dataset is a subset of ImageNet-21k dataset, and it used as a standard benchmark dataset in \gls{cv} \citep{russakovskyImageNetLargeScale2015}. And ForNet dataset is the dataset obtained after performing the segmentation step from ForAug pipeline mentioned in \Cref{chap:related-work}. Both datasets contain 1000 object classes. To scale the dataset size systematically we take fixed, deterministic subsets from both datasets. For ForNet dataset these subsets are taken before background pruning step. The statistics of the subsets for both datasets are given in \Cref{tab:subset-mapping}.
+To train our models we use two dataset families namely ImageNet-1k and ForNet dataset. ImageNet-1k is dataset is a subset of ImageNet-21k dataset, and it used as a one of the standard benchmark dataset in \gls{cv} \citep{russakovskyImageNetLargeScale2015}. And ForNet dataset is derived from ImageNet-1k dataset after performing the segmentation step of ForAug pipeline mentioned in \Cref{chap:related-work}. Both datasets contain 1000 object classes. To scale the dataset size systematically we take fixed, deterministic subsets from both datasets. For ForNet dataset, we take subsets of both foregrounds as well of background and these subsets are taken before background pruning applied. The statistics of the subsets for both datasets are given in \Cref{tab:subset-mapping}.
 
 The original ImageNet-1k dataset contains total 1,281,167 training images \citep{russakovskyImageNetLargeScale2015}, but in our setup we route the subset taking via ForNet dataset by keeping the \gls{oip} 1.0, which takes the original images directly from the ImageNet-1k dataset for the selected foreground subset \citep{nauenForAugRecombiningForegrounds2025b}. This approach has two advantages, first both dataset contain same number total training images (1,274,557) and second it enables the selection of corresponding subsets across datasets. For example, 10\% ForNet subset (10\% Foregrounds \& 10\% Backgrounds) will contain the segmented images of 10\% ImageNet-1k subset. For validation, we use ImageNet-1k validation dataset, which contains 50,000 images.
 
@@ -23,7 +23,7 @@ The original ImageNet-1k dataset contains total 1,281,167 training images \citep
 \centering
 \begin{tabular}{lccccc}
 \toprule
-Subset Size (in \%) & Subset Size (in fraction) & Number of Images \\
+Subset Size (in \%) & Subset Size (as fraction) & Number of Images \\
 \midrule
 0.0001 & 0.000001 & 1   \\
 0.001  & 0.00001 & 13  \\
@@ -36,12 +36,12 @@ Subset Size (in \%) & Subset Size (in fraction) & Number of Images \\
 100 & 1.0 & 1274557  \\
 \bottomrule
 \end{tabular}
-\caption{Mapping of subset size and number of fixed samples taken deterministically for ForNet and ImageNet-1k subsets. For ForNet this numbers holds for both foreground and background subsets.}
+\caption{Mapping of subset size and number of fixed samples taken deterministically for ForNet and ImageNet-1k subsets. These numbers hold exactly for ImageNet-1k subsets and for ForNet foregrounds subsets but approximately for ForNet background subsets. Because ForNet dataset contains one background image less than total foregrounds.}
 \label{tab:subset-mapping}
 \end{table}
  
 
-For ForNet subsets, we define the dataset size as a total number of samples in foreground subset, and as a background strategy we use \textit{all} strategy, which selects the background from all available classes during recombination step to paste the foreground on it. Throughout the experiment we use three different values for \gls{oip}, 1.0 for pure ImageNet samples, \textit{cos} for cosine mixing, and 0.0 for no mixing.  
+Dataset size for ForNet subsets is defined as a total number of samples in foreground subset, and as a background strategy we use \textit{all} strategy, which selects the background from all available classes during recombination step to paste the foreground on it. Throughout the experiment we use three different values for \gls{oip}, 1.0 for pure ImageNet samples, \textit{cos} for cosine mixing, and 0.0 for no mixing.  
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
