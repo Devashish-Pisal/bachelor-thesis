@@ -36,7 +36,7 @@ Subset Size (in \%) & Subset Size (as fraction) & Number of Images \\
 100 & 1.0 & 1274557  \\
 \bottomrule
 \end{tabular}
-\caption{Mapping of subset size and number of fixed samples taken deterministically for ForNet and ImageNet-1k subsets. These numbers hold exactly for ImageNet-1k subsets and for ForNet foregrounds subsets but approximately for ForNet background subsets. Because ForNet dataset contains one background image less than total foregrounds.}
+\caption{Mapping of subset size and number images taken for ForNet and ImageNet-1k subsets. These numbers hold exactly for ImageNet-1k subsets and for ForNet foregrounds subsets but approximately for ForNet background subsets. Because ForNet dataset contains one background image less than total foregrounds.}
 \label{tab:subset-mapping}
 \end{table}
  
@@ -47,7 +47,32 @@ Dataset size for ForNet subsets is defined as a total number of samples in foreg
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Model Architectures}
 
-TODO
+From model variants mentioned in \Cref{tab:vit-variants}, we select ViT-Ti, ViT-S, ViT-B, and ViT-L model variants with patch sizes 16, 28, and 32. Within model variants patch size functions as a second model scaling axis. For example, model S/32 has more parameters than S/16. 
+
+Model variant ViT-H is excluded completely from this study. Because ViT-H is known to overfit on ImageNet-1k dataset \citep{touvronDeiTIIIRevenge2022}. To avoid entering data-limited and high-capacity regime, we only consider ViT-Ti, ViT-S, ViT-B, and ViT-L variants. The detailed list of selected models (variant $\times$ patch-size) is given in \Cref{tab:model-parameter-mapping} along with their programmatically computed parameters. Additionally to allocate compute in meaningful way, we classify these models into two different tiers. For tier 1 models, we change foreground as well as background subset sizes. But for tier 2 models, we only vary foreground subset size and use all the backgrounds present in the ForNet dataset.
+
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccccc}
+\toprule
+Model & Number of Model Parameters & Tier \\
+\midrule
+Ti/16 & 5721832 & Tier 1 \\
+S/16  & 22059496 & Tier 1 \\
+S/32  & 22887784 & Tier 1 \\
+B/16  & 86585320 & Tier 1 \\
+B/28  & 87700456 & Tier 1 \\
+B/32  & TODO & Tier 2  \\
+L/16  & TODO & Tier 2 \\
+L/32 & TODO  & Tier 2 \\
+
+\bottomrule
+\end{tabular}
+\caption{Selected models for experiment with their exact parameter count and tier.}
+\label{tab:model-parameter-mapping}
+\end{table}
+
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
