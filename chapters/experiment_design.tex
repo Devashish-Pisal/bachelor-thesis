@@ -80,37 +80,63 @@ L/32 & TODO  & Tier 2 \\
 \section{Training Configuration}
 \label{sec:training-configuration}
 
+To ensure consistency and comparability across datasets, we use same training configuration for both datasets. Only model, dataset type, dataset size, and training duration (steps/epochs) are the variables. The complete training configuration is summarized in \Cref{tab:training-configuration}. As a common baseline augmentation we use 3-Augment policy from \citet{touvronDeiTIIIRevenge2022} along with sample-level augmentations like resize, random crop, horizontal flip, color jitter, and batch-level augmentation like cutmix. These are downstream augmentations, which are applied to the both datasets. In the case of ForNet, the augmentations are applied after the recombination step.  
 
-\begin{table}[h]
-\centering
-\begin{tabular}{ll}
-\toprule
-Parameter & Value \\
-\midrule
-Image Resolution & 224 $\times$ 224 \\
-Learning Rate & 3e-3 \\
-Learning Rate Schedule & cosine decay \\
-Batch Size (per GPU) & 512 \\
-Label Smoothing & 0.1 \\
-Loss Function & Cross-Entropy Loss \\
-Optimizer & FusedLAMB \\
-Seed & 42 \\
-Warmup Epochs & 5 \\
-Warmup Learning Rate & 1e-6 \\
-Warmup Schedule & linear \\
-Weight Decay & 0.02 \\
-\midrule
-Base Data Augmentation Policy & 3-Augment \citep{touvronDeiTIIIRevenge2022} \\
-Base Augmentations & \makecell[l]{Resize \\ RandomCrop \\ HorizontalFlip \\ Grayscale/Solarization/Gaussian Blur \\ ColorJitter (factor = 0.3) \\ CutMix ($\alpha = 1$)} \\
-\midrule
-GPUs & \makecell[l]{4 $\times$ NVIDIA A100/L40S/RTXA6000/ \\ H100/H200/B200} \\
-CPUs & up to 20 cores per GPU \\
-Host Memory & up to 120 GB per GPU \\
-\bottomrule
-\end{tabular}
-\caption{Constant settings.}
-\label{tab:constant-setting}
-\end{table}
+
+\begin{table*}[htbp]
+    \centering
+    \begin{tabular*}{\textwidth}{ll}
+        \toprule
+        \textbf{Parameter} & \textbf{Value} \\
+        \midrule
+        Image Resolution & 224 $\times$ 224 \\
+        Learning Rate & 3e-3 \\
+        Learning Rate Schedule & cosine decay \\
+        Global Batch Size & 2048 \\
+        Loss Function & Cross-Entropy Loss \\
+        Optimizer & FusedLAMB \\
+        Seed & 42 \\
+        Warmup Epochs & 5 \\
+        Warmup Learning Rate & 1e-6 \\
+        Warmup Schedule & linear \\
+        Weight Decay & 0.02 \\
+        Label Smoothing & 0.1 \\
+        Drop Path & 0.05 \\
+        \midrule
+        \multicolumn{2}{l}{\textbf{Common Downstream Augmentations}} \\
+        \addlinespace
+        Data Augmentation Policy & 3-Augment \citep{touvronDeiTIIIRevenge2022} \\
+        Augmentations &
+        \makecell[l]{
+            Resize \\
+            RandomCrop \\
+            HorizontalFlip \\
+            Grayscale/Solarization/Gaussian Blur \\
+            ColorJitter (factor = 0.3) \\
+            CutMix ($\alpha = 1$)
+        } \\
+        \midrule
+        \multicolumn{2}{l}{\textbf{ForNet Dataset-Specific Configuration}} \\
+        \addlinespace
+        Background Strategy & all \\
+        \gls{oip} & cos \\
+        Background Pruning Ratio & 0.8 \\
+        Mask Smoothing Sigma & 4.0 \\
+        \midrule
+        \multicolumn{2}{l}{\textbf{Training Hardware}} \\
+        \addlinespace
+        GPUs &
+        \makecell[l]{
+            4 $\times$ NVIDIA A100/L40S/RTX A6000/ \\
+            H100/H200/B200
+        } \\
+        CPUs & up to 20 cores per GPU \\
+        Host Memory & up to 120 GB per GPU \\
+        \bottomrule
+    \end{tabular*}
+    \caption{This table summarizes the training configuration for the ForNet and ImageNet-1k dataset. This configuration is inherited from \citet{nauenForAugRecombiningForegrounds2025b} and \citet{touvronDeiTIIIRevenge2022}.}
+    \label{tab:training-configuration}
+\end{table*}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Compute-Aware Scaling Methodology}
