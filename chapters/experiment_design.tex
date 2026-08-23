@@ -146,13 +146,32 @@ TODO
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Evaluation Metrics}
+\label{sec:evaluation-metrics}
 
-TODO
+To evaluate the performance of the trained models we track multiple evaluation metrics, such as top-1 validation accuracy, top-5 validation accuracy, validation loss, and training loss. These metrics are used to fit the scaling law curves, analyze the performance of ForAug and metrics such as scaling exponents/constants, $R^{2}$ (fit quality), delta gain ($\Delta$) are used to answer the research questions.
 
+We define delta gain over top-1/top-5 validation accuracy as follows:
+\begin{equation}
+    \Delta acc(M, D) = acc_{fornet}(M, D) - acc_{imagenet}(M, D).
+    \label{eq:delta-gain-def}
+\end{equation}
+Here, M represents the model and D stands for the dataset size. As noted in \Cref{sec:datasets}, dataset size for ForNet is defined as number of samples in the foreground subset. While measuring the $\Delta acc$, we keep 100\% backgrounds. 
+
+To measure the training compute we use \glspl{flop} metric. The total training compute can be estimated with the help of inference compute, number of samples in the dataset and total training epochs \citep{epoch2022estimatingtrainingcompute}. We use \Cref{eq:training-compute-estimation} to estimate the training compute for each training run.
+\begin{equation}
+    \text{Training FLOPs}
+    \approx
+    3 \times
+    \text{Inference FLOPs}
+    \times
+    \text{Number of Samples}
+    \times
+    \text{Epochs}
+    \label{eq:training-compute-estimation}
+\end{equation}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Experimental Matrix}
-
 TODO
 
 
