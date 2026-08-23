@@ -14,7 +14,7 @@ To study the scaling effect and the contribution of foregrounds and backgrounds,
 \section{Datasets}
 \label{sec:datasets}
 
-To train our models we use two dataset families namely ImageNet-1k and ForNet dataset. ImageNet-1k is dataset is a subset of ImageNet-21k dataset, and it used as a one of the standard benchmark dataset in \gls{cv} \citep{russakovskyImageNetLargeScale2015}. And ForNet dataset is derived from ImageNet-1k dataset after performing the segmentation step of ForAug pipeline mentioned in \Cref{chap:related-work}. Both datasets contain 1000 object classes. To scale the dataset size systematically we take fixed, deterministic subsets from both datasets. For ForNet dataset, we take subsets of both foregrounds as well of background and these subsets are taken before background pruning applied. The statistics of the subsets for both datasets are given in \Cref{tab:subset-mapping}.
+To train our models we use two dataset families namely ImageNet-1k and ForNet dataset. ImageNet-1k is dataset is a subset of ImageNet-21k dataset, and it used as a one of the standard benchmark dataset in \gls{cv} \citep{russakovskyImageNetLargeScale2015}. And ForNet dataset is derived from ImageNet-1k dataset after performing the segmentation step of ForAug pipeline mentioned in \Cref{chap:related-work}. Both datasets contain 1000 object classes. To scale the dataset size systematically we take fixed, deterministic subsets from both datasets. For ForNet dataset, we take subsets of both foregrounds as well of background and these subsets are taken before background pruning is applied. The statistics of the subsets for both datasets are given in \Cref{tab:subset-mapping}.
 
 The original ImageNet-1k dataset contains total 1,281,167 training images \citep{russakovskyImageNetLargeScale2015}, but in our setup we route the subset taking via ForNet dataset by keeping the \gls{oip} 1.0, which takes the original images directly from the ImageNet-1k dataset for the selected foreground subset \citep{nauenForAugRecombiningForegrounds2025b}. This approach has two advantages, first both dataset contain same number total training images (1,274,557) and second it enables the selection of corresponding subsets across datasets. For example, 10\% ForNet subset (10\% Foregrounds \& 10\% Backgrounds) will contain the segmented images of 10\% ImageNet-1k subset. For validation, we use ImageNet-1k validation dataset, which contains 50,000 images.
 
@@ -30,13 +30,13 @@ Subset Size (in \%) & Subset Size (as fraction) & Number of Images \\
 0.01  & 0.0001 & 127  \\
 0.1  & 0.001 & 1275  \\
 1  & 0.01 & 12746  \\
-10  & 0.1 & 127511  \\
-25  & 0.25 & 318624  \\
-50  & 0.50 & 637328  \\
+10  & 0.1 & 127456  \\
+25  & 0.25 & 318639  \\
+50  & 0.50 & 637279  \\
 100 & 1.0 & 1274557  \\
 \bottomrule
 \end{tabular}
-\caption{Mapping of subset size and number images taken for ForNet and ImageNet-1k subsets. These numbers hold exactly for ImageNet-1k subsets and for ForNet foregrounds subsets but approximately for ForNet background subsets. Because ForNet dataset contains one background image less than total foregrounds.}
+\caption{Mapping of subset size and number images taken for ForNet and ImageNet-1k subsets. For ForNet dataset we take subset of foregrounds as well as backgrounds.}
 \label{tab:subset-mapping}
 \end{table}
  
@@ -50,7 +50,7 @@ Dataset size for ForNet subsets is defined as a total number of samples in foreg
 
 From model variants mentioned in \Cref{tab:vit-variants}, we select ViT-Ti, ViT-S, ViT-B, and ViT-L model variants with patch sizes 16, 28, and 32. Within model variants patch size functions as a second model scaling axis. For example, model S/32 has more parameters than S/16. 
 
-Model variant ViT-H is excluded completely from this study. Because ViT-H is known to overfit on ImageNet-1k dataset \citep{touvronDeiTIIIRevenge2022}. To avoid entering data-limited and high-capacity regime, we only consider ViT-Ti, ViT-S, ViT-B, and ViT-L variants. The detailed list of selected models (variant $\times$ patch-size) is given in \Cref{tab:model-parameter-mapping} along with their programmatically computed parameters. Additionally to allocate compute in meaningful way, we classify these models into two different tiers. For tier 1 models, we change foreground as well as background subset sizes. But for tier 2 models, we only vary foreground subset size and use all the backgrounds present in the ForNet dataset.
+Model variant ViT-H is excluded completely from this study. Because ViT-H is known to overfit on ImageNet-1k dataset \citep{touvronDeiTIIIRevenge2022}. To avoid entering data-limited and high-capacity regime, we only consider ViT-Ti, ViT-S, ViT-B, and ViT-L variants. The detailed list of selected models (variant $\times$ patch-size) is given in \Cref{tab:model-parameter-mapping} along with their programmatically computed parameters. Additionally to allocate compute in meaningful way, we classify these models into two different tiers. For tier 1 models, we change foreground as well as background subset sizes. But for tier 2 models, we only vary foreground subset size and use all available backgrounds in the ForNet dataset.
 
 
 \begin{table}[h]
