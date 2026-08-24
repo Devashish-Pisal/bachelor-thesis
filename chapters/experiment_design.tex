@@ -50,7 +50,7 @@ Dataset size for ForNet subsets is defined as a total number of samples in foreg
 
 From model variants mentioned in \Cref{tab:vit-variants}, we select ViT-Ti, ViT-S, ViT-B, and ViT-L model variants with patch sizes 16, 28, and 32. Within model variants patch size functions as a second model scaling axis. For example, model S/32 has more parameters than S/16. 
 
-Model variant ViT-H is excluded completely from this study. Because ViT-H is known to overfit on ImageNet-1k dataset \citep{touvronDeiTIIIRevenge2022}. To avoid entering data-limited and high-capacity regime, we only consider ViT-Ti, ViT-S, ViT-B, and ViT-L variants. The detailed list of selected models (variant $\times$ patch-size) is given in \Cref{tab:model-parameter-mapping} along with their programmatically computed parameters, inference \glspl{mac}, and inference \glspl{flop}. Even though, we have used heterogenous hardware to train our models, while computing the \glspl{flop} and \glspl{mac}, we have kept training GPU constant to A100 (80 GB). Additionally, to allocate compute in meaningful way, we classify these models into two different tiers. For tier 1 models, we change foreground as well as background subset sizes. For tier 2 models, we only vary foreground subset size and use all available backgrounds in the ForNet dataset.
+Model variant ViT-H is excluded completely from this study. Because ViT-H is known to overfit on ImageNet-1k dataset \citep{touvronDeiTIIIRevenge2022}. To avoid entering data-limited and high-capacity regime, we only consider ViT-Ti, ViT-S, ViT-B, and ViT-L variants. The detailed list of selected models (variant $\times$ patch-size) is given in \Cref{tab:model-parameter-mapping} along with their programmatically computed parameters, inference \glspl{mac}, and inference \glspl{flop}. Even though, we have used heterogenous hardware to train our models, while computing the \glspl{flop} and \glspl{mac}, we have kept training GPU constant to NVIDIA A100 (80 GB). Additionally, to allocate compute in meaningful way, we classify these models into two different tiers. For tier 1 models, we change foreground as well as background subset sizes. For tier 2 models, we only vary foreground subset size and use all available backgrounds in the ForNet dataset.
 
 
 \begin{table*}[t]
@@ -168,7 +168,16 @@ We define delta gain for top-1/top-5 validation accuracy as follows:
 \end{equation}
 Here, M represents the model and D stands for the dataset size. As noted in \Cref{sec:datasets}, dataset size for ForNet is defined as number of samples in the foreground subset. While measuring the $\Delta acc$, we keep 100\% backgrounds. 
 
-To measure the training compute we use \glspl{flop} and \glspl{mac}. The total training compute can be estimated with the help of inference \glspl{flop}, number of samples in the dataset and total training epochs \citep{epoch2022estimatingtrainingcompute}. We use \Cref{eq:training-compute-estimation} to estimate the training compute for each training run. The main concept behind \Cref{eq:training-compute-estimation} is TODO. 
+To measure the training compute we use \glspl{flop} and \glspl{mac}. According to \citet{epoch2022estimatingtrainingcompute}, training compute can be estimated with \Cref{eq:org-compute-estimation-formula}. As forward pass operations we use inference \glspl{flop}. Therefore, after substituting \glspl{flop} into \Cref{eq:org-compute-estimation-formula} we get \Cref{eq:derived-compute-estimation-formula}.
+\begin{equation}
+    \text{training\_compute}
+    =
+    \text{ops\_per\_forward\_pass}
+    \times 3
+    \times \text{n\_epochs}
+    \times \text{n\_examples}
+    \label{eq:org-compute-estimation-formula}
+\end{equation}
 \begin{equation}
     \text{Training FLOPs}
     \approx
@@ -178,17 +187,23 @@ To measure the training compute we use \glspl{flop} and \glspl{mac}. The total t
     \text{Number of Samples}
     \times
     \text{Epochs}
-    \label{eq:training-compute-estimation}
+    \label{eq:derived-compute-estimation-formula}
 \end{equation}
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Experimental Matrix}
 \label{sec:experimental-matrix}
 
+We divide complete experiment  into three major analysis as follows:
+\begin{itemize}
+    \item Scaling Law Analysis
+    \item Foreground-Background Contribution Analysis 
+    \item Background Subset Size Ablation 
+\end{itemize}
 
-Each model--dataset pair is evaluated at all four dataset fractions
-and all three baseline epoch settings, resulting in
-$8 \times 2 \times 4 \times 3 = 192$ runs.
+For scaling law analysis, we use both Tier-1 and Tier-2 models, train them on four subsets of ImageNet-1k and ForNet dataset each, ranging from 10\% to 100\% for three different training budgets. In this analysis for ForNet dataset we only change foreground subset size and keep all the backgrounds, and we use cos as \gls{oip}. This analysis accounts for total 192 runs 
+($8\text{ models} \times 2\text{ datasets} \times 4\text{ subsets} \times 3\text{ training budgets} = 192$). The summary of the training runs is presented in \Cref{tab:exp-matrix-scaling-analysis}.
 
 
 \begin{table*}[htbp]
@@ -240,14 +255,12 @@ $8 \times 2 \times 4 \times 3 = 192$ runs.
         \bottomrule
     \end{tabular}
 \end{minipage}
-\caption{Experimental matrix for the scaling-law analysis. For this analysis we consider both Tier-1 and Tier-2 models. Each model is
-evaluated on both datasets at four dataset fractions and three baseline
-training budgets. The corresponding epoch and step schedules are shown
-in the right-hand panel.}
+\caption{Summary of training runs for scaling law analysis. \textbf{Left:} Used models and datasets. \textbf{Right:} Scaled epochs and corresponding steps for subset fraction and three baseline training budgets with scaling exponent 0.6.}
 \label{tab:exp-matrix-scaling-analysis}
 \end{table*}
 
 
+To study the foreground-background contribution to the scaling, along with the foreground subset size we also scale background subset size, both ranging from 10\% to 100\%, resulting in $4 \times 4$ grid. For this analysis we only use Tier-1 models and train them only for one baseline training budget. Therefore, this analysis accounts for approximately 80 runs, because some runs are directly taken from scaling law analysis. \Cref{tab:exp-matrix-fg-bg-contribution} provides an overview of $4 \times 4$ training grid for this analysis. 
 
 
 
@@ -275,6 +288,7 @@ in the right-hand panel.}
 \begin{tabular}{ll}
     \textbf{Tier-1 Models} & Ti/16, S/16, S/32, B/16, B/28 \\
     \textbf{Baseline epochs} & 300 \\
+    \textbf{\glsentryfull{oip}} & cos \\
     \textbf{Per model combinations} & $4 \times 4 = 16$ \\
     \textbf{Total runs} & $5 \times 16 = 80$ \\
     \bottomrule
