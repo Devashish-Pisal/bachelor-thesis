@@ -268,30 +268,41 @@ in the right-hand panel.}
     \textbf{Total runs} & $5 \times 16 = 80$ \\
     \bottomrule
 \end{tabular}
-\caption{Experiment matrix for analyzing foreground--background contributions to neural scaling. The rows and columns represent the four foreground and background subset fractions, respectively, resulting in 16 combinations per model. The values in the matrix denote the corresponding training epochs. Only Tier-1 models are considered; see Table~\ref{tab:tier-models} for the model definitions.}
+\caption{Experiment matrix for analyzing foreground--background contributions to neural scaling. The rows and columns represent the four foreground and background subset fractions, respectively, resulting in 16 combinations per model. The values in the matrix denote the corresponding training epochs.}
 \label{tab:exp-matrix-fg-bg-contribution}
 \end{table*}
 
 
-\begin{comment}
-\begin{table}[h]
+\begin{table*}[t]
 \centering
-\begin{tabular}{llccc}
-\toprule
-Model & \gls{oip} & FG subset fraction & BG subset fractions & Total Runs \\
-\midrule
-S/16  & cos & 1.00 & 0.000001, 0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0 & 7 runs \\
-S/16  & 0.0 & 1.00 & 0.000001, 0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0 & 7 runs \\
-B/16  & 0.0 & 1.00 & 0.000001, 0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0 & 7 runs \\
-L/16  & 0.0 & 1.00 & 0.000001, 0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0 & 7 runs \\
-
-\bottomrule
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{lccccccccc}
+    \toprule
+    \textbf{Model} & \textbf{\gls{oip}} & \multicolumn{7}{c}{\textbf{BG subset fraction}} \\
+    \cmidrule(lr){3-9}
+    &
+        & \textbf{1e-6}
+        & \textbf{1e-5}
+        & \textbf{1e-4}
+        & \textbf{1e-3}
+        & \textbf{1e-2}
+        & \textbf{1e-1}
+        & \textbf{1.0} \\
+    \midrule
+    S/16 & cos & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+    S/16 & 0.0 & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+    B/16 & cos & \texttimes & \texttimes & \texttimes & \texttimes & \texttimes & \checkmark & \checkmark \\
+    B/16 & 0.0 & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+    L/16 & cos & \texttimes & \texttimes & \texttimes & \texttimes & \texttimes & \checkmark & \checkmark \\
+    L/16 & 0.0 & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+    \bottomrule
 \end{tabular}
-\caption{Experiment matrix for background subset size ablation with cos and 0.0 mixing strategy.}
+\caption{Experiment matrix for the background-subset-size ablation.
+Each row represents a model and \gls{oip} configuration evaluated at
+seven background subset fractions. The foreground subset is fixed at
+1.00.}
 \label{tab:exp-matrix-extreme-bg-size-ablation}
-\end{table}
-\end{comment}
-
+\end{table*}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Infrastructure \& Reproducibility}
 
