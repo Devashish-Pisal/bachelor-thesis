@@ -175,76 +175,90 @@ To measure the training compute we use \glspl{flop} metric. The total training c
 \label{sec:experimental-matrix}
 
 
-\begin{table}[h]
+Each model--dataset pair is evaluated at all four dataset fractions
+and all three baseline epoch settings, resulting in
+$8 \times 2 \times 4 \times 3 = 192$ runs.
+
+
+\begin{table*}[htbp]
+\centering
+% ============================================================
+% LEFT PANEL
+% ============================================================
+\begin{minipage}[t][5cm][c]{0.38\textwidth}
+    \centering
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Model} & \textbf{ImageNet-1k} & \textbf{ForNet} \\
+        \midrule
+        Ti/16 & \checkmark & \checkmark \\
+        S/16  & \checkmark & \checkmark \\
+        S/32  & \checkmark & \checkmark \\
+        B/16  & \checkmark & \checkmark \\
+        B/28  & \checkmark & \checkmark \\
+        B/32  & \checkmark & \checkmark \\
+        L/16  & \checkmark & \checkmark \\
+        L/32  & \checkmark & \checkmark \\
+        \bottomrule
+    \end{tabular}
+\end{minipage}
+\hfill
+% ============================================================
+% RIGHT PANEL
+% ============================================================
+\begin{minipage}[t][5cm][c]{0.50\textwidth}
+    \centering
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Baseline epochs} & \textbf{0.10} & \textbf{0.25} & \textbf{0.50} & \textbf{1.00} \\
+        \midrule
+        100 & 251 & 174 & 132 & 100 \\
+        200 & 502 & 348 & 264 & 200 \\
+        300 & 754 & 522 & 396 & 300 \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.5 em}
+    % DO NOT REMOVE FOLLOWING EMPTY LINE (TABLE STRUCTURE IS CHANGING DRASTICALLY)
+
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Baseline steps} & \textbf{0.10} & \textbf{0.25} & \textbf{0.50} & \textbf{1.00} \\
+        \midrule
+        62k  & 15k & 27k & 41k  & 62k  \\
+        124k & 31k & 54k & 82k  & 124k \\
+        186k & 46k & 81k & 123k & 186k \\
+        \bottomrule
+    \end{tabular}
+\end{minipage}
+\caption{Experimental matrix for the scaling-law analysis. For this analysis we consider both tier 1 and tier 2 models. Each model is
+evaluated on both datasets at four dataset fractions and three baseline
+training budgets. The corresponding epoch and step schedules are shown
+in the right-hand panel.}
+\label{tab:exp-matrix-scaling-analysis}
+\end{table*}
+
+
+
+
+
+\begin{table}[htbp]
 \centering
 \begin{tabular}{llccc}
 \toprule
-Model & Dataset & Dataset Size (as fraction) & Epochs & Total Runs \\
+Model & Foreground Subset (as fraction) & Background Subset (as Fraction) & Training Epochs & Total Runs \\
 \midrule
-\multicolumn{2}{l}{\textbf{Baseline Epochs 300}} \\
-\addlinespace
-Ti/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-Ti/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-S/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-S/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-S/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-S/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-B/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-B/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-B/28 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-B/28 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-B/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-B/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-L/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-L/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-L/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-L/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
-
-\midrule
-\multicolumn{2}{l}{\textbf{Baseline Epochs 200}} \\
-\addlinespace
-Ti/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-Ti/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-S/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-S/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-S/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-S/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-B/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-B/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-B/28 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-B/28 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-B/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-B/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-L/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-L/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-L/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-L/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
-
-
-\midrule
-\multicolumn{2}{l}{\textbf{Baseline Epochs 100}} \\
-\addlinespace
-Ti/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
-Ti/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
-S/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
-S/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
-S/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
-S/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
-B/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
-B/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
-B/28 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
-B/28 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
-B/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
-B/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
-L/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
-L/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
-L/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
-L/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+\multicolumn{2}{l}{\textbf{For Baseline Epochs 300}} \\
+Ti/16 & 0.10, 0.25, 0.50, 1.00 & 0.10, 0.25, 0.50, 1.00 & 754, 522, 396, 300 & 16 runs \\
+S/16 & 0.10, 0.25, 0.50, 1.00 & 0.10, 0.25, 0.50, 1.00 & 754, 522, 396, 300 & 16 runs \\
+S/32 & 0.10, 0.25, 0.50, 1.00 & 0.10, 0.25, 0.50, 1.00 & 754, 522, 396, 300 & 16 runs \\
+B/16 & 0.10, 0.25, 0.50, 1.00 & 0.10, 0.25, 0.50, 1.00 & 754, 522, 396, 300 & 16 runs \\
+B/28 & 0.10, 0.25, 0.50, 1.00 & 0.10, 0.25, 0.50, 1.00 & 754, 522, 396, 300 & 16 runs \\
 \bottomrule
 \end{tabular}
-\caption{Scaling laws analysis runs}
-\label{tab:scaling-analysis}
+\caption{Experiment matrix for analyzing foreground-background contribution to the neural scaling. Here we only consider tier 1 models.}
+\label{tab:exp-matric-fg-bg-contribution}
 \end{table}
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Infrastructure \& Reproducibility}
