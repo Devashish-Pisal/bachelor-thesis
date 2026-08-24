@@ -217,8 +217,7 @@ $8 \times 2 \times 4 \times 3 = 192$ runs.
         300 & 754 & 522 & 396 & 300 \\
         \bottomrule
     \end{tabular}
-    \vspace{0.5 em}
-    % DO NOT REMOVE FOLLOWING EMPTY LINE (TABLE STRUCTURE IS CHANGING DRASTICALLY)
+    \vspace{0.5 em}   % DO NOT REMOVE FOLLOWING EMPTY LINE (TABLE STRUCTURE IS CHANGING DRASTICALLY)
 
     \begin{tabular}{lcccc}
         \toprule
@@ -230,7 +229,7 @@ $8 \times 2 \times 4 \times 3 = 192$ runs.
         \bottomrule
     \end{tabular}
 \end{minipage}
-\caption{Experimental matrix for the scaling-law analysis. For this analysis we consider both tier 1 and tier 2 models. Each model is
+\caption{Experimental matrix for the scaling-law analysis. For this analysis we consider both Tier-1 and Tier-2 models. Each model is
 evaluated on both datasets at four dataset fractions and three baseline
 training budgets. The corresponding epoch and step schedules are shown
 in the right-hand panel.}
@@ -241,24 +240,57 @@ in the right-hand panel.}
 
 
 
-\begin{table}[htbp]
+\begin{table*}[t]
+\centering
+\setlength{\tabcolsep}{15pt} % to control colum length 
+\begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{4}{c}{\textbf{BG subset fraction}} \\
+    \cmidrule(lr){2-5}
+    \textbf{FG subset fraction}
+        & \textbf{0.10}
+        & \textbf{0.25}
+        & \textbf{0.50}
+        & \textbf{1.00} \\
+    \midrule
+    \textbf{0.10} & 754 & 754 & 754 & 754 \\
+    \textbf{0.25} & 522 & 522 & 522 & 522 \\
+    \textbf{0.50} & 396 & 396 & 396 & 396 \\
+    \textbf{1.00} & 300 & 300 & 300 & 300 \\
+    \bottomrule
+\end{tabular}
+\vspace{1em}  % DO NOT REMOVE FOLLOWING EMPTY LINE (TABLE STRUCTURE IS CHANGING DRASTICALLY)
+
+\begin{tabular}{ll}
+    \textbf{Tier-1 Models} & Ti/16, S/16, S/32, B/16, B/28 \\
+    \textbf{Baseline epochs} & 300 \\
+    \textbf{Per model combinations} & $4 \times 4 = 16$ \\
+    \textbf{Total runs} & $5 \times 16 = 80$ \\
+    \bottomrule
+\end{tabular}
+\caption{Experiment matrix for analyzing foreground--background contributions to neural scaling. The rows and columns represent the four foreground and background subset fractions, respectively, resulting in 16 combinations per model. The values in the matrix denote the corresponding training epochs. Only Tier-1 models are considered; see Table~\ref{tab:tier-models} for the model definitions.}
+\label{tab:exp-matrix-fg-bg-contribution}
+\end{table*}
+
+
+\begin{comment}
+\begin{table}[h]
 \centering
 \begin{tabular}{llccc}
 \toprule
-Model & Foreground Subset (as fraction) & Background Subset (as Fraction) & Training Epochs & Total Runs \\
+Model & \gls{oip} & FG subset fraction & BG subset fractions & Total Runs \\
 \midrule
-\multicolumn{2}{l}{\textbf{For Baseline Epochs 300}} \\
-Ti/16 & 0.10, 0.25, 0.50, 1.00 & 0.10, 0.25, 0.50, 1.00 & 754, 522, 396, 300 & 16 runs \\
-S/16 & 0.10, 0.25, 0.50, 1.00 & 0.10, 0.25, 0.50, 1.00 & 754, 522, 396, 300 & 16 runs \\
-S/32 & 0.10, 0.25, 0.50, 1.00 & 0.10, 0.25, 0.50, 1.00 & 754, 522, 396, 300 & 16 runs \\
-B/16 & 0.10, 0.25, 0.50, 1.00 & 0.10, 0.25, 0.50, 1.00 & 754, 522, 396, 300 & 16 runs \\
-B/28 & 0.10, 0.25, 0.50, 1.00 & 0.10, 0.25, 0.50, 1.00 & 754, 522, 396, 300 & 16 runs \\
+S/16  & cos & 1.00 & 0.000001, 0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0 & 7 runs \\
+S/16  & 0.0 & 1.00 & 0.000001, 0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0 & 7 runs \\
+B/16  & 0.0 & 1.00 & 0.000001, 0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0 & 7 runs \\
+L/16  & 0.0 & 1.00 & 0.000001, 0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0 & 7 runs \\
+
 \bottomrule
 \end{tabular}
-\caption{Experiment matrix for analyzing foreground-background contribution to the neural scaling. Here we only consider tier 1 models.}
-\label{tab:exp-matric-fg-bg-contribution}
+\caption{Experiment matrix for background subset size ablation with cos and 0.0 mixing strategy.}
+\label{tab:exp-matrix-extreme-bg-size-ablation}
 \end{table}
-
+\end{comment}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Infrastructure \& Reproducibility}
