@@ -50,27 +50,27 @@ Dataset size for ForNet subsets is defined as a total number of samples in foreg
 
 From model variants mentioned in \Cref{tab:vit-variants}, we select ViT-Ti, ViT-S, ViT-B, and ViT-L model variants with patch sizes 16, 28, and 32. Within model variants patch size functions as a second model scaling axis. For example, model S/32 has more parameters than S/16. 
 
-Model variant ViT-H is excluded completely from this study. Because ViT-H is known to overfit on ImageNet-1k dataset \citep{touvronDeiTIIIRevenge2022}. To avoid entering data-limited and high-capacity regime, we only consider ViT-Ti, ViT-S, ViT-B, and ViT-L variants. The detailed list of selected models (variant $\times$ patch-size) is given in \Cref{tab:model-parameter-mapping} along with their programmatically computed parameters. Additionally to allocate compute in meaningful way, we classify these models into two different tiers. For tier 1 models, we change foreground as well as background subset sizes. But for tier 2 models, we only vary foreground subset size and use all available backgrounds in the ForNet dataset.
+Model variant ViT-H is excluded completely from this study. Because ViT-H is known to overfit on ImageNet-1k dataset \citep{touvronDeiTIIIRevenge2022}. To avoid entering data-limited and high-capacity regime, we only consider ViT-Ti, ViT-S, ViT-B, and ViT-L variants. The detailed list of selected models (variant $\times$ patch-size) is given in \Cref{tab:model-parameter-mapping} along with their programmatically computed parameters, inference \glspl{mac}, and inference \glspl{flop}. Even though, we have used heterogenous hardware to train our models, while computing the \glspl{flop} and \glspl{mac}, we have kept training GPU constant to A100 (80 GB). Additionally, to allocate compute in meaningful way, we classify these models into two different tiers. For tier 1 models, we change foreground as well as background subset sizes. For tier 2 models, we only vary foreground subset size and use all available backgrounds in the ForNet dataset.
 
 
 \begin{table}[h]
 \centering
-\begin{tabular}{lccccc}
+\begin{tabular}{llccc}
 \toprule
-Model & Number of Model Parameters & Tier \\
+Model & Parameters & FLOPs/image & MACs/image & Tier \\
 \midrule
-Ti/16 & 5721832 & Tier 1 \\
-S/16  & 22059496 & Tier 1 \\
-S/32  & 22887784 & Tier 1 \\
-B/16  & 86585320 & Tier 1 \\
-B/28  & 87700456 & Tier 1 \\
-B/32  & TODO & Tier 2  \\
-L/16  & TODO & Tier 2 \\
-L/32 & TODO  & Tier 2 \\
+Ti/16 & 5721832 & 1461060180 & 1076704704 & Tier 1 \\
+S/16  & 22059496 & 5013636264 & 4244925312 & Tier 1 \\
+S/32  & 22887784 & 1177793568 & 1120810752 & Tier 1 \\
+B/16  & 86585320 & 18393336144 & 16855914240 & Tier 1 \\
+B/28  & 87700456 & 5824372176 & 5639572224 & Tier 1 \\
+B/32  & 88241896 & 4478953536 & 4364987904 & Tier 2  \\
+L/16  & TODO & TODO & TODO & Tier 2 \\
+L/32 & TODO  & TODO & TODO & Tier 2 \\
 
 \bottomrule
 \end{tabular}
-\caption{Selected models for experiment with their exact parameter count and corresponding tier.}
+\caption{Selected models for experiment with their exact parameter count, inference \glspl{flop}, inference \glspl{mac}, and corresponding tier.}
 \label{tab:model-parameter-mapping}
 \end{table}
 
@@ -80,7 +80,7 @@ L/32 & TODO  & Tier 2 \\
 \section{Training Configuration}
 \label{sec:training-configuration}
 
-To ensure consistency and comparability across datasets, we use same training configuration for both datasets. Only model, dataset type, dataset size, and training duration (steps/epochs) are the variables. The complete training configuration is summarized in \Cref{tab:training-configuration}. As a common baseline augmentation we use 3-Augment policy from \citet{touvronDeiTIIIRevenge2022} along with sample-level augmentations like resize, random crop, horizontal flip, color jitter, and batch-level augmentation like cutmix. These are downstream augmentations, which are applied to the both datasets. In the case of ForNet, the augmentations are applied after the recombination step.  
+To ensure consistency and comparability across datasets, we use same training configuration for both datasets. Only model, dataset type, dataset size, and training duration (steps/epochs) are the variables. The complete training configuration is summarized in \Cref{tab:training-configuration}. As a common baseline augmentation we use 3-Augment policy from \citet{touvronDeiTIIIRevenge2022} along with sample-level augmentations like resize, random crop, horizontal flip, color jitter, and batch-level augmentation like cutmix. These are the downstream augmentations, which are applied to the both datasets. In the case of ForNet, the augmentations are applied after the recombination step.  
 
 
 \begin{table*}[htbp]
@@ -148,16 +148,16 @@ TODO
 \section{Evaluation Metrics}
 \label{sec:evaluation-metrics}
 
-To evaluate the performance of the trained models we track multiple evaluation metrics, such as top-1 validation accuracy, top-5 validation accuracy, validation loss, and training loss. These metrics are used to fit the scaling law curves, analyze the performance of ForAug and metrics such as scaling exponents/constants, $R^{2}$ (fit quality), delta gain ($\Delta$) are used to answer the research questions.
+To evaluate the performance of the trained models we track multiple evaluation metrics, such as top-1 validation accuracy, top-5 validation accuracy, validation loss, and training loss. These metrics are used to fit the scaling law curves, analyze the performance of ForAug and metrics such as scaling exponents/constants, $R^{2}$ (fit quality), delta gain ($\Delta$) are derived metrics, which are used to answer the research questions.
 
-We define delta gain over top-1/top-5 validation accuracy as follows:
+We define delta gain for top-1/top-5 validation accuracy as follows:
 \begin{equation}
     \Delta acc(M, D) = acc_{fornet}(M, D) - acc_{imagenet}(M, D).
     \label{eq:delta-gain-def}
 \end{equation}
 Here, M represents the model and D stands for the dataset size. As noted in \Cref{sec:datasets}, dataset size for ForNet is defined as number of samples in the foreground subset. While measuring the $\Delta acc$, we keep 100\% backgrounds. 
 
-To measure the training compute we use \glspl{flop} metric. The total training compute can be estimated with the help of inference compute, number of samples in the dataset and total training epochs \citep{epoch2022estimatingtrainingcompute}. We use \Cref{eq:training-compute-estimation} to estimate the training compute for each training run.
+To measure the training compute we use \glspl{flop} metric. The total training compute can be estimated with the help of inference \glspl{flop}, number of samples in the dataset and total training epochs \citep{epoch2022estimatingtrainingcompute}. We use \Cref{eq:training-compute-estimation} to estimate the training compute for each training run. The main concept behind \Cref{eq:training-compute-estimation} is TODO. 
 \begin{equation}
     \text{Training FLOPs}
     \approx
@@ -172,8 +172,79 @@ To measure the training compute we use \glspl{flop} metric. The total training c
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Experimental Matrix}
-TODO
+\label{sec:experimental-matrix}
 
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llccc}
+\toprule
+Model & Dataset & Dataset Size (as fraction) & Epochs & Total Runs \\
+\midrule
+\multicolumn{2}{l}{\textbf{Baseline Epochs 300}} \\
+\addlinespace
+Ti/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+Ti/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+S/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+S/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+S/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+S/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+B/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+B/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+B/28 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+B/28 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+B/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+B/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+L/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+L/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+L/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+L/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 754, 522, 396, 300 & 4 runs \\
+
+\midrule
+\multicolumn{2}{l}{\textbf{Baseline Epochs 200}} \\
+\addlinespace
+Ti/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+Ti/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+S/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+S/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+S/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+S/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+B/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+B/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+B/28 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+B/28 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+B/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+B/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+L/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+L/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+L/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+L/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 502, 348, 264, 200 & 4 runs \\
+
+
+\midrule
+\multicolumn{2}{l}{\textbf{Baseline Epochs 100}} \\
+\addlinespace
+Ti/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+Ti/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+S/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+S/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+S/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+S/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+B/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+B/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+B/28 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+B/28 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+B/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+B/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+L/16 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+L/16 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+L/32 & ImageNet-1k & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+L/32 & ForNet & 0.1, 0.25, 0.50, 1.0 & 251, 174, 132, 100 & 4 runs \\
+\bottomrule
+\end{tabular}
+\caption{Scaling laws analysis runs}
+\label{tab:scaling-analysis}
+\end{table}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Infrastructure \& Reproducibility}
