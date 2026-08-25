@@ -2,21 +2,21 @@
 \chapter{Experiment Design} 
 \label{chap:experiment-design}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-In this chapter we will see how the complete experiment is organized, which datasets, model variants, evaluation metrics are used to study the scaling effect, which training configuration we used to train the models and most important our compute-aware scaling methodology. 
+In this chapter we will see how the complete experiment is organized, which datasets, model variants, and evaluation metrics are used to study the scaling effect, which training configuration we used to train the models and most importantly, our compute-aware scaling methodology. 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %\section{Overview}
 %\label{sec:overview}
 
-To study the scaling effect and the contribution of foregrounds and backgrounds, we scale all three scaling axis. The compute is scaled from TODO to TODO \glspl{flop}, dataset size is scaled from 1 image to 1.27M images and model size is scaled from 5.7M to 307M parameters.
+To study the scaling effect and the contribution of foregrounds and backgrounds, we scale all three scaling axes. The compute is scaled from TODO to TODO \glspl{flop}, dataset size is scaled from 1 image to 1.27M images and model size is scaled from 5.7M to 307M parameters.
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Datasets}
 \label{sec:datasets}
 
-To train our models we use two dataset families namely ImageNet-1k and ForNet dataset. ImageNet-1k is dataset is a subset of ImageNet-21k dataset, and it used as a one of the standard benchmark dataset in \gls{cv} \citep{russakovskyImageNetLargeScale2015}. And ForNet dataset is derived from ImageNet-1k dataset after performing the segmentation step of ForAug pipeline mentioned in \Cref{chap:related-work}. Both datasets contain 1000 object classes. To scale the dataset size systematically we take fixed, deterministic subsets from both datasets. For ForNet dataset, we take subsets of both foregrounds as well of background and these subsets are taken before background pruning is applied. The statistics of the subsets for both datasets are given in \Cref{tab:subset-mapping}.
+To train our models, we use two dataset families, namely ImageNet-1k and ForNet dataset. ImageNet-1k is a dataset that is a subset of ImageNet-21k dataset, and it used as one of the standard benchmark dataset in \gls{cv} \citep{russakovskyImageNetLargeScale2015}. And the ForNet dataset is derived from the ImageNet-1k dataset after performing the segmentation step of the ForAug pipeline mentioned in \Cref{chap:related-work}. Both datasets contain 1000 object classes. To scale the dataset size systematically we take fixed, deterministic subsets from both datasets. For the ForNet dataset, we take subsets of foregrounds as well as backgrounds, and these subsets are taken before background pruning is applied. The statistics of the subsets for both datasets are provided in \Cref{tab:subset-mapping}.
 
-The original ImageNet-1k dataset contains total 1,281,167 training images \citep{russakovskyImageNetLargeScale2015}, but in our setup we route the subset taking via ForNet dataset by keeping the \gls{oip} 1.0, which takes the original images directly from the ImageNet-1k dataset for the selected foreground subset \citep{nauenForAugRecombiningForegrounds2025b}. This approach has two advantages, first both dataset contain same number total training images (1,274,557) and second it enables the selection of corresponding subsets across datasets. For example, 10\% ForNet subset (10\% Foregrounds \& 10\% Backgrounds) will contain the segmented images of 10\% ImageNet-1k subset. For validation, we use ImageNet-1k validation dataset, which contains 50,000 images.
+The original ImageNet-1k dataset contains a total of 1,281,167 training images \citep{russakovskyImageNetLargeScale2015}, but in our setup we route the subset taking via the ForNet dataset by keeping the \gls{oip} 1.0, which takes the original images directly from the ImageNet-1k dataset for the selected foreground subset \citep{nauenForAugRecombiningForegrounds2025b}. This approach has two advantages, the first being that both datasets contain the same number total training images (1,274,557), and second it enables the selection of corresponding subsets across datasets. For example, a 10\% ForNet subset (10\% foregrounds \& 10\% backgrounds) will contain the segmented images of 10\% ImageNet-1k subset. For validation, we use ImageNet-1k validation dataset, which contains 50,000 images.
 
 
 \begin{table}[H]
@@ -28,29 +28,30 @@ Subset Size (in \%) & Subset Size (as fraction) & Number of Images \\
 0.0001 & 0.000001 & 1   \\
 0.001  & 0.00001 & 13  \\
 0.01  & 0.0001 & 127  \\
-0.1  & 0.001 & 1275  \\
-1  & 0.01 & 12746  \\
-10  & 0.1 & 127456  \\
-25  & 0.25 & 318639  \\
-50  & 0.50 & 637279  \\
-100 & 1.0 & 1274557  \\
+0.1  & 0.001 & 1,275  \\
+1  & 0.01 & 12,746  \\
+10  & 0.1 & 127,456  \\
+25  & 0.25 & 318,639  \\
+50  & 0.50 & 637,279  \\
+100 & 1.0 & 1,274,557  \\
 \bottomrule
 \end{tabular}
-\caption{Mapping of subset size and number images taken for ForNet and ImageNet-1k subsets. For ForNet dataset we take subset of foregrounds as well as backgrounds.}
+\caption{Mapping of subset size and number of images taken for ForNet and ImageNet-1k subsets. For the ForNet dataset, we take a subset of foregrounds as well as backgrounds.}
 \label{tab:subset-mapping}
 \end{table}
  
 
-Dataset size for ForNet subsets is defined as a total number of samples in foreground subset, and as a background strategy we use \textit{all} strategy, which selects the background from all available classes during recombination step to paste the foreground on it. Throughout the experiment we use three different values for \gls{oip}, 1.0 for pure ImageNet samples, \textit{cos} for cosine mixing, and 0.0 for no mixing.  
+
+Dataset size for ForNet subsets is defined as a total number of samples in foreground subset, and as a background strategy we use \textit{all} strategy, which selects the background from all available classes during recombination step to paste the foreground on it. Throughout the experiment, we use three different values for \gls{oip}, 1.0 for pure ImageNet samples, \textit{cos} for cosine mixing, and 0.0 for no mixing.  
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Model Architectures}
 \label{sec:model-architectures}
 
-From model variants mentioned in \Cref{tab:vit-variants}, we select ViT-Ti, ViT-S, ViT-B, and ViT-L model variants with patch sizes 16, 28, and 32. Within model variants patch size functions as a second model scaling axis. For example, model S/32 has more parameters than S/16. 
+From model variants mentioned in \Cref{tab:vit-variants}, we select ViT-Ti, ViT-S, ViT-B, and ViT-L model variants with patch sizes 16, 28, and 32. Within model variants, patch size functions as a second model scaling axis. For example, model S/32 has more parameters than S/16. 
 
-Model variant ViT-H is excluded completely from this study. Because ViT-H is known to overfit on ImageNet-1k dataset \citep{touvronDeiTIIIRevenge2022}. To avoid entering data-limited and high-capacity regime, we only consider ViT-Ti, ViT-S, ViT-B, and ViT-L variants. The detailed list of selected models (variant $\times$ patch-size) is given in \Cref{tab:model-parameter-mapping} along with their programmatically computed parameters, inference \glspl{mac}, and inference \glspl{flop}. Even though, we have used heterogenous hardware to train our models, while computing the \glspl{flop} and \glspl{mac}, we have kept training GPU constant to NVIDIA A100 (80 GB). Additionally, to allocate compute in meaningful way, we classify these models into two different tiers. For tier 1 models, we change foreground as well as background subset sizes. For tier 2 models, we only vary foreground subset size and use all available backgrounds in the ForNet dataset.
+Model variant ViT-H is excluded completely from this study. Because ViT-H is known to overfit on the ImageNet-1k dataset \citep{touvronDeiTIIIRevenge2022}. To avoid entering data-limited and high-capacity regime, we only consider ViT-Ti, ViT-S, ViT-B, and ViT-L variants. The detailed list of selected models (variant $\times$ patch-size) is given in \Cref{tab:model-parameter-mapping} along with their programmatically computed parameters, inference \glspl{mac}, and inference \glspl{flop}. Even though we have used heterogeneous hardware to train our models, while computing the \glspl{flop} and \glspl{mac}, we have kept training GPU constant to NVIDIA A100 (80 GB). Additionally, to allocate compute in meaningful way, we classify these models into two different tiers. For tier 1 models, we change foreground as well as background subset sizes. For tier 2 models, we only vary foreground subset size and use all available backgrounds in the ForNet dataset.
 
 
 \begin{table*}[t]
@@ -81,7 +82,7 @@ Model variant ViT-H is excluded completely from this study. Because ViT-H is kno
     L/32  & \multicolumn{1}{c}{TODO} & \multicolumn{1}{c}{TODO} & \multicolumn{1}{c}{TODO} & Tier 2 \\
     \bottomrule
 \end{tabular}
-\caption{Selected models for experiment with their exact parameter count, inference \glspl{flop}, inference \glspl{mac}, and corresponding tier.}
+\caption{Selected models for experiment with their programmatically computed parameter count, inference \glspl{flop}, inference \glspl{mac}, and corresponding tier.}
 \label{tab:model-parameter-mapping}
 \end{table*}
 
@@ -91,7 +92,7 @@ Model variant ViT-H is excluded completely from this study. Because ViT-H is kno
 \section{Training Configuration}
 \label{sec:training-configuration}
 
-To ensure consistency and comparability across datasets, we use same training configuration for both datasets. Only model, dataset type, dataset size, and training duration (steps/epochs) are the variables. The complete training configuration is summarized in \Cref{tab:training-configuration}. As a common baseline augmentation we use 3-Augment policy from \citet{touvronDeiTIIIRevenge2022} along with sample-level augmentations like resize, random crop, horizontal flip, color jitter, and batch-level augmentation like cutmix. These are the downstream augmentations, which are applied to the both datasets. In the case of ForNet, the augmentations are applied after the recombination step.  
+To ensure consistency and comparability across datasets, we use the same training configuration for both datasets. Only model, dataset type, dataset size, and training duration (steps/epochs) are the variables. The complete training configuration is summarized in \Cref{tab:training-configuration}. As a common baseline augmentation, we use 3-Augment policy from \citet{touvronDeiTIIIRevenge2022} along with sample-level augmentations like resize, random crop, horizontal flip, color jitter, and batch-level augmentation like cutmix. These are the downstream augmentations, which are applied to the both datasets. In the case of ForNet, the augmentations are applied after the recombination step.  
 
 
 \begin{table*}[htbp]
@@ -159,16 +160,16 @@ TODO
 \section{Evaluation Metrics}
 \label{sec:evaluation-metrics}
 
-To evaluate the performance of the trained models we track multiple metrics, such as top-1 validation accuracy, top-5 validation accuracy, validation loss as well as training loss. These metrics are used to fit the scaling law curves, and analyze the performance of ForAug augmentation. Metrics such as scaling exponents/constants, $R^{2}$ (fit quality), delta gain ($\Delta$) are derived metrics, which are used to answer the research questions.
+To evaluate the performance of the trained models, we track multiple metrics, such as top-1 validation accuracy, top-5 validation accuracy, validation loss as well as training loss. These metrics are used to fit the scaling law curves and analyze the performance of ForAug augmentation. Metrics such as scaling exponents/constants, $R^{2}$ (fit quality), and delta gain ($\Delta$) are derived metrics, which are used to answer the research questions.
 
 We define delta gain for top-1/top-5 validation accuracy as follows:
 \begin{equation}
     \Delta acc(M, D) = acc_{fornet}(M, D) - acc_{imagenet}(M, D).
     \label{eq:delta-gain-def}
 \end{equation}
-Here, M represents the model and D stands for the dataset size. As noted in \Cref{sec:datasets}, dataset size for ForNet is defined as number of samples in the foreground subset. While measuring the $\Delta acc$, we keep 100\% backgrounds. 
+Here, M represents the model and D stands for the dataset size. As noted in \Cref{sec:datasets}, dataset size for ForNet is defined as the number of samples in the foreground subset. While measuring the $\Delta acc$, we keep 100\% backgrounds. 
 
-To measure the training compute we use \glspl{flop} and \glspl{mac}. According to \citet{epoch2022estimatingtrainingcompute}, training compute can be estimated with \Cref{eq:org-compute-estimation-formula}. As forward pass operations we use inference \glspl{flop}. Therefore, after substituting \glspl{flop} into \Cref{eq:org-compute-estimation-formula} we get \Cref{eq:derived-compute-estimation-formula}.
+To measure the training compute, we use \glspl{flop} and \glspl{mac}. According to \citet{epoch2022estimatingtrainingcompute}, training compute can be estimated with \Cref{eq:org-compute-estimation-formula}. As forward pass operations, we use inference \glspl{flop}. Therefore, after substituting \glspl{flop} into \Cref{eq:org-compute-estimation-formula} we get \Cref{eq:derived-compute-estimation-formula}.
 \begin{equation}
     \text{training\_compute}
     =
@@ -195,14 +196,14 @@ To measure the training compute we use \glspl{flop} and \glspl{mac}. According t
 \section{Experimental Matrix}
 \label{sec:experimental-matrix}
 
-We divide complete experiment  into three major analysis as follows:
-\begin{itemize}
+We divide the complete experiment  into three major analyses as follows:
+\begin{enumerate}
     \item Scaling Law Analysis
     \item Foreground-Background Contribution Analysis 
-    \item Background Subset Size Ablation 
-\end{itemize}
+    \item Background Subset Size Ablation.
+\end{enumerate}
 
-For scaling law analysis, we use both Tier-1 and Tier-2 models, train them on four subsets of ImageNet-1k and ForNet dataset each, ranging from 10\% to 100\% for three different training budgets. In this analysis for ForNet dataset we only change foreground subset size and keep all the backgrounds, and we use cos as \gls{oip}. This analysis accounts for total 192 runs 
+For scaling law analysis, we use both Tier-1 and Tier-2 models, train them on four subsets of the ImageNet-1k and ForNet dataset each, ranging from 10\% to 100\% for three different training budgets. In this analysis for the ForNet dataset, we only change the foreground subset size and keep all the backgrounds, and we use cos as \gls{oip}. This analysis accounts for the total 192 runs 
 ($8\text{ models} \times 2\text{ datasets} \times 4\text{ subsets} \times 3\text{ training budgets} = 192$). The summary of the training runs is presented in \Cref{tab:exp-matrix-scaling-analysis}.
 
 
@@ -260,7 +261,7 @@ For scaling law analysis, we use both Tier-1 and Tier-2 models, train them on fo
 \end{table*}
 
 
-To study the foreground-background contribution to the neural-scaling, along with the foreground subset size we also scale background subset size, both ranging from 10\% to 100\%, resulting in $4 \times 4$ grid. For this analysis we only use Tier-1 models and train them only for one baseline training budget (300 epochs). Therefore, this analysis accounts for \emph{approximately} 80 runs, because some runs are directly taken from scaling law analysis. \Cref{tab:exp-matrix-fg-bg-contribution} provides an overview of $4 \times 4$ training grid for this analysis. 
+To study the foreground-background contribution to the neural scaling, along with the foreground subset size, we also scale the background subset size, both ranging from 10\% to 100\%, resulting in a $4 \times 4$ grid. For this analysis we only use Tier-1 models and train them only for one baseline training budget (300 epochs). Therefore, this analysis accounts for \emph{approximately} 80 runs, because some runs are directly taken from `Scaling Law Analysis'. \Cref{tab:exp-matrix-fg-bg-contribution} provides an overview of $4 \times 4$ training grid for this analysis. 
 
 
 
@@ -298,7 +299,7 @@ To study the foreground-background contribution to the neural-scaling, along wit
 \end{table*}
 
 
-In order to study how background subset size and \gls{oip} affect the model performance together, we do background subset size ablation. In this analysis we fix the foreground subset size to 100\% and aggressively reduce the background subset size with orders of magnitude from 100\% (1274557 samples) to 0.0001\% (1 sample). As a mixing strategy (\gls{oip}), we use no mixing (0.0) and cosine mixing (cos). For this ablation we only use S/16, B/16 and L/16 models and due to compute reasons, some runs for the cosine mixing strategy are skipped. The reason behind this decision is discussed in \Cref{chap:results}. The experiment matrix for this analysis is summarized in \Cref{tab:exp-matrix-extreme-bg-size-ablation}. Similar to the `Foreground-Background Contribution Analysis', this ablation study also includes some runs from `Scaling Law Analysis', therefore this study includes \emph{approximately} 32 runs.
+In order to study how background subset size and \gls{oip} affect the model performance together, we do background subset size ablation. In this analysis, we fix the foreground subset size to 100\% and aggressively reduce the background subset size by orders of magnitude from 100\% (1,274,557 samples) to 0.0001\% (1 sample). As a mixing strategy (\gls{oip}), we use no mixing (0.0) and cosine mixing (cos). For this ablation, we only use S/16, B/16, and L/16 models, and due to compute reasons, some runs for the cosine mixing strategy are skipped. The reason behind this decision is discussed in \Cref{chap:results}. The experiment matrix for this analysis is summarized in \Cref{tab:exp-matrix-extreme-bg-size-ablation}. Similar to the `Foreground-Background Contribution Analysis', this ablation study also includes some runs from `Scaling Law Analysis', therefore, this study includes \emph{approximately} 32 runs.
 
 
 \begin{table*}[htbp]
@@ -334,7 +335,9 @@ seven background subset fractions. The foreground subset fraction is fixed to 1.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Infrastructure \& Reproducibility}
 
-\citet{Nauen2024WTFBenchmark}
+Approximately, TODO \glspl{flop} of compute is used to complete this work. All computation is done on the Pegasus cluster at DFKI Kaiserslautern. To train and evaluate the models on different subset sizes, and to calculate the hardware-dependent metrics, a pre-existing codebase implemented by \citet{Nauen2024WTFBenchmark} is used. On top of pre-existing implementation, we implement custom subset taking, and it is provided  in Appendix \ref{lst:subset-selection}.    
 
-TODO
+As listed in \Cref{tab:training-configuration}, for reproducibility, we have kept the seed fixed to value 42. Even though, we have used heterogeneous GPUs to train the models, but to calculate the metrics such as model parameters, inference \glspl{flop}, inference \glspl{mac}, and training time (step time), we have used an NVIDIA A100 (80 GB) GPU. Per model variant, one best checkpoint (top) is used to calculate these metrics.
+
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
