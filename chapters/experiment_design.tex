@@ -124,7 +124,7 @@ To ensure consistency and comparability across datasets, we use same training co
             HorizontalFlip \\
             Grayscale/Solarization/Gaussian Blur \\
             ColorJitter (factor = 0.3) \\
-            CutMix ($\alpha = 1$)
+            CutMix ($\alpha = 1$) \citep{yunCutMixRegularizationStrategy2019}
         } \\
         \midrule
         \multicolumn{2}{l}{\textbf{ForNet Dataset-Specific Configuration}} \\
@@ -145,7 +145,7 @@ To ensure consistency and comparability across datasets, we use same training co
         Host Memory & up to 120 GB per GPU \\
         \bottomrule
     \end{tabular*}
-    \caption{This table summarizes the training configuration for the ForNet and ImageNet-1k dataset. This configuration is inherited from \citet{nauenForAugRecombiningForegrounds2025b} and \citet{touvronDeiTIIIRevenge2022}.}
+    \caption{This table summarizes the training configuration for the ForNet and ImageNet-1k dataset. The configuration is inherited from \citet{nauenForAugRecombiningForegrounds2025b} and \citet{touvronDeiTIIIRevenge2022} with some modifications, such as fixed seed, more GPUs, etc.}
     \label{tab:training-configuration}
 \end{table*}
 
@@ -211,7 +211,7 @@ For scaling law analysis, we use both Tier-1 and Tier-2 models, train them on fo
 % ============================================================
 % LEFT PANEL
 % ============================================================
-\begin{minipage}[t][5cm][c]{0.38\textwidth}
+\begin{minipage}[t][5cm][c]{0.35\textwidth}
     \centering
     \begin{tabular}{lcc}
         \toprule
@@ -232,7 +232,7 @@ For scaling law analysis, we use both Tier-1 and Tier-2 models, train them on fo
 % ============================================================
 % RIGHT PANEL
 % ============================================================
-\begin{minipage}[t][5cm][c]{0.50\textwidth}
+\begin{minipage}[t][5cm][c]{0.55\textwidth}
     \centering
     \begin{tabular}{lcccc}
         \toprule
@@ -255,16 +255,16 @@ For scaling law analysis, we use both Tier-1 and Tier-2 models, train them on fo
         \bottomrule
     \end{tabular}
 \end{minipage}
-\caption{Summary of training runs for scaling law analysis. \textbf{Left:} Used models and datasets. \textbf{Right:} Scaled epochs and corresponding steps for subset fraction and three baseline training budgets with scaling exponent 0.6.}
+\caption{Summary of training runs for scaling law analysis. \textbf{Left:} Used models and datasets. \textbf{Right:} Scaled epochs and corresponding steps for four subset fractions with three baseline training budgets. The used epochs/steps scaling exponent is 0.6.}
 \label{tab:exp-matrix-scaling-analysis}
 \end{table*}
 
 
-To study the foreground-background contribution to the scaling, along with the foreground subset size we also scale background subset size, both ranging from 10\% to 100\%, resulting in $4 \times 4$ grid. For this analysis we only use Tier-1 models and train them only for one baseline training budget. Therefore, this analysis accounts for approximately 80 runs, because some runs are directly taken from scaling law analysis. \Cref{tab:exp-matrix-fg-bg-contribution} provides an overview of $4 \times 4$ training grid for this analysis. 
+To study the foreground-background contribution to the neural-scaling, along with the foreground subset size we also scale background subset size, both ranging from 10\% to 100\%, resulting in $4 \times 4$ grid. For this analysis we only use Tier-1 models and train them only for one baseline training budget (300 epochs). Therefore, this analysis accounts for \emph{approximately} 80 runs, because some runs are directly taken from scaling law analysis. \Cref{tab:exp-matrix-fg-bg-contribution} provides an overview of $4 \times 4$ training grid for this analysis. 
 
 
 
-\begin{table*}[t]
+\begin{table*}[htbp]
 \centering
 \setlength{\tabcolsep}{15pt} % to control colum length 
 \begin{tabular}{lcccc}
@@ -293,12 +293,15 @@ To study the foreground-background contribution to the scaling, along with the f
     \textbf{Total runs} & $5 \times 16 = 80$ \\
     \bottomrule
 \end{tabular}
-\caption{Experiment matrix for analyzing foreground--background contributions to neural scaling. The rows and columns represent the four foreground and background subset fractions, respectively, resulting in 16 combinations per model. The values in the matrix denote the corresponding training epochs.}
+\caption{Overview of $4 \times 4$ grid for analyzing the contribution of foregrounds and backgrounds to neural scaling. The rows and columns represent the four foreground and background subset fractions, respectively, resulting in 16 combinations per model. The values in the grid denote the corresponding training epochs.}
 \label{tab:exp-matrix-fg-bg-contribution}
 \end{table*}
 
 
-\begin{table*}[t]
+In order to study how background subset size and \gls{oip} affect the model performance together, we do background subset size ablation. In this analysis we fix the foreground subset size to 100\% and aggressively reduce the background subset size with orders of magnitude from 100\% (1274557 samples) to 0.0001\% (1 sample). As a mixing strategy (\gls{oip}), we use no mixing (0.0) and cosine mixing (cos). For this ablation we only use S/16, B/16 and L/16 models and due to compute reasons, some runs for the cosine mixing strategy are skipped. The reason behind this decision is discussed in \Cref{chap:results}. The experiment matrix for this analysis is summarized in \Cref{tab:exp-matrix-extreme-bg-size-ablation}. Similar to the `Foreground-Background Contribution Analysis', this ablation study also includes some runs from `Scaling Law Analysis', therefore this study includes \emph{approximately} 32 runs.
+
+
+\begin{table*}[htbp]
 \centering
 \setlength{\tabcolsep}{7pt}
 \begin{tabular}{lccccccccc}
@@ -323,13 +326,15 @@ To study the foreground-background contribution to the scaling, along with the f
     \bottomrule
 \end{tabular}
 \caption{Experiment matrix for the background-subset-size ablation.
-Each row represents a model and \gls{oip} configuration evaluated at
-seven background subset fractions. The foreground subset is fixed at
-1.00.}
+Each row represents \gls{oip} configuration and model, which is trained on
+seven background subset fractions. The foreground subset fraction is fixed to 1.0.}
 \label{tab:exp-matrix-extreme-bg-size-ablation}
 \end{table*}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Infrastructure \& Reproducibility}
+
+\citet{Nauen2024WTFBenchmark}
 
 TODO
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
