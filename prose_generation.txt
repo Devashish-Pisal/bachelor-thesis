@@ -1,0 +1,23 @@
+macOS/Linux:
+
+mkdir -p proofreading
+
+for file in chapters/*.tex; do
+    base=$(basename "$file" .tex)
+    pandoc "$file" -f latex -t plain -o "proofreading/${base}.txt"
+done
+
+
+__________________________________________
+
+
+Windows:
+
+New-Item -ItemType Directory -Force proofreading | Out-Null
+
+Get-ChildItem -Path chapters -Filter *.tex | ForEach-Object {
+    $output = Join-Path "proofreading" ($_.BaseName + ".txt")
+    pandoc $_.FullName -f latex -t plain -o $output
+}
+
+
