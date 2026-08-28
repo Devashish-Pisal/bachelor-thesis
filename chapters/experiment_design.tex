@@ -153,7 +153,63 @@ To ensure consistency and comparability across datasets, we use the same trainin
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Compute-Aware Scaling Methodology}
 
-TODO
+\textbf{Literature Evidence:}
+
+Since we are scaling dataset size, the training duration needs to be adjusted accordingly. 
+
+
+To find the best compute-aware steps scaling exponent, we do a small study, where train ViT-S/16 model on subsets of ImageNet-1k, and ForNet dataset for three different compute scaling exponents.
+
+\begin{equation}
+    S \propto D^{\alpha} \qquad \alpha \in \{0.6, 0.8, 1.0\}
+    \label{eq:steps-scaling}
+\end{equation}
+
+As given in the \Cref{eq:steps-scaling}, we scale model update steps (S) as per dataset size (D) for three different values of $\alpha$. We use standard 300 epochs as a baseline training duration for full datasets. And with the help of number of samples in dataset, batch size, and the baseline epochs, we calculate the baseline steps, which are 186,703 steps for complete dataset. We scale these baseline steps with the help of \Cref{eq:steps-scaling} for three different values of $\alpha$ and obtain the appropriate number of steps dataset sizes. Those derived steps then converted into epochs.
+
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lcccc}
+    \toprule
+    \textbf{Scaling Exponent} & \multicolumn{4}{c}{\textbf{Subset fraction}} \\
+    \cmidrule(lr){2-5}
+    & \textbf{1.00}
+    & \textbf{0.50}
+    & \textbf{0.25}
+    & \textbf{0.10} \\
+    \midrule
+    0.6 & 186k & 123k & 81k & 46k \\
+    0.8 & 186k & 107k & 61k & 29k \\
+    1.0 & 186k & 186k & 186k & 186k \\
+    \bottomrule
+\end{tabular}
+\caption{TODO}
+\label{tab:TODO}
+\end{table}
+
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lcccc}
+    \toprule
+    \textbf{Scaling Exponent} & \multicolumn{4}{c}{\textbf{Subset fraction}} \\
+    \cmidrule(lr){2-5}
+    & \textbf{1.00}
+    & \textbf{0.50}
+    & \textbf{0.25}
+    & \textbf{0.10} \\
+    \midrule
+    0.6 & 300 & 396 & 522 & 754 \\
+    0.8 & 300 & 345 & 396 & 475 \\
+    1.0 & 300 & 300 & 300 & 300 \\
+    \bottomrule
+\end{tabular}
+\caption{TODO}
+\label{tab:TODO}
+\end{table}
+
+
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -340,4 +396,5 @@ Approximately, TODO \glspl{flop} of compute is used to complete this work. All c
 As listed in \Cref{tab:training-configuration}, for reproducibility, we have kept the seed fixed to value 42. Even though, we have used heterogeneous GPUs to train the models, but to calculate the metrics such as model parameters, inference \glspl{flop}, inference \glspl{mac}, and training time (step time), we have used an NVIDIA A100 (80 GB) GPU. Per model variant, one best checkpoint (top) is used to calculate these metrics.
 
 
+- MENTION: SAME SUBSETS EVERY TIME 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
