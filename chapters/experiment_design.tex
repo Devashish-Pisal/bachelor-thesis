@@ -153,20 +153,22 @@ To ensure consistency and comparability across datasets, we use the same trainin
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Compute-Aware Scaling Methodology}
 
+\begin{comment}
 \textbf{Literature Evidence:}
 
 Since we are scaling dataset size, the training duration needs to be adjusted accordingly. 
 
-
 To find the best compute-aware steps scaling schedule, we do a small study, where  ViT-S/16 model is trained on subsets of ImageNet-1k, and ForNet dataset and the training duration is scaled with the help of three different scaling exponents, given in \Cref{eq:steps-scaling}. 
+\end{comment}
+
+
+
+To find the best compute-aware steps scaling schedule, we scale model update steps (S) as per dataset size (D) for three different values of $\beta$. To calculate the baseline steps, we first fix the baseline training duration for complete dataset to 300 epochs. Then with the help of number of samples in dataset, batch size, and the baseline epochs, we calculate the baseline model update steps. For complete dataset, the calculated baseline steps are 186k. Then, we scale these baseline steps by using \Cref{eq:steps-scaling} for three different values of $\beta$ and obtain the number of steps for each subset size. Those derived steps then converted into epochs. \Cref{tab:compute-aware-training} summarizes the derived steps and corresponding epochs. 
 
 \begin{equation}
-    S \propto D^{\alpha} \qquad \alpha \in \{0.6, 0.8, 1.0\}
+    S \propto D^{\beta} \qquad \beta \in \{0.6, 0.8, 1.0\}
     \label{eq:steps-scaling}
 \end{equation}
-
-We scale model update steps (S) as per dataset size (D) for three different values of $\alpha$. To calculate the baseline steps, we first fix the baseline training duration for complete dataset to 300 epochs. Then with the help of number of samples in dataset, batch size, and the baseline epochs, we calculate the baseline steps. For complete dataset, the calculated baseline steps are 186k. Then, we scale these baseline steps by using \Cref{eq:steps-scaling} for three different values of $\alpha$ and obtain the number of steps for each subset size. Those derived steps then converted into epochs. \Cref{tab:compute-aware-training} summarizes the derived steps and corresponding epochs. 
-
 
 \begin{table}[htbp]
     \centering
@@ -190,12 +192,11 @@ We scale model update steps (S) as per dataset size (D) for three different valu
         & 300 & 300 & 300 & 300 \\
         \bottomrule
     \end{tabular}
-    \caption{Calculated model update steps and epochs for different scaling exponents. For sublinear scaling exponents 0.6 and 0.8, steps decreases monotonically and for exponent 1.0, steps remains constant for each subset fraction.}
+    \caption{Calculated model update steps and epochs for three scaling exponents. For sublinear scaling exponents 0.6 and 0.8, steps decreases monotonically and for exponent 1.0, steps remains constant for each subset fraction.}
     \label{tab:compute-aware-training}
 \end{table}
 
-
-After training the S/16 model, we fit a power-law scaling relationship between dataset size and the validation loss. The fitted scaling laws are given in TODO. To find the best steps scaling exponent among three selected exponents, we use \emph{coefficient of determination} ($R^{2}$) metric, which is used to quantify the quality of the fitted scaling laws. Mathematical formula of $R^{2}$ is given in \Cref{eq:r-squared}.
+We train ViT-S/16 model on the subsets of ImageNet-1k and ForNet dataset for the calculated epochs in \Cref{tab:compute-aware-training} and then fit a power-law scaling relationship between dataset size and the validation loss. The fitted scaling laws are given in \Cref{fig:steps-scaling-exponent-comparison}. To find the best steps scaling exponent among three selected exponents, we use \emph{coefficient of determination} ($R^{2}$) metric, which is used by \citet{ghorbaniScalingLawsNeural2021} to quantify the quality of the fitted scaling laws. Mathematical formula of $R^{2}$ is given in \Cref{eq:r-squared}.
 
 \begin{equation}
 R^2 = 1 - \frac{\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}{\sum_{i=1}^{n}(y_i-\bar{y})^2}
@@ -203,6 +204,15 @@ R^2 = 1 - \frac{\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}{\sum_{i=1}^{n}(y_i-\bar{y})^2}
 \end{equation}
 
 In \Cref{eq:steps-scaling}, $y_i$ is the observed data point, $\hat{y}_i$ is the predicted value, and $\bar{y}$ is the mean of the observed values. Higher $R^{2}$ values, approaching 1.0, indicate a better fit to the observed data. 
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{images/steps-scaling-exponent-comparison.pdf}
+    \caption{TODO}
+    \label{fig:steps-scaling-exponent-comparison}
+\end{figure}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Evaluation Metrics}
 \label{sec:evaluation-metrics}
