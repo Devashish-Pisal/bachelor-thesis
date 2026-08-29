@@ -25,7 +25,7 @@
 # Build folders
 out/
 build/
-*.pdf
+main.pdf
 
 # VS Code
 .vscode/settings.json
