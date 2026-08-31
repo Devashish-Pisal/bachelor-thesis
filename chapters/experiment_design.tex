@@ -152,18 +152,11 @@ To ensure consistency and comparability across datasets, we use the same trainin
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Compute-Aware Scaling Methodology}
+ 
 
-\begin{comment}
-\textbf{Literature Evidence:}
+In \gls{nlp} scaling literature, training data and compute has a 1:1 relationship, means in most of the setups compute is increased by increasing the number of training tokens \citep{hoffmannTrainingComputeOptimalLarge2022a,kaplanScalingLawsNeural2020b}. As mentioned in \Cref{subsec:scaling-in-natural-language-processing} the central finding of \citet{hoffmannTrainingComputeOptimalLarge2022a} is that for a fixed compute budget, model size and the number of training tokens should be scaled up together, in equal proportion. But unlike \gls{cv}, they do only a single pass over their training data. Therefore, the scaling laws (\Cref{eq:bg-scaling-eq-4,eq:bg-scaling-eq-5}) given by \citet{hoffmannTrainingComputeOptimalLarge2022a} cannot be used to scale the training length for this experiment. 
 
-Since we are scaling dataset size, the training duration needs to be adjusted accordingly. 
-
-To find the best compute-aware steps scaling schedule, we do a small study, where  ViT-S/16 model is trained on subsets of ImageNet-1k, and ForNet dataset and the training duration is scaled with the help of three different scaling exponents, given in \Cref{eq:steps-scaling}. 
-\end{comment}
-
-
-
-To find the best compute-aware steps scaling schedule, we scale model update steps (S) as per dataset size (D) for three different values of $\beta$. To calculate the baseline steps, we first fix the baseline training duration for complete dataset to 300 epochs. Then with the help of number of samples in dataset, batch size, and the baseline epochs, we calculate the baseline model update steps. For complete dataset, the calculated baseline steps are 186k. Then, we scale these baseline steps by using \Cref{eq:steps-scaling} for three different values of $\beta$ and obtain the number of steps for each subset size. Those derived steps then converted into epochs. \Cref{tab:compute-aware-training} summarizes the derived steps and corresponding epochs. 
+In \gls{cv}, we have limited samples in the datasets, therefore each sample is shown multiple times to the model. For example, \citet{touvronDeiTIIIRevenge2022} train models on ImageNet-1k dataset for 400 epochs. But training for a too long on smaller dataset can overfit the model. Therefore, training length should depend on the dataset size. In reviewed \gls{cv} scaling literature, we could not find any universal rule, which could help us to decide the optimal training lengths for our subsets. \citet{zhaiScalingVisionTransformers2022a} uses hand-picked steps values ranging from 20k steps up to 6M steps and for supervised learning, \citet{fanScalingLawsSynthetic2023a} scale the steps linearly based on dataset size in logarithmic space without mentioning any specific formula and for \gls{clip} models, they keep the training length fixed to the 32 epochs. Therefore, we do a small analysis to find compute-aware steps scaling schedule for our subset sizes. In our analysis, we scale model update steps (S) based on dataset size (D). With 300 epoch training budget the baseline steps are 186k. We scale these baseline steps by using \Cref{eq:steps-scaling} for three different values of $\beta$ and obtain the number of steps for each subset size. Those derived steps then converted back to epochs. \Cref{tab:compute-aware-training} summarizes the derived steps and corresponding epochs. 
 
 \begin{equation}
     S \propto D^{\beta} \qquad \beta \in \{0.6, 0.8, 1.0\}
@@ -192,26 +185,33 @@ To find the best compute-aware steps scaling schedule, we scale model update ste
         & 300 & 300 & 300 & 300 \\
         \bottomrule
     \end{tabular}
-    \caption{Calculated model update steps and epochs for three scaling exponents. For sublinear scaling exponents 0.6 and 0.8, steps decreases monotonically and for exponent 1.0, steps remains constant for each subset fraction.}
+    \caption{Calculated model update steps and epochs for three scaling exponents. For sublinear scaling exponents 0.6 and 0.8, steps decreases monotonically and for exponent 1.0, steps remain constant for each subset fraction.}
     \label{tab:compute-aware-training}
 \end{table}
 
-We train ViT-S/16 model on the subsets of ImageNet-1k and ForNet dataset for the calculated epochs in \Cref{tab:compute-aware-training} and then fit a power-law scaling relationship between dataset size and the validation loss. The fitted scaling laws are given in \Cref{fig:steps-scaling-exponent-comparison}. To find the best steps scaling exponent among three selected exponents, we use \emph{coefficient of determination} ($R^{2}$) metric, which is used by \citet{ghorbaniScalingLawsNeural2021} to quantify the quality of the fitted scaling laws. Mathematical formula of $R^{2}$ is given in \Cref{eq:r-squared}.
+We train ViT-S/16 model on the subsets of ImageNet-1k and ForNet dataset for the calculated epochs in \Cref{tab:compute-aware-training} and then fit a power-law scaling relationship between dataset size and the validation loss. \Cref{eq:base-dataset-scaling-eq} represents the formula we have used to fit the dataset size scaling laws, and the fitted laws are presented in \Cref{fig:steps-scaling-exponent-comparison}. To choose the best steps scaling exponent among three selected exponents, we use \emph{coefficient of determination} ($R^{2}$) metric, which is also used by \citet{ghorbaniScalingLawsNeural2021} to quantify the quality of the fitted scaling laws. Mathematical formula of $R^{2}$ is given in \Cref{eq:r-squared}.
+
+\begin{equation}
+L = aN^{\alpha}
+\label{eq:base-dataset-scaling-eq}
+\end{equation}
 
 \begin{equation}
 R^2 = 1 - \frac{\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}{\sum_{i=1}^{n}(y_i-\bar{y})^2}
 \label{eq:r-squared}
 \end{equation}
 
-In \Cref{eq:steps-scaling}, $y_i$ is the observed data point, $\hat{y}_i$ is the predicted value, and $\bar{y}$ is the mean of the observed values. Higher $R^{2}$ values, approaching 1.0, indicate a better fit to the observed data. 
+In \Cref{eq:r-squared}, $y_i$ is the observed data point, $\hat{y}_i$ is the predicted value, and $\bar{y}$ is the mean of the observed values. Higher $R^{2}$ values, approaching 1.0, indicate a better fit to the observed data. 
 
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{images/steps-scaling-exponent-comparison.pdf}
-    \caption{TODO}
+    \caption{Dataset size scaling laws on log-log scale for three steps scaling schedules. Among the tested step-scaling exponents 0.6 gives better fit quality ($R^2$) for both datasets. The fitted scaling law exponents of ImageNet-1k dataset are consistently smaller than ForNet dataset in all three cases.}
     \label{fig:steps-scaling-exponent-comparison}
 \end{figure}
+
+\Cref{fig:steps-scaling-exponent-comparison} illustrates the fitted dataset scaling laws for each value of $\beta$. For both datasets, as we decrease $\beta$, the $R^2$ value improves, which indicates that the validation-loss behavior across subset sizes was most consistently described by a power law under this step-scaling schedule. Although larger values of $\beta$ have produced relatively smaller values of $\alpha$ and larger constants, but that do not imply a superior step-scaling schedule. The exponent $\alpha$ describes the rate at which validation loss decreases with increase in dataset size. The loss decreases more rapidly for more negative values of $\alpha$. However, the $R^2$ values of $\beta = 1.0$ and $\beta = 0.8$ are relatively smaller compared with the value of $\beta = 0.6$. Therefore, we select $\beta = 0.6$ as a step-scaling exponent for our experiment, which produces most stable and predictable validation-loss scaling across the investigated dataset sizes. This selected value of $\beta$ should not be interpreted as a global optimal value, because due to compute reasons we restricted our $\beta$ values to 0.6, 0.8, and 1.0. As per the trend observed in \Cref{fig:steps-scaling-exponent-comparison}, reducing $\beta$ values further could perhaps improve the $R^2$ of the fitted scaling laws even more. 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Evaluation Metrics}
@@ -392,10 +392,9 @@ seven background subset fractions. The foreground subset fraction is fixed to 1.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Infrastructure \& Reproducibility}
 
-Approximately, TODO \glspl{flop} of compute is used to complete this work. All computation is done on the Pegasus cluster at DFKI Kaiserslautern. To train and evaluate the models on different subset sizes, and to calculate the hardware-dependent metrics, a pre-existing codebase implemented by \citet{Nauen2024WTFBenchmark} is used. On top of pre-existing implementation, we implement custom subset taking, and it is provided  in Appendix \ref{lst:subset-selection}.    
+Approximately, TODO \glspl{flop} of compute is used to complete this work. All computation is done on the Pegasus cluster at DFKI Kaiserslautern. To train and evaluate the models on different subset sizes, and to calculate the hardware-dependent metrics, a pre-existing codebase implemented by \citet{Nauen2024WTFBenchmark} is used. On top of pre-existing implementation, we implement custom subset taking, and it is provided  in Appendix \ref{lst:subset-selection}. In order to get exact same samples whenever subset is taken, we have implemented deterministic subset taking. 
 
-As listed in \Cref{tab:training-configuration}, for reproducibility, we have kept the seed fixed to value 42. Even though, we have used heterogeneous GPUs to train the models, but to calculate the metrics such as model parameters, inference \glspl{flop}, inference \glspl{mac}, and training time (step time), we have used an NVIDIA A100 (80 GB) GPU. Per model variant, one best checkpoint (top) is used to calculate these metrics.
+As listed in \Cref{tab:training-configuration}, for reproducibility, we have kept the seed fixed to value 42. Even though, we have used heterogeneous GPUs to train the models, but to calculate the metrics such as model parameters, inference \glspl{flop}, inference \glspl{mac}, and training time (step time), we have used an NVIDIA A100 (80 GB) GPU and per model variant, one best checkpoint (top checkpoint) is used to calculate these metrics.
 
 
-- MENTION: SAME SUBSETS EVERY TIME 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
