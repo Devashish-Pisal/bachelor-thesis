@@ -174,7 +174,7 @@ Smaller models like ViT-Ti or ViT-S have fewer model parameters and can be train
 
 As we have seen in \Cref{subsec:vision-transformer-architecture}, relative to \glspl{cnn}, \glspl{vit} requires bigger datasets for training. But building massive, diverse image datasets is a very challenging task, which involves challenges like query noise, semantic ambiguity, annotation noise, and selection bias, etc. \citep{dengImageNetLargeScaleHierarchical, russakovskyImageNetLargeScale2015}. To increase effective data diversity without collecting new samples, researchers use a technique called \textit{data augmentation}. Data augmentation is a technique to artificially increase the diversity and size of the training dataset by creating modified versions of the image samples in the training set. So that at each training epoch, the model sees a different version of the same image, and instead of memorizing the exact pixels, it learns the general pattern in the image and makes predictions based on that. 
 
-In this chapter, we will see some widely used data augmentations, \gls{vit} specific augmentations, limitations of the traditional augmentations, as well as a brief introduction to regularization.
+In this chapter, we will see some widely used data augmentation methods, \gls{vit} specific augmentations, and also some limitations of the traditional augmentations.
 
 %====================================================================================================
 
@@ -198,7 +198,7 @@ Policy-based augmentations are advance automatically learned augmentations where
 \subsection{Vision Transformer Specific Augmentations}
 \label{subsec:vision-transformer-specific-augmentations}
 
-Since \glspl{vit} have to learn spatial invariances from data, data augmentation is the necessity for them. Before the work of \citet{touvronTrainingDataefficientImage2021}, \glspl{vit} were believed to require hundreds of millions of images to train. They were trained on datasets like JFT-300M and ImageNet-21k. The training configuration and data augmentations used by \citet{touvronTrainingDataefficientImage2021} made \glspl{vit} trainable on the relatively smaller datasets like ImageNet-1k alone. As main data augmentations, \citet{touvronTrainingDataefficientImage2021} use RandAugment on each image and then apply mixup or cutmix to the pairs of the images. But originally RandAugment was designed by searching augmentation policy for \glspl{cnn} and since \glspl{vit} process images differently, this augmentation policy could be architecturally mismatch. To address this, in later work they replace RandAugment with \textit{3-Augment} policy, where one randomly selected augmentation from grayscale, solarization, and Gaussian blur is applied to the image \citep{touvronDeiTIIIRevenge2022}. This replacement made the augmentation pipeline simpler while maintaining or improving performance for \glspl{vit}. For example, DeiT-III-B model trained on ImageNet-1k dataset,  achieves $84.5\%$ top-1 accuracy, which outperforms original DeiT-B ($81.8\%$) while matching the accuracy reported for ViT-B/16 models trained on ImageNet-21k (approx. $84-84.6\%$) \citep{touvronTrainingDataefficientImage2021, touvronDeiTIIIRevenge2022,dosovitskiyImageWorth16x162021a}. Since then these data augmentation configurations have become the state-of-the-art default \gls{vit} augmentations.
+Since \glspl{vit} have to learn spatial invariances from data, data augmentation is a necessity for them. Before the work of \citet{touvronTrainingDataefficientImage2021}, \glspl{vit} were believed to require hundreds of millions of images to train. They were trained on datasets like JFT-300M and ImageNet-21k. The training configuration and data augmentations used by \citet{touvronTrainingDataefficientImage2021} made \glspl{vit} trainable on the relatively smaller datasets like ImageNet-1k alone. As main data augmentations, \citet{touvronTrainingDataefficientImage2021} use RandAugment on each image and then apply mixup or cutmix to the batches of the images. But originally RandAugment was designed by searching augmentation policy for \glspl{cnn} and since \glspl{vit} process images differently, this augmentation policy could be architecturally mismatch. To address this, in later work they replace RandAugment with \textit{3-Augment} policy, where one randomly selected augmentation from grayscale, solarization, and Gaussian blur is applied to the image \citep{touvronDeiTIIIRevenge2022}. This replacement made the augmentation pipeline simpler while maintaining or improving performance for \glspl{vit}. For example, DeiT-III-B model trained on ImageNet-1k dataset, achieves $83.8\%$ top-1 accuracy, which outperforms original DeiT-B ($81.8\%$) while nearly matching the accuracy reported for ViT-B/16 models pretrained on ImageNet-21k ($85.7\%$) \citep{touvronTrainingDataefficientImage2021, touvronDeiTIIIRevenge2022,dosovitskiyImageWorth16x162021a}. Since then these data augmentation configurations have become the state-of-the-art default \gls{vit} augmentations.
 
 %====================================================================================================
 
@@ -211,7 +211,7 @@ Since \glspl{vit} have to learn spatial invariances from data, data augmentation
 \subsection{Limits of Traditional Augmentations}
 \label{subsec:limits-of-traditional-augmentations}
 
-Although data augmentation techniques described in \Cref{subsec:traditional-data-augmentations} and \Cref{subsec:vision-transformer-specific-augmentations} compensate the requirement of more data to some extent, they have some limitations. All of these mentioned augmentations either operate completely on a single image or they mix multiple images. But they share one structural property, that the augmented image is always “pixel-level” modified image and not “composition-level” modified image. Therefore, semantic composition of the image, such as object-background correlation remains the same. Additionally, these conventional augmentation techniques do not reduce the background bias. Even an aggressive mixing method like CutMix pastes a patch cut from a one full image onto another image, but this does not change the underlying image composition \citep{yunCutMixRegularizationStrategy2019}. This constraint is important because it is documented, independent source of model bias. We discuss this in great detail in \Cref{sec:foreground-background-bias-in-vision-models}. These traditional augmentations increase diversity through geometric and photometric transformations. But they cannot generate new scenes, new context, and new object-background combinations, which leads to limited data diversity. These traditional augmentations are mainly designed to improve model accuracy and not to mitigate the dataset biases. 
+Although data augmentation techniques described in \Cref{subsec:traditional-data-augmentations} and \Cref{subsec:vision-transformer-specific-augmentations} compensate the requirement of more data to some extent, they have some limitations. All of these mentioned augmentations either operate completely on a single image or they mix multiple images. But they share one structural property, that the augmented image is always “pixel-level” modified image and not “composition-level” modified image. Therefore, semantic composition of the image, such as object-background correlation remains the same. Additionally, these conventional augmentation techniques do not reduce the background bias. Even an aggressive mixing method like CutMix pastes a patch cut from a one full image onto another image, but this does not change the underlying image composition \citep{yunCutMixRegularizationStrategy2019}. In \Cref{sec:foreground-background-bias-in-vision-models}, we discuss this constraint in great detail. These traditional augmentations increase diversity through geometric and photometric transformations. But they cannot generate new scenes, new context, and new object-background combinations, which leads to limited data diversity. They are mainly designed to reduce the overfitting and improve the model accuracy, but they do not mitigate dataset biases. 
 
 To address this issues, a novel \textit{ForAug} augmentation technique is introduced by \citet{nauenForAugRecombiningForegrounds2025b}, which is specifically designed to operate at composition level, by segmenting foregrounds from backgrounds before training and recombining them during training, resulting in very diverse training sample pool. In \Cref{chap:related-work} we discuss this method in more detail. 
 
@@ -225,14 +225,14 @@ To address this issues, a novel \textit{ForAug} augmentation technique is introd
 \section{Neural Scaling Laws}
 \label{sec:neural-scaling-laws}
 
-Augmentation is a one way to increase effective data diversity, but it does not change the underlying dataset size in the sense scaling laws measure. Neural scaling laws are empirical relationships between loss \textit{(L)}, model parameter count \textit{(N)}, dataset size \textit{(D)}, and compute \textit{(C)}. In this section, we will mainly discuss the foundations of neural scaling and the progress made in the neural scaling research area in the \gls{nlp} and \gls{cv} domains.
+Augmentation is one way to increase effective data diversity, but it does not change the underlying dataset size in the sense scaling laws measure. Neural scaling laws are empirical relationships between loss \textit{(L)}, model parameter count \textit{(N)}, dataset size \textit{(D)}, and compute \textit{(C)}. In this section, we will mainly discuss the foundations of neural scaling and the progress made in the neural scaling research area in the \gls{nlp} and \gls{cv} domains.
 
 %====================================================================================================
 
 \subsection{Scaling in Natural Language Processing}
 \label{subsec:scaling-in-natural-language-processing}
 
-From multiple empirical experiments \citep{hestnessDeepLearningScaling2017,kaplanScalingLawsNeural2020b,hoffmannTrainingComputeOptimalLarge2022a,bahriExplainingNeuralScaling2024a}, it is proven that neural scaling laws follow a power law, which means model performance metric (e.g, test loss) improves predictably as a function of scaling different factors such as model size, dataset size, training compute, and also architectural hyperparameters like depth and width of the network. This relationship indicates that increasing these quantities can lead to an improvement in the model performance metric. For instance, \citet{kaplanScalingLawsNeural2020b} demonstrated for neural language models, the test loss \textit{L} scales as:
+From multiple empirical experiments \citep{hestnessDeepLearningScaling2017,kaplanScalingLawsNeural2020b,hoffmannTrainingComputeOptimalLarge2022a,bahriExplainingNeuralScaling2024a}, it is shown that neural scaling laws follow a power law, which means model performance metric (e.g, test loss) improves predictably as a function of scaling different factors such as model size, dataset size, training compute, and also architectural hyperparameters like depth and width of the network. This relationship indicates that increasing these quantities can lead to an improvement in the model performance metric. For instance, \citet{kaplanScalingLawsNeural2020b} demonstrated for neural language models, the test loss \textit{L} scales as:
 
 \begin{equation}
     L \propto N^{-0.076}. 
@@ -240,31 +240,32 @@ From multiple empirical experiments \citep{hestnessDeepLearningScaling2017,kapla
     \label{eq:bg-scaling-eq-1}
 \end{equation}
 
-Since the exponent of $N$ is negative, as we increase the model size, $L$ decreases. Quantitatively, doubling the model parameters reduces the test loss by about 5.1\%. The improvement is small because the exponent $(-0.076)$ is close to zero, which also shows the \textit{diminishing returns} behavior of the neural scaling laws, which means additional increase in a resource gives relatively smaller improvement than the previous increase. 
+Since the exponent of $N$ is negative, as we increase the model size, $L$ decreases, which eventually improves the model performance. Quantitatively, doubling the model parameters reduces the test loss by about 5.1\%. The improvement is small because the exponent $(-0.076)$ is close to zero, which also shows the \textit{diminishing returns} behavior of the neural scaling laws, which means additional increase in a resource gives relatively smaller improvement than the previous increase. 
 
-\citet{kaplanScalingLawsNeural2020b} also claim that over many orders of magnitude, loss decreases smoothly with size, and even derive formulas for the optimal trade-off of model vs. data under a fixed computing budget. Under a fixed compute budget $C$, \citet{kaplanScalingLawsNeural2020b} suggest allocating the compute budget as follows:
+\citet{kaplanScalingLawsNeural2020b} also claim that over many orders of magnitude, loss decreases smoothly with size, and even derive formulas for the optimal trade-off of model vs. data under a fixed computing budget. \Cref{eq:bg-scaling-eq-2,eq:bg-scaling-eq-3} are given by \citet{kaplanScalingLawsNeural2020b} to allocate the compute budget.
+
 
 \begin{equation}
     N_{opt} \propto C^{0.73}
     \label{eq:bg-scaling-eq-2}
 \end{equation}
 \begin{equation}
-    D_{opt} \propto C^{0.27}.
+    D_{opt} \propto C^{0.27}
     \label{eq:bg-scaling-eq-3}
 \end{equation}
 
-This means that if more compute budget becomes available, then one should spend most of the compute budget on larger models rather than proportionally increasing the amount of training data. The dataset size should grow slowly. But later work of \citet{hoffmannTrainingComputeOptimalLarge2022a} contradicted this claim. \citet{hoffmannTrainingComputeOptimalLarge2022a} found out that to train the compute optimal models, one should scale model size and dataset size with the same rate given by the following scaling relations:
+This means that if more compute budget becomes available, then one should spend most of the compute budget on larger models rather than proportionally increasing the amount of training data. The dataset size should grow slowly. But later work of \citet{hoffmannTrainingComputeOptimalLarge2022a} contradicted this claim. \citet{hoffmannTrainingComputeOptimalLarge2022a} found that to train compute optimal models, one should scale model size and dataset size with the same rate given by the \Cref{eq:bg-scaling-eq-4,eq:bg-scaling-eq-5}.
 
 \begin{equation}
     N_{opt} \propto C^{0.5}
     \label{eq:bg-scaling-eq-4}
 \end{equation}
 \begin{equation}
-    D_{opt} \propto C^{0.5}.
+    D_{opt} \propto C^{0.5}
     \label{eq:bg-scaling-eq-5}
 \end{equation}
 
-To find an optimal trade-off between model size and data, \citet{hoffmannTrainingComputeOptimalLarge2022a} trained a smaller model called \textit{Chinchilla} with $70B$ model parameters, on $4\times$ more training tokens than bigger models like Gopher ($280B$), GPT-3 ($175B$), Jurassic-1 ($178B$), and Megatron-Turing ($530B$) with same compute budget. And found out that these bigger model are undertrained for the invested training compute and their size. The Chinchilla model beats all these bigger models on the \gls{mmlu} benchmark and reaches the state of the art $67.5\%$ average accuracy. 
+To find an optimal trade-off between model size and data, \citet{hoffmannTrainingComputeOptimalLarge2022a} trained a smaller model called \textit{Chinchilla} with $70B$ model parameters, on $4\times$ more training tokens than bigger models like Gopher ($280B$), GPT-3 ($175B$), Jurassic-1 ($178B$), and Megatron-Turing ($530B$) with same compute budget. And found out that these bigger models are undertrained for the invested training compute and their size. The Chinchilla model beats all these bigger models on the \gls{mmlu} \citep{hendrycksMeasuringMassiveMultitask2021} benchmark and reaches the state of the art $67.5\%$ average accuracy. 
 
 %====================================================================================================
 
