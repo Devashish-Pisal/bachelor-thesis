@@ -58,7 +58,7 @@ In \gls{vit}, each image is treated as a sequence of patches similar to a token 
     \label{fig:vit-architecture}
 \end{figure}
 
-To process the input image $x \in \mathbb{R}^{H \times W \times C}$, it is divided into multiple patches of size $P \times P$ and the entire image is reshaped into flattened 2D patches $x_p \in \mathbb{R}^{N \times (P^{2}C)}$. Here $(H, W)$ is the resolution of the original image, $(P, P)$ is the resolution of one patch, and C is the number of channels in the image. After that, we get $N = HW/P^{2}$ many patches. For example, an image with resolution $224 \times 224$ will be divided into $14 \times 14$ patches, each $16 \times 16$ pixels. These patches are mapped to the constant latent vector size $D$ using a trainable linear projection.  A learnable classification token, which represents the class label, is prepended to the patch embeddings sequence, so the Transformer can learn the relation between the classification token and the image, denoted as $z_0^{0} = x_{class}$. At the output, this specific token is denoted as $z_{L}^0$ \citep{dosovitskiyImageWorth16x162021a}.
+To process the input image $x \in \mathbb{R}^{H \times W \times C}$, it is divided into multiple patches of size $P \times P$ and the entire image is reshaped into flattened 2D patches $x_p \in \mathbb{R}^{N \times (P^{2} \cdot C)}$. Here $(H, W)$ is the resolution of the original image, $(P, P)$ is the resolution of one patch, and C is the number of channels in the image. After that, we get $N = HW/P^{2}$ many patches. For example, an image with resolution $224 \times 224$ will be divided into $14 \times 14$ patches, each $16 \times 16$ pixels. These patches are mapped to the constant latent vector size $D$ using a trainable linear projection.  A learnable classification token, which represents the class label, is prepended to the patch embeddings sequence, so the Transformer can learn the relation between the classification token and the image, denoted as $z_0^{0} = x_{class}$. At the output, this specific token is denoted as $z_{L}^0$ \citep{dosovitskiyImageWorth16x162021a}.
 
 As the Transformer has no inherent notion of (2D) position, a learnable (1D) positional embedding $E_{pos}$ is added to each patch embedding to encode its original location in the input image. Because of positional embedding, the model can distinguish between patches by position. Then these embedded patches, along with positional embedding and a learnable class token, are fed to the Transformer encoder. So the input of the Transformer encoder is given by the following formula. 
 
@@ -95,33 +95,39 @@ In the Transformer encoder \gls{mhsa} block, the \gls{sa} mechanism for multiple
 Where $q$ denotes queries, $k$ denotes keys, and $v$ denotes values. Attention weights $A$ are computed by matching \emph{query} vectors against the \emph{key} vectors using inner products. Afterward, these products are scaled and normalized using the \emph{softmax} function. And the output SA(z) is the attention-weighted sum of \emph{values} for a single head. The \gls{mhsa} block runs k independent self-attention heads in parallel, and their output is concatenated along the feature dimension and linearly projected as shown below. 
 
 \begin{equation}
-    MSA(z) =
-    [SA_1(z); SA_2(z); \ldots; SA_k(z)]U_{msa}
+    \MHSA(z) =
+    [\SA_1(z); \SA_2(z); \ldots; \SA_k(z)]U_{msa}
     \qquad
-    U_{msa} \in \mathbb{R}^{k.D_h \times D}
+    U_{msa} \in \mathbb{R}^{k \cdot D_h \times D}
     \label{eq:vit5}
 \end{equation}
+
+
 
 So, the overall output of the \gls{mhsa} block in the Transformer encoder becomes: 
 
 \begin{equation}
-    z_l^{'} = MSA (LN(z_{l-1})) + z_{l-^1} \qquad
-    l = 1 \ldots L. 
+    z_l^{'} = \MHSA(\LN(z_{l-1})) + z_{l-1}
+    \qquad
+    l = 1, \ldots, L.
     \label{eq:vit6}
 \end{equation}
+
 
 Where $L$ is the number of layers. Residual connections are applied after this block, and the output is forwarded to the \gls{mlp} block. This block contains two linear layers with the \gls{gelu} activation function. Output of this block given as: 
 
 \begin{equation}
-    z_l = MLP(LN(z_l^{'})) + z_l^{'} \qquad
-    l = 1 \ldots L.
+    z_l = \MLP(\LN(z_l')) + z_l'
+    \qquad
+    l = 1, \ldots, L.
     \label{eq:vit7}
 \end{equation}
+
     
 The final image classification is performed entirely on the current state of the prepended class token. The final block is called \emph{\gls{mlp} Head}, or also \emph{Classification Head}. And the final classification output is as follows:
 
 \begin{equation}
-    y = \head(LN(z_L^{0}))
+    y = \head(\LN(z_L^{0}))
     \label{eq:vit8}
 \end{equation}
 
