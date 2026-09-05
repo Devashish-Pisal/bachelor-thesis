@@ -95,6 +95,10 @@ Model variant ViT-H is excluded completely from this study. Because ViT-H is kno
 To ensure consistency and comparability across datasets, we use the same training configuration for both datasets. Only model, dataset type, dataset size, and training duration (steps/epochs) are the variables. The complete training configuration is summarized in \Cref{tab:training-configuration}. As a common baseline augmentation, we use 3-Augment policy from \citet{touvronDeiTIIIRevenge2022} along with sample-level augmentations like resize, random crop, horizontal flip, color jitter, and batch-level augmentation like cutmix. These are the downstream augmentations, which are applied to the both datasets. In the case of ForNet, the augmentations are applied after the recombination step.  
 
 
+TODO (ADD):
+According to the recombination ablation study from \citet{nauenForAugRecombiningForegrounds2025b} \gls{bgs} \emph{all} gives better accuracy over \emph{same} and \emph{original} strategy for ViT-Ti model, which is trained on TinyImageNet.
+
+
 \begin{table*}[htbp]
     \centering
     \begin{tabular*}{\textwidth}{ll}
