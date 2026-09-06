@@ -1,18 +1,12 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\chapter{Experiment Design} 
-\label{chap:experiment-design}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Design} 
+\label{sec:design}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 In this chapter we will see how the complete experiment is organized, which datasets, model variants, and evaluation metrics are used to study the scaling effect, which training configuration we used to train the models and most importantly, our compute-aware scaling methodology. 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%\section{Overview}
-%\label{sec:overview}
-
-To study the scaling effect and the contribution of foregrounds and backgrounds, we scale all three scaling axes. The compute is scaled from TODO to TODO \glspl{flop}, dataset size is scaled from 1 image to 1.27M images and model size is scaled from 5.7M to 307M parameters.
-
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Datasets}
-\label{sec:datasets}
+\subsection{Datasets}
+\label{subsec:datasets}
 
 To train our models, we use two dataset families, namely ImageNet-1k and ForNet dataset. ImageNet-1k is a dataset that is a subset of ImageNet-21k dataset, and it used as one of the standard benchmark dataset in \gls{cv} \citep{russakovskyImageNetLargeScale2015}. And the ForNet dataset is derived from the ImageNet-1k dataset after performing the segmentation step of the ForAug pipeline mentioned in \Cref{chap:related-work}. Both datasets contain 1000 object classes. To scale the dataset size systematically we take fixed, deterministic subsets from both datasets. For the ForNet dataset, we take subsets of foregrounds as well as backgrounds, and these subsets are taken before background pruning is applied. The statistics of the subsets for both datasets are provided in \Cref{tab:subset-mapping}.
 
@@ -46,8 +40,8 @@ Dataset size for ForNet subsets is defined as a total number of samples in foreg
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Model Architectures}
-\label{sec:model-architectures}
+\subsection{Model Architectures}
+\label{subsec:model-architectures}
 
 From model variants mentioned in \Cref{tab:vit-variants}, we select ViT-Ti, ViT-S, ViT-B, and ViT-L model variants with patch sizes 16, 28, and 32. Within model variants, patch size functions as a second model scaling axis. For example, model S/32 has more parameters than S/16. 
 
@@ -89,8 +83,8 @@ Model variant ViT-H is excluded completely from this study. Because ViT-H is kno
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Training Configuration}
-\label{sec:training-configuration}
+\subsection{Training Configuration}
+\label{subsec:training-configuration}
 
 To ensure consistency and comparability across datasets, we use the same training configuration for both datasets. Only model, dataset type, dataset size, and training duration (steps/epochs) are the variables. The complete training configuration is summarized in \Cref{tab:training-configuration}. As a common baseline augmentation, we use 3-Augment policy from \citet{touvronDeiTIIIRevenge2022} along with sample-level augmentations like resize, random crop, horizontal flip, color jitter, and batch-level augmentation like cutmix. These are the downstream augmentations, which are applied to the both datasets. In the case of ForNet, the augmentations are applied after the recombination step.  
 
@@ -155,7 +149,8 @@ According to the recombination ablation study from \citet{nauenForAugRecombining
 \end{table*}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Compute-Aware Scaling Methodology}
+\subsection{Compute-Aware Scaling Methodology}
+\label{subsec:compute-aware-scaling-methodology}
  
 
 In \gls{nlp} scaling literature, training data and compute has a 1:1 relationship, means in most of the setups compute is increased by increasing the number of training tokens \citep{hoffmannTrainingComputeOptimalLarge2022a,kaplanScalingLawsNeural2020b}. As mentioned in \Cref{subsec:scaling-in-natural-language-processing} the central finding of \citet{hoffmannTrainingComputeOptimalLarge2022a} is that for a fixed compute budget, model size and the number of training tokens should be scaled up together, in equal proportion. But unlike \gls{cv}, they do only a single pass over their training data. Therefore, the scaling laws (\Cref{eq:bg-scaling-eq-4,eq:bg-scaling-eq-5}) given by \citet{hoffmannTrainingComputeOptimalLarge2022a} cannot be used to scale the training length for this experiment. 
@@ -218,8 +213,8 @@ In \Cref{eq:r-squared}, $y_i$ is the observed data point, $\hat{y}_i$ is the pre
 \Cref{fig:steps-scaling-exponent-comparison} illustrates the fitted dataset scaling laws for each value of $\beta$. For both datasets, as we decrease $\beta$, the $R^2$ value improves, which indicates that the validation-loss behavior across subset sizes was most consistently described by a power law under this step-scaling schedule. Although larger values of $\beta$ have produced relatively smaller values of $\alpha$ and larger constants, but that do not imply a superior step-scaling schedule. The exponent $\alpha$ describes the rate at which validation loss decreases with increase in dataset size. The loss decreases more rapidly for more negative values of $\alpha$. However, the $R^2$ values of $\beta = 1.0$ and $\beta = 0.8$ are relatively smaller compared with the value of $\beta = 0.6$. Therefore, we select $\beta = 0.6$ as a step-scaling exponent for our experiment, which produces most stable and predictable validation-loss scaling across the investigated dataset sizes. This selected value of $\beta$ should not be interpreted as a global optimal value, because due to compute reasons we restricted our $\beta$ values to 0.6, 0.8, and 1.0. As per the trend observed in \Cref{fig:steps-scaling-exponent-comparison}, reducing $\beta$ values further could perhaps improve the $R^2$ of the fitted scaling laws even more. 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Evaluation Metrics}
-\label{sec:evaluation-metrics}
+\subsection{Evaluation Metrics}
+\label{subsec:evaluation-metrics}
 
 To evaluate the performance of the trained models, we track multiple metrics, such as top-1 validation accuracy, top-5 validation accuracy, validation loss as well as training loss. These metrics are used to fit the scaling law curves and analyze the performance of ForAug augmentation. Metrics such as scaling exponents/constants, $R^{2}$ (fit quality), and delta gain ($\Delta$) are derived metrics, which are used to answer the research questions.
 
@@ -254,8 +249,8 @@ To measure the training compute, we use \glspl{flop} and \glspl{mac}. According 
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Experimental Matrix}
-\label{sec:experimental-matrix}
+\subsection{Experimental Matrix}
+\label{subsec:experimental-matrix}
 
 We divide the complete experiment  into three major analyses as follows:
 \begin{enumerate}
@@ -394,7 +389,8 @@ seven background subset fractions. The foreground subset fraction is fixed to 1.
 \end{table*}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Infrastructure \& Reproducibility}
+\subsection{Infrastructure \& Reproducibility}
+\label{subsec:infrastructure-and-reproducibility}
 
 Approximately, TODO \glspl{flop} of compute is used to complete this work. All computation is done on the Pegasus cluster at DFKI Kaiserslautern. To train and evaluate the models on different subset sizes, and to calculate the hardware-dependent metrics, a pre-existing codebase implemented by \citet{Nauen2024WTFBenchmark} is used. On top of pre-existing implementation, we implement custom subset taking, and it is provided  in Appendix \ref{lst:subset-selection}. In order to get exact same samples every time subset is taken, we have implemented deterministic subset taking. 
 

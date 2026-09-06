@@ -1,0 +1,23 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Experiment}
+\label{chap:experiment}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+In this chapter we first discuss how the complete experiment is organized, including our compute-aware scaling methodology, which is used to adjust the training lengths for subset sizes, then we present our experiment results and at the end, we discuss those results.
+
+We split our complete experiment into two major parts as follows:
+\begin{enumerate}
+    \item Scaling Law Analysis 
+    \item Foreground-Background Contribution Analysis 
+\end{enumerate}
+
+
+To study the scaling effect we scale all three scaling axes. The compute (C) is scaled from TODO \glspl{flop} to TODO \glspl{flop}, dataset size (D) is scaled from 127k images to 1.27M images and model size (N) is scaled from 5.7M to 307M parameters. To investigate the contribution of foreground and backgrounds to the neural scaling, we train models by combining different foreground and background subset sizes, in addition to that we also examine how different \glspl{oims} affects the model performance under extreme background subset sizes. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\input{chapters/design.tex}
+\input{chapters/result.tex}
+\input{chapters/discussion.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
