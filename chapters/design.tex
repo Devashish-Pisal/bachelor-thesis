@@ -2,16 +2,16 @@
 \section{Design} 
 \label{sec:design}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-In this chapter we will see how the complete experiment is organized, which datasets, model variants, and evaluation metrics are used to study the scaling effect, which training configuration we used to train the models and most importantly, our compute-aware scaling methodology. 
+In this chapter we will see how the complete experiment is organized, which dataset, model variants, and evaluation metrics are used to study the scaling effect, which training configuration (hyperparameters and hardware) we use, to train the models and most importantly, our compute-aware scaling methodology, which scales training length based on the subset size and the end we also mention, how we ensure consistency and reproducibility. 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Datasets}
+\subsection{Dataset}
 \label{subsec:datasets}
 
-To train our models, we use two dataset families, namely ImageNet-1k and ForNet dataset. ImageNet-1k is a dataset that is a subset of ImageNet-21k dataset, and it used as one of the standard benchmark dataset in \gls{cv} \citep{russakovskyImageNetLargeScale2015}. And the ForNet dataset is derived from the ImageNet-1k dataset after performing the segmentation step of the ForAug pipeline mentioned in \Cref{chap:related-work}. Both datasets contain 1000 object classes. To scale the dataset size systematically we take fixed, deterministic subsets from both datasets. For the ForNet dataset, we take subsets of foregrounds as well as backgrounds, and these subsets are taken before background pruning is applied. The statistics of the subsets for both datasets are provided in \Cref{tab:subset-mapping}.
+To train our models, we use ImageNet-1k \citep{russakovskyImageNetLargeScale2015} dataset. It is a subset of the ImageNet-21k \citep{dengImageNetLargeScaleHierarchical} dataset, and is used as the standard benchmark dataset in \gls{cv} \citep{russakovskyImageNetLargeScale2015}. The original ImageNet-1k dataset contains 1000 object classes, 1,281,167 training images, and 50,000 validation images \citep{russakovskyImageNetLargeScale2015}. After applying the \emph{ForAug}'s segmentation stage to ImageNet-1k dataset, the count of training images slightly reduces to 1,274,557 (foregrounds and backgrounds) as well as count of validation images reduces to 49,751. According to \citet{nauenForAugRecombiningForegrounds2025b}, this reduction is caused due to the failure of some images to produce the valid segmentation masks with Grounded SAM \citep{ren2024groundedsamassemblingopenworld}. To train our models on ImageNet-1k dataset with and without \emph{ForAug} we implement deterministic subset taking, such that repeated selection with the same arguments always yields the same subset. For ImageNet-1k with ForAug, we take subsets of foregrounds as well as backgrounds before background pruning is applied. Our implementation ensures the correspondence between the subsets, meaning for a given subset of ImageNet-1k and its corresponding subset with \emph{ForAug} contain the same underlying samples. The only difference is the first subset contains non-segmented images and other one contains segmented images (segmented using \emph{ForAug}'s segmentation pipeline). Our subset implementation enables us to take any subsets from size 0.0001\% (1 samples) to 100\% (1,274,557 samples). This flexibility allows use to study the contribution of foregrounds and backgrounds in more detail. We train our models on segmented (ImageNet-1k + \emph{ForAug}) as well as non-segmented (ImageNet-1k) samples, but for evaluation of our models we always use ImageNet-1k's validation set. 
 
-The original ImageNet-1k dataset contains a total of 1,281,167 training images \citep{russakovskyImageNetLargeScale2015}, but in our setup we route the subset taking via the ForNet dataset by keeping the \gls{oip} 1.0, which takes the original images directly from the ImageNet-1k dataset for the selected foreground subset \citep{nauenForAugRecombiningForegrounds2025b}. This approach has two advantages, the first being that both datasets contain the same number total training images (1,274,557), and second it enables the selection of corresponding subsets across datasets. For example, a 10\% ForNet subset (10\% foregrounds \& 10\% backgrounds) will contain the segmented images of 10\% ImageNet-1k subset. For validation, we use ImageNet-1k validation dataset, which contains 50,000 images.
 
+\begin{comment}
 
 \begin{table}[H]
 \centering
@@ -34,10 +34,7 @@ Subset Size (in \%) & Subset Size (as fraction) & Number of Images \\
 \label{tab:subset-mapping}
 \end{table}
  
-
-
-Dataset size for ForNet subsets is defined as a total number of samples in foreground subset, and as a background strategy we use \textit{all} strategy, which selects the background from all available classes during recombination step to paste the foreground on it. Throughout the experiment, we use three different values for \gls{oip}, 1.0 for pure ImageNet samples, \textit{cos} for cosine mixing, and 0.0 for no mixing.  
-
+\end{comment}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Model Architectures}
@@ -90,7 +87,7 @@ To ensure consistency and comparability across datasets, we use the same trainin
 
 
 TODO (ADD):
-According to the recombination ablation study from \citet{nauenForAugRecombiningForegrounds2025b} \gls{bgs} \emph{all} gives better accuracy over \emph{same} and \emph{original} strategy for ViT-Ti model, which is trained on TinyImageNet.
+According to the recombination ablation study from \citet{nauenForAugRecombiningForegrounds2025b} \gls{bgs} \emph{all} gives better accuracy over \emph{same} and \emph{original} strategy for ViT-Ti model, which is trained on TinyImageNet. Throughout the experiment, we use three different values for \gls{oip}, 1.0 for pure ImageNet samples, \textit{cos} for cosine mixing, and 0.0 for no mixing.  
 
 
 \begin{table*}[htbp]
