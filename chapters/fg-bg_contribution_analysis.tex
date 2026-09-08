@@ -1,0 +1,163 @@
+\chapter{Foreground-Background Contribution Analysis}
+\label{chap:fg-bg-contribution-analysis}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Experimental Setup}
+
+TODO 
+
+\begin{comment}
+\section{Experimental Matrix}
+\label{sec:experimental-matrix}
+
+We divide the complete experiment  into three major analyses as follows:
+\begin{enumerate}
+    \item Scaling Law Analysis
+    \item Foreground-Background Contribution Analysis 
+    \item Background Subset Size Ablation.
+\end{enumerate}
+
+For scaling law analysis, we use both Tier-1 and Tier-2 models, train them on four subsets of the ImageNet-1k and ForNet dataset each, ranging from 10\% to 100\% for three different training budgets. In this analysis for the ForNet dataset, we only change the foreground subset size and keep all the backgrounds, and we use cos as \gls{oims}. This analysis accounts for the total 192 runs 
+($8\text{ models} \times 2\text{ datasets} \times 4\text{ subsets} \times 3\text{ training budgets} = 192$). The summary of the training runs is presented in \Cref{tab:exp-matrix-scaling-analysis}.
+
+
+\begin{table*}[htbp]
+\centering
+% ============================================================
+% LEFT PANEL
+% ============================================================
+\begin{minipage}[t][5cm][c]{0.35\textwidth}
+    \centering
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Model} & \textbf{ImageNet-1k} & \textbf{ForNet} \\
+        \midrule
+        Ti/16 & \checkmark & \checkmark \\
+        S/16  & \checkmark & \checkmark \\
+        S/32  & \checkmark & \checkmark \\
+        B/16  & \checkmark & \checkmark \\
+        B/28  & \checkmark & \checkmark \\
+        B/32  & \checkmark & \checkmark \\
+        L/16  & \checkmark & \checkmark \\
+        L/32  & \checkmark & \checkmark \\
+        \bottomrule
+    \end{tabular}
+\end{minipage}
+\hfill
+% ============================================================
+% RIGHT PANEL
+% ============================================================
+\begin{minipage}[t][5cm][c]{0.55\textwidth}
+    \centering
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Baseline epochs} & \textbf{0.10} & \textbf{0.25} & \textbf{0.50} & \textbf{1.00} \\
+        \midrule
+        100 & 251 & 174 & 132 & 100 \\
+        200 & 502 & 348 & 264 & 200 \\
+        300 & 754 & 522 & 396 & 300 \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.5 em}   % DO NOT REMOVE FOLLOWING EMPTY LINE (TABLE STRUCTURE IS CHANGING DRASTICALLY)
+
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Baseline steps} & \textbf{0.10} & \textbf{0.25} & \textbf{0.50} & \textbf{1.00} \\
+        \midrule
+        62k  & 15k & 27k & 41k  & 62k  \\
+        124k & 31k & 54k & 82k  & 124k \\
+        186k & 46k & 81k & 123k & 186k \\
+        \bottomrule
+    \end{tabular}
+\end{minipage}
+\caption{Summary of training runs for scaling law analysis. \textbf{Left:} Used models and datasets. \textbf{Right:} Scaled epochs and corresponding steps for four subset fractions with three baseline training budgets. The used epochs/steps scaling exponent is 0.6.}
+\label{tab:exp-matrix-scaling-analysis}
+\end{table*}
+
+
+To study the foreground-background contribution to the neural scaling, along with the foreground subset size, we also scale the background subset size, both ranging from 10\% to 100\%, resulting in a $4 \times 4$ grid. For this analysis we only use Tier-1 models and train them only for one baseline training budget (300 epochs). Therefore, this analysis accounts for \emph{approximately} 80 runs, because some runs are directly taken from `Scaling Law Analysis'. \Cref{tab:exp-matrix-fg-bg-contribution} provides an overview of $4 \times 4$ training grid for this analysis. 
+
+
+
+\begin{table*}[htbp]
+\centering
+\setlength{\tabcolsep}{15pt} % to control colum length 
+\begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{4}{c}{\textbf{BG subset fraction}} \\
+    \cmidrule(lr){2-5}
+    \textbf{FG subset fraction}
+        & \textbf{0.10}
+        & \textbf{0.25}
+        & \textbf{0.50}
+        & \textbf{1.00} \\
+    \midrule
+    \textbf{0.10} & 754 & 754 & 754 & 754 \\
+    \textbf{0.25} & 522 & 522 & 522 & 522 \\
+    \textbf{0.50} & 396 & 396 & 396 & 396 \\
+    \textbf{1.00} & 300 & 300 & 300 & 300 \\
+    \bottomrule
+\end{tabular}
+\vspace{1em}  % DO NOT REMOVE FOLLOWING EMPTY LINE (TABLE STRUCTURE IS CHANGING DRASTICALLY)
+
+\begin{tabular}{ll}
+    \textbf{Tier-1 Models} & Ti/16, S/16, S/32, B/16, B/28 \\
+    \textbf{Baseline epochs} & 300 \\
+    \textbf{\gls{oims}} & cos \\
+    \textbf{Per model combinations} & $4 \times 4 = 16$ \\
+    \textbf{Total runs} & $5 \times 16 = 80$ \\
+    \bottomrule
+\end{tabular}
+\caption{Overview of $4 \times 4$ grid for analyzing the contribution of foregrounds and backgrounds to neural scaling. The rows and columns represent the four foreground and background subset fractions, respectively, resulting in 16 combinations per model. The values in the grid denote the corresponding training epochs.}
+\label{tab:exp-matrix-fg-bg-contribution}
+\end{table*}
+
+
+In order to study how background subset size and \gls{oims} affect the model performance together, we do background subset size ablation. In this analysis, we fix the foreground subset size to 100\% and aggressively reduce the background subset size by orders of magnitude from 100\% (1,274,557 samples) to 0.0001\% (1 sample). As a mixing strategy (\gls{oims}), we use no mixing (0.0) and cosine mixing (cos). For this ablation, we only use S/16, B/16, and L/16 models, and due to compute reasons, some runs for the cosine mixing strategy are skipped. The reason behind this decision is discussed in \Cref{chap:results}. The experiment matrix for this analysis is summarized in \Cref{tab:exp-matrix-extreme-bg-size-ablation}. Similar to the `Foreground-Background Contribution Analysis', this ablation study also includes some runs from `Scaling Law Analysis', therefore, this study includes \emph{approximately} 32 runs.
+
+
+\begin{table*}[htbp]
+\centering
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{lccccccccc}
+    \toprule
+    \textbf{Model} & \textbf{\gls{oims}} & \multicolumn{7}{c}{\textbf{BG subset fraction}} \\
+    \cmidrule(lr){3-9}
+    &
+        & \textbf{1e-6}
+        & \textbf{1e-5}
+        & \textbf{1e-4}
+        & \textbf{1e-3}
+        & \textbf{1e-2}
+        & \textbf{1e-1}
+        & \textbf{1.0} \\
+    \midrule
+    S/16 & cos & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+    S/16 & 0.0 & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+    B/16 & cos & \texttimes & \texttimes & \texttimes & \texttimes & \texttimes & \checkmark & \checkmark \\
+    B/16 & 0.0 & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+    L/16 & cos & \texttimes & \texttimes & \texttimes & \texttimes & \texttimes & \checkmark & \checkmark \\
+    L/16 & 0.0 & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+    \bottomrule
+\end{tabular}
+\caption{Experiment matrix for the background-subset-size ablation.
+Each row represents \gls{oims} configuration and model, which is trained on
+seven background subset fractions. The foreground subset fraction is fixed to 1.0.}
+\label{tab:exp-matrix-extreme-bg-size-ablation}
+\end{table*}
+
+\end{comment}
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+ \section{Results}
+ TODO 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Discussion}
+TODO 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

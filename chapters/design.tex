@@ -2,7 +2,7 @@
 \section{Design} 
 \label{sec:design}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-In this chapter we will see how the complete experiment is organized, which dataset, model variants, and evaluation metrics are used to study the scaling effect, which training configuration (hyperparameters and hardware) we use, to train the models and most importantly, our compute-aware scaling methodology, which scales training length based on the subset size and the end we also mention, how we ensure consistency and reproducibility. 
+In this section we will see how the complete experiment is organized, which dataset, model variants, and evaluation metrics are used to study the scaling effect, which training configuration (hyperparameters and hardware) we use, to train the models and most importantly, our compute-aware scaling methodology, which scales training length based on the subset size and the end we also mention, how we ensure consistency and reproducibility. 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Dataset}
@@ -40,10 +40,9 @@ Subset Size (in \%) & Subset Size (as fraction) & Number of Images \\
 \subsection{Model Architectures}
 \label{subsec:model-architectures}
 
-From model variants mentioned in \Cref{tab:vit-variants}, we select ViT-Ti, ViT-S, ViT-B, and ViT-L model variants with patch sizes 16, 28, and 32. Within model variants, patch size functions as a second model scaling axis. For example, model S/32 has more parameters than S/16. 
+From model variants mentioned in \Cref{tab:vit-variants}, we select ViT-Ti, ViT-S, ViT-B, and ViT-L model variants with different patch sizes. Within model variants, patch size acts as second scaling axis. For example, on compute scaling axis ViT-S/16 is larger than ViT-S/32. Inversely, on model size scaling axis ViT-S/32 is marginally bigger than ViT-S/16.
 
-Model variant ViT-H is excluded completely from this study. Because ViT-H is known to overfit on the ImageNet-1k dataset \citep{touvronDeiTIIIRevenge2022}. To avoid entering data-limited and high-capacity regime, we only consider ViT-Ti, ViT-S, ViT-B, and ViT-L variants. The detailed list of selected models (variant $\times$ patch-size) is given in \Cref{tab:model-parameter-mapping} along with their programmatically computed parameters, inference \glspl{mac}, and inference \glspl{flop}. Even though we have used heterogeneous hardware to train our models, while computing the \glspl{flop} and \glspl{mac}, we have kept training GPU constant to NVIDIA A100 (80 GB). Additionally, to allocate compute in meaningful way, we classify these models into two different tiers. For tier 1 models, we change foreground as well as background subset sizes. For tier 2 models, we only vary foreground subset size and use all available backgrounds in the ForNet dataset.
-
+Model variant ViT-H is excluded completely from this study. Because ViT-H is known to overfit on the ImageNet-1k dataset \citep{touvronDeiTIIIRevenge2022}. Therefore, we only consider ViT-Ti, ViT-S, ViT-B, and ViT-L variants. The detailed list of selected models (variant $\times$ patch-size) is given in \Cref{tab:model-parameter-mapping} along with their parameters, and inference GFLOPs per image. Additionally, we classify these models into two tiers. 
 
 \begin{table*}[t]
 \centering
@@ -51,44 +50,44 @@ Model variant ViT-H is excluded completely from this study. Because ViT-H is kno
 
 \begin{tabular}{
     l
-    S[table-format=8.0]
-    S[table-format=11.0]
-    S[table-format=11.0]
+    S[table-format=2.1]
+    S[table-format=2.2]
     l
 }
     \toprule
     \textbf{Model}
-        & \textbf{Parameters}
-        & \textbf{FLOPs/image}
-        & \textbf{MACs/image}
+        & \textbf{Parameters (M)}
+        & \textbf{GFLOPs/image}
         & \textbf{Tier} \\
     \midrule
-    Ti/16 & 5721832     & 1461060180  & 1076704704  & Tier 1 \\
-    S/16  & 22059496    & 5013636264  & 4244925312  & Tier 1 \\
-    S/32  & 22887784    & 1177793568  & 1120810752  & Tier 1 \\
-    B/16  & 86585320    & 18393336144 & 16855914240 & Tier 1 \\
-    B/28  & 87700456    & 5824372176  & 5639572224  & Tier 1 \\
-    B/32  & 88241896    & 4478953536  & 4364987904  & Tier 2 \\
-    L/16  & \multicolumn{1}{c}{TODO} & \multicolumn{1}{c}{TODO} & \multicolumn{1}{c}{TODO} & Tier 2 \\
-    L/32  & \multicolumn{1}{c}{TODO} & \multicolumn{1}{c}{TODO} & \multicolumn{1}{c}{TODO} & Tier 2 \\
+    Ti/16 & 5.7  & 1.46  & Tier 1 \\
+    S/16  & 22.1 & 5.01  & Tier 1 \\
+    S/32  & 22.9 & 1.18  & Tier 1 \\
+    B/16  & 86.6 & 18.39 & Tier 1 \\
+    B/28  & 87.7 & 5.82  & Tier 1 \\
+    B/32  & 88.2 & 4.48  & Tier 2 \\
+    L/16  & \multicolumn{1}{c}{--}
+           & \multicolumn{1}{c}{--} & Tier 2 \\
+    L/32  & \multicolumn{1}{c}{--}
+           & \multicolumn{1}{c}{--} & Tier 2 \\
     \bottomrule
 \end{tabular}
-\caption{Selected models for experiment with their programmatically computed parameter count, inference \glspl{flop}, inference \glspl{mac}, and corresponding tier.}
+
+\caption{Selected models for the experiment, including their programmatically computed parameter counts, inference GFLOPs per image, and corresponding tier.}
 \label{tab:model-parameter-mapping}
 \end{table*}
-
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Training Configuration}
 \label{subsec:training-configuration}
 
-To ensure consistency and comparability across datasets, we use the same training configuration for both datasets. Only model, dataset type, dataset size, and training duration (steps/epochs) are the variables. The complete training configuration is summarized in \Cref{tab:training-configuration}. As a common baseline augmentation, we use 3-Augment policy from \citet{touvronDeiTIIIRevenge2022} along with sample-level augmentations like resize, random crop, horizontal flip, color jitter, and batch-level augmentation like cutmix. These are the downstream augmentations, which are applied to the both datasets. In the case of ForNet, the augmentations are applied after the recombination step.  
+To ensure consistency and comparability across datasets, we use the same training configuration for both datasets. Only model, augmentation, dataset size, and training duration (steps/epochs) are the variables. The complete training configuration is summarized in \Cref{tab:training-configuration}. The training setup is adopted from \citet{nauenForAugRecombiningForegrounds2025b} and \citet{touvronTrainingDataefficientImage2021}. As a common baseline augmentation, we use 3-Augment policy from \citet{touvronDeiTIIIRevenge2022} along with sample-level augmentations like resize, random crop, horizontal flip, color jitter, and batch-level augmentation like cutmix. These are the downstream augmentations, which are applied to the both recombined and original ImageNet-1k samples during training. 
+
+According to the \citet{nauenForAugRecombiningForegrounds2025b} \gls{bgs} \emph{all} gives better accuracy than \emph{same} and \emph{original} \gls{bgs}. Therefore, we use \emph{all} as our \gls{bgs} for every \emph{ForAug} training run. As a background pruning threshold we use $t_{prune} = 0.8$, which excludes predominantly artificial backgrounds \citep{nauenForAugRecombiningForegrounds2025b}. 
 
 
-TODO (ADD):
-According to the recombination ablation study from \citet{nauenForAugRecombiningForegrounds2025b} \gls{bgs} \emph{all} gives better accuracy over \emph{same} and \emph{original} strategy for ViT-Ti model, which is trained on TinyImageNet. Throughout the experiment, we use three different values for \gls{oip}, 1.0 for pure ImageNet samples, \textit{cos} for cosine mixing, and 0.0 for no mixing.  
-
+%  Throughout the experiment, we use three different values for \gls{oims}, 1.0 for pure ImageNet samples, \textit{cos} for cosine mixing, and 0.0 for no mixing.
 
 \begin{table*}[htbp]
     \centering
@@ -101,7 +100,7 @@ According to the recombination ablation study from \citet{nauenForAugRecombining
         Learning Rate Schedule & cosine decay \\
         Global Batch Size & 2048 \\
         Loss Function & Cross-Entropy Loss \\
-        Optimizer & FusedLAMB \\
+        Optimizer & LAMB \\
         Seed & 42 \\
         Warmup Epochs & 5 \\
         Warmup Learning Rate & 1e-6 \\
@@ -123,25 +122,25 @@ According to the recombination ablation study from \citet{nauenForAugRecombining
             CutMix ($\alpha = 1$) \citep{yunCutMixRegularizationStrategy2019}
         } \\
         \midrule
-        \multicolumn{2}{l}{\textbf{ForNet Dataset-Specific Configuration}} \\
+        \multicolumn{2}{l}{\textbf{ForAug Configuration}} \\
         \addlinespace
         Background Strategy & all \\
-        \gls{oip} & cos \\
-        Background Pruning Ratio & 0.8 \\
+        %\gls{oims} & 0.0/cos/1.0 \\
+        Background Pruning Threshold & 0.8 \\
         Mask Smoothing Sigma & 4.0 \\
         \midrule
         \multicolumn{2}{l}{\textbf{Training Hardware}} \\
         \addlinespace
         GPUs &
         \makecell[l]{
-            4 $\times$ NVIDIA A100/L40S/RTX A6000/ \\
-            H100/H200/B200
+            4 $\times$ NVIDIA A100 (L40S/RTX A6000/ \\
+            H100/H200/B200)
         } \\
         CPUs & up to 20 cores per GPU \\
         Host Memory & up to 120 GB per GPU \\
         \bottomrule
     \end{tabular*}
-    \caption{This table summarizes the training configuration for the ForNet and ImageNet-1k dataset. The configuration is inherited from \citet{nauenForAugRecombiningForegrounds2025b} and \citet{touvronDeiTIIIRevenge2022} with some modifications, such as fixed seed, more GPUs, etc.}
+    \caption{\textbf{Summary of training configuration.} The configuration is inherited from \citet{nauenForAugRecombiningForegrounds2025b} and \citet{touvronDeiTIIIRevenge2022} with some modifications, such as fixed seed, more GPUs, etc. For both parts of the experiment, we use this same training configuration, except where explicitly noted.}
     \label{tab:training-configuration}
 \end{table*}
 
@@ -150,9 +149,9 @@ According to the recombination ablation study from \citet{nauenForAugRecombining
 \label{subsec:compute-aware-scaling-methodology}
  
 
-In \gls{nlp} scaling literature, training data and compute has a 1:1 relationship, means in most of the setups compute is increased by increasing the number of training tokens \citep{hoffmannTrainingComputeOptimalLarge2022a,kaplanScalingLawsNeural2020b}. As mentioned in \Cref{subsec:scaling-in-natural-language-processing} the central finding of \citet{hoffmannTrainingComputeOptimalLarge2022a} is that for a fixed compute budget, model size and the number of training tokens should be scaled up together, in equal proportion. But unlike \gls{cv}, they do only a single pass over their training data. Therefore, the scaling laws (\Cref{eq:bg-scaling-eq-4,eq:bg-scaling-eq-5}) given by \citet{hoffmannTrainingComputeOptimalLarge2022a} cannot be used to scale the training length for this experiment. 
+In \gls{nlp} scaling literature, training data and compute has a 1:1 relationship, meaning that in most of the setups compute is increased by increasing the number of training tokens \citep{hoffmannTrainingComputeOptimalLarge2022a,kaplanScalingLawsNeural2020b}. As mentioned in \Cref{subsec:scaling-in-natural-language-processing} the central finding of \citet{hoffmannTrainingComputeOptimalLarge2022a} is that for a fixed compute budget, model size and the number of training tokens should be scaled up together, in equal proportion. But unlike \gls{cv}, they do only a single pass over their training data. Therefore, the scaling laws (\Cref{eq:bg-scaling-eq-4,eq:bg-scaling-eq-5}) given by \citet{hoffmannTrainingComputeOptimalLarge2022a} cannot be used to scale the training length for this experiment. 
 
-In \gls{cv}, we have limited samples in the datasets, therefore each sample is shown multiple times to the model. For example, \citet{touvronDeiTIIIRevenge2022} train models on ImageNet-1k dataset for 400 epochs. But longer training schedule for a smaller dataset can overfit the model. Therefore, training length should depend on the dataset size. In reviewed \gls{cv} scaling literature, we could not find any universal rule, which could help us to decide the optimal training lengths for our subsets. \citet{zhaiScalingVisionTransformers2022a} uses hand-picked steps values ranging from 20k steps up to 6M steps and for supervised learning, \citet{fanScalingLawsSynthetic2023a} scale the steps linearly based on dataset size in logarithmic space without mentioning any specific formula and for \gls{clip} models, they keep the training length fixed to the 32 epochs. Therefore, we do a small analysis to find compute-aware steps scaling schedule for our subset sizes. In our analysis, we scale model update steps (S) based on dataset size (D). We fix the training baseline budget to 300 epochs, which is 186k steps, and then we scale baseline steps by using \Cref{eq:steps-scaling} for three different values of $\beta$ to obtain the number of steps for each subset size. Derived steps then converted back to epochs. \Cref{tab:compute-aware-training} summarizes the derived steps and corresponding epochs for each value of $\beta$.
+In \gls{cv}, we have limited samples in the datasets, therefore each sample is shown multiple times to the model. For example, \citet{touvronDeiTIIIRevenge2022} train models on ImageNet-1k dataset for 400 epochs. But longer training schedule for a smaller dataset can overfit the model. Therefore, training length should depend on the dataset size. In reviewed \gls{cv} scaling literature, we could not find any universal rule, which could help us to decide the optimal training lengths for our subsets. \citet{zhaiScalingVisionTransformers2022a} uses hand-picked steps values ranging from 20k steps up to 6M steps and for their experiment, \citet{fanScalingLawsSynthetic2023a} scale the steps linearly based on dataset size in logarithmic space without mentioning any specific formula and for \gls{clip} models, they keep the training length fixed to the 32 epochs. Therefore, we do a small analysis to find compute-aware steps scaling schedule for our subset sizes. In our analysis, we scale model update steps (S) based on dataset size (D). First, we fix the training baseline budget to 300 epochs, which is 186k steps, and then we scale baseline steps by using \Cref{eq:steps-scaling} for three different values of $\beta$. For each value of $\beta$ we obtain the number of steps for each subset size. Derived steps then converted back to epochs. \Cref{tab:compute-aware-training} summarizes the derived steps and corresponding epochs for each value of $\beta$.
 
 \begin{equation}
     S \propto D^{\beta} \qquad \beta \in \{0.6, 0.8, 1.0\}
@@ -181,16 +180,46 @@ In \gls{cv}, we have limited samples in the datasets, therefore each sample is s
         & 300 & 300 & 300 & 300 \\
         \bottomrule
     \end{tabular}
-    \caption{Calculated model update steps and epochs for three scaling exponents. For sublinear scaling exponents 0.6 and 0.8, steps decreases monotonically and for exponent 1.0, steps remain constant for each subset fraction.}
+    \caption{\textbf{Calculated model update steps and epochs.} We scale the training steps for each subset fraction of the dataset using \Cref{eq:steps-scaling} for each value of $\beta$. For sublinear scaling exponents 0.6 and 0.8, steps decreases (epochs increases) monotonically and for exponent 1.0, steps (and epochs) remain constant for each subset fraction.}
     \label{tab:compute-aware-training}
 \end{table}
 
-We train ViT-S/16 model on the subsets of ImageNet-1k and ForNet dataset for the calculated epochs in \Cref{tab:compute-aware-training} and then fit a power-law scaling relationship between dataset size and the validation loss. \Cref{eq:base-dataset-scaling-eq} represents the formula we have used to fit the dataset size scaling laws, and the fitted laws are presented in \Cref{fig:steps-scaling-exponent-comparison}. To choose the best steps scaling exponent among three selected exponents, we use \emph{coefficient of determination} ($R^{2}$) metric, which is also used by \citet{ghorbaniScalingLawsNeural2021} to quantify the quality of the fitted scaling laws. Mathematical formula of $R^{2}$ is given in \Cref{eq:r-squared}.
+We train ViT-S/16 model with and without \emph{ForAug} on the subsets of ImageNet-1k for the calculated epochs in \Cref{tab:compute-aware-training} and then fit a power-law scaling relationship between dataset size and the validation loss. \Cref{eq:base-dataset-scaling-eq} represents the base formula we use to fit the dataset size scaling laws, and the fitted laws are presented in \Cref{fig:steps-scaling-exponent-comparison}.
 
 \begin{equation}
 L = aD^{\alpha}
 \label{eq:base-dataset-scaling-eq}
 \end{equation}
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{images/steps-scaling-exponent-comparision.pdf}
+    \caption{\textbf{Comparison of three steps-scaling exponents ($\beta$) using scaling laws.} Subsets are trained for epochs mentioned in \Cref{tab:compute-aware-training}.  Among the tested  step-scaling exponents, 0.6 gives better fit quality ($R^2$) for both augmentation regimes.}
+    \label{fig:steps-scaling-exponent-comparison}
+\end{figure}
+
+
+
+
+\Cref{fig:steps-scaling-exponent-comparison} illustrates the fitted dataset scaling laws for each value of $\beta$. The larger values of $\beta$ have produced relatively smaller values of $\alpha$ and larger constants, but that do not imply a superior step-scaling schedule. The exponent $\alpha$ describes the rate at which validation loss decreases with increase in dataset size. The loss decreases more rapidly for more negative values of $\alpha$. In \Cref{fig:steps-scaling-exponent-comparison} the fitted scaling laws without \emph{ForAug} are relatively steeper than the fitted scaling laws with \emph{ForAug}, which results in relatively smaller (more negative) values of $\alpha$ for 3-Augment augmentation regime in all three cases.
+
+ For both augmentation regimes, as we decrease $\beta$, the $R^2$ value improves, which indicates that the validation-loss behavior across subset sizes is more consistently described by a power law under smaller step-scaling schedule. The $R^2$ values of $\beta = 1.0$ and $\beta = 0.8$ are relatively smaller compared with the value of $\beta = 0.6$. Therefore, we select $\beta = 0.6$ as a step-scaling exponent for our experiment, which produces most stable and predictable validation-loss scaling across the investigated dataset sizes. This selected value of $\beta$ should not be interpreted as a global optimal value, because due to compute reasons we restricted our $\beta$ values to 0.6, 0.8, and 1.0. As per the trend observed in \Cref{fig:steps-scaling-exponent-comparison}, reducing $\beta$ values further could perhaps improve the $R^2$ of the fitted scaling laws even more. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Evaluation Metrics}
+\label{subsec:evaluation-metrics}
+
+To evaluate the performance of the trained models, we track multiple metrics, such as top-1 validation accuracy, top-5 validation accuracy, validation loss as well as training loss. These metrics are used to fit the scaling law curves and analyze the performance of ForAug augmentation. Metrics such as scaling exponents/constants, \emph{coefficient of determination} ($R^{2}$), and delta gain ($\Delta$) are derived metrics, which are used to answer the research questions.
+
+We define delta gain for top-1/top-5 validation accuracy as follows:
+\begin{equation}
+    \Delta acc(M, D) = acc_{fornet}(M, D) - acc_{imagenet}(M, D).
+    \label{eq:delta-gain-def}
+\end{equation}
+Here, M represents the model and D stands for the dataset size. As noted in \Cref{sec:datasets}, dataset size for ForNet is defined as the number of samples in the foreground subset. While measuring the $\Delta acc$, we keep 100\% backgrounds. 
+
+To analyze the quality of the fitted scaling laws, we use  \emph{coefficient of determination} ($R^{2}$) metric, which is also used by \citet{ghorbaniScalingLawsNeural2021} to quantify the quality of their fitted scaling laws.  Mathematical formula of $R^{2}$ is given in \Cref{eq:r-squared}.
 
 \begin{equation}
 R^2 = 1 - \frac{\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}{\sum_{i=1}^{n}(y_i-\bar{y})^2}
@@ -200,29 +229,7 @@ R^2 = 1 - \frac{\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}{\sum_{i=1}^{n}(y_i-\bar{y})^2}
 In \Cref{eq:r-squared}, $y_i$ is the observed data point, $\hat{y}_i$ is the predicted value, and $\bar{y}$ is the mean of the observed values. Higher $R^{2}$ values, approaching 1.0, indicate a better fit to the observed data. 
 
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\textwidth]{images/steps-scaling-exponent-comparison.pdf}
-    \caption{Dataset size scaling laws on log-log scale for three steps scaling schedules. Among the tested step-scaling exponents 0.6 gives better fit quality ($R^2$) for both datasets. The fitted scaling law exponents of ImageNet-1k dataset are consistently smaller than ForNet dataset in all three cases.}
-    \label{fig:steps-scaling-exponent-comparison}
-\end{figure}
-
-\Cref{fig:steps-scaling-exponent-comparison} illustrates the fitted dataset scaling laws for each value of $\beta$. For both datasets, as we decrease $\beta$, the $R^2$ value improves, which indicates that the validation-loss behavior across subset sizes was most consistently described by a power law under this step-scaling schedule. Although larger values of $\beta$ have produced relatively smaller values of $\alpha$ and larger constants, but that do not imply a superior step-scaling schedule. The exponent $\alpha$ describes the rate at which validation loss decreases with increase in dataset size. The loss decreases more rapidly for more negative values of $\alpha$. However, the $R^2$ values of $\beta = 1.0$ and $\beta = 0.8$ are relatively smaller compared with the value of $\beta = 0.6$. Therefore, we select $\beta = 0.6$ as a step-scaling exponent for our experiment, which produces most stable and predictable validation-loss scaling across the investigated dataset sizes. This selected value of $\beta$ should not be interpreted as a global optimal value, because due to compute reasons we restricted our $\beta$ values to 0.6, 0.8, and 1.0. As per the trend observed in \Cref{fig:steps-scaling-exponent-comparison}, reducing $\beta$ values further could perhaps improve the $R^2$ of the fitted scaling laws even more. 
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Evaluation Metrics}
-\label{subsec:evaluation-metrics}
-
-To evaluate the performance of the trained models, we track multiple metrics, such as top-1 validation accuracy, top-5 validation accuracy, validation loss as well as training loss. These metrics are used to fit the scaling law curves and analyze the performance of ForAug augmentation. Metrics such as scaling exponents/constants, $R^{2}$ (fit quality), and delta gain ($\Delta$) are derived metrics, which are used to answer the research questions.
-
-We define delta gain for top-1/top-5 validation accuracy as follows:
-\begin{equation}
-    \Delta acc(M, D) = acc_{fornet}(M, D) - acc_{imagenet}(M, D).
-    \label{eq:delta-gain-def}
-\end{equation}
-Here, M represents the model and D stands for the dataset size. As noted in \Cref{sec:datasets}, dataset size for ForNet is defined as the number of samples in the foreground subset. While measuring the $\Delta acc$, we keep 100\% backgrounds. 
-
-To measure the training compute, we use \glspl{flop} and \glspl{mac}. According to \citet{epoch2022estimatingtrainingcompute}, training compute can be estimated with \Cref{eq:org-compute-estimation-formula}. As forward pass operations, we use inference \glspl{flop}. Therefore, after substituting \glspl{flop} into \Cref{eq:org-compute-estimation-formula} we get \Cref{eq:derived-compute-estimation-formula}.
+To estimate the training compute, we use programmatically computed inference \glspl{flop}. According to \citet{epoch2022estimatingtrainingcompute}, training compute can be estimated with \Cref{eq:org-compute-estimation-formula}. Therefore,  As forward pass operations, we use inference \glspl{flop} per image and after substituting it into \Cref{eq:org-compute-estimation-formula} we get \Cref{eq:derived-compute-estimation-formula}.
 \begin{equation}
     \text{training\_compute}
     =
@@ -236,7 +243,7 @@ To measure the training compute, we use \glspl{flop} and \glspl{mac}. According 
     \text{Training FLOPs}
     \approx
     3 \times
-    \text{Inference FLOPs}
+    \text{Inference FLOPs/Image}
     \times
     \text{Number of Samples}
     \times
@@ -256,7 +263,7 @@ We divide the complete experiment  into three major analyses as follows:
     \item Background Subset Size Ablation.
 \end{enumerate}
 
-For scaling law analysis, we use both Tier-1 and Tier-2 models, train them on four subsets of the ImageNet-1k and ForNet dataset each, ranging from 10\% to 100\% for three different training budgets. In this analysis for the ForNet dataset, we only change the foreground subset size and keep all the backgrounds, and we use cos as \gls{oip}. This analysis accounts for the total 192 runs 
+For scaling law analysis, we use both Tier-1 and Tier-2 models, train them on four subsets of the ImageNet-1k and ForNet dataset each, ranging from 10\% to 100\% for three different training budgets. In this analysis for the ForNet dataset, we only change the foreground subset size and keep all the backgrounds, and we use cos as \gls{oims}. This analysis accounts for the total 192 runs 
 ($8\text{ models} \times 2\text{ datasets} \times 4\text{ subsets} \times 3\text{ training budgets} = 192$). The summary of the training runs is presented in \Cref{tab:exp-matrix-scaling-analysis}.
 
 
@@ -352,7 +359,7 @@ To study the foreground-background contribution to the neural scaling, along wit
 \end{table*}
 
 
-In order to study how background subset size and \gls{oip} affect the model performance together, we do background subset size ablation. In this analysis, we fix the foreground subset size to 100\% and aggressively reduce the background subset size by orders of magnitude from 100\% (1,274,557 samples) to 0.0001\% (1 sample). As a mixing strategy (\gls{oip}), we use no mixing (0.0) and cosine mixing (cos). For this ablation, we only use S/16, B/16, and L/16 models, and due to compute reasons, some runs for the cosine mixing strategy are skipped. The reason behind this decision is discussed in \Cref{chap:results}. The experiment matrix for this analysis is summarized in \Cref{tab:exp-matrix-extreme-bg-size-ablation}. Similar to the `Foreground-Background Contribution Analysis', this ablation study also includes some runs from `Scaling Law Analysis', therefore, this study includes \emph{approximately} 32 runs.
+In order to study how background subset size and \gls{oims} affect the model performance together, we do background subset size ablation. In this analysis, we fix the foreground subset size to 100\% and aggressively reduce the background subset size by orders of magnitude from 100\% (1,274,557 samples) to 0.0001\% (1 sample). As a mixing strategy (\gls{oims}), we use no mixing (0.0) and cosine mixing (cos). For this ablation, we only use S/16, B/16, and L/16 models, and due to compute reasons, some runs for the cosine mixing strategy are skipped. The reason behind this decision is discussed in \Cref{chap:results}. The experiment matrix for this analysis is summarized in \Cref{tab:exp-matrix-extreme-bg-size-ablation}. Similar to the `Foreground-Background Contribution Analysis', this ablation study also includes some runs from `Scaling Law Analysis', therefore, this study includes \emph{approximately} 32 runs.
 
 
 \begin{table*}[htbp]
@@ -360,7 +367,7 @@ In order to study how background subset size and \gls{oip} affect the model perf
 \setlength{\tabcolsep}{7pt}
 \begin{tabular}{lccccccccc}
     \toprule
-    \textbf{Model} & \textbf{\gls{oip}} & \multicolumn{7}{c}{\textbf{BG subset fraction}} \\
+    \textbf{Model} & \textbf{\gls{oims}} & \multicolumn{7}{c}{\textbf{BG subset fraction}} \\
     \cmidrule(lr){3-9}
     &
         & \textbf{1e-6}
@@ -380,7 +387,7 @@ In order to study how background subset size and \gls{oip} affect the model perf
     \bottomrule
 \end{tabular}
 \caption{Experiment matrix for the background-subset-size ablation.
-Each row represents \gls{oip} configuration and model, which is trained on
+Each row represents \gls{oims} configuration and model, which is trained on
 seven background subset fractions. The foreground subset fraction is fixed to 1.0.}
 \label{tab:exp-matrix-extreme-bg-size-ablation}
 \end{table*}
@@ -392,6 +399,42 @@ seven background subset fractions. The foreground subset fraction is fixed to 1.
 Approximately, TODO \glspl{flop} of compute is used to complete this work. All computation is done on the Pegasus cluster at DFKI Kaiserslautern. To train and evaluate the models on different subset sizes, and to calculate the hardware-dependent metrics, a pre-existing codebase implemented by \citet{Nauen2024WTFBenchmark} is used. On top of pre-existing implementation, we implement custom subset taking, and it is provided  in Appendix \ref{lst:subset-selection}. In order to get exact same samples every time subset is taken, we have implemented deterministic subset taking. 
 
 As listed in \Cref{tab:training-configuration}, for reproducibility, we have kept the seed fixed to value 42. Even though, we have used heterogeneous GPUs to train the models, but to calculate the metrics such as model parameters, inference \glspl{flop}, inference \glspl{mac}, and training time (step time), we have used an NVIDIA A100 (80 GB) GPU and per model variant, one best checkpoint (top checkpoint) is used to calculate these metrics.
+
+
+
+TODO: REPORT TRAINING HARDWARE HERE 
+
+
+
+
+\begin{table}[htbp]
+\centering
+\setlength{\tabcolsep}{10pt}
+
+\begin{tabular}{
+    l
+    S[table-format=4.2]
+    S[table-format=2.2]
+}
+    \toprule
+    \textbf{Model}
+        & \textbf{Step Time (ms)}
+        & \textbf{Peak Memory (GB)} \\
+    \midrule
+    Ti/16 & 1062.95 & 9.81  \\
+    S/16  &         &       \\
+    S/32  &         &       \\
+    B/16  &         &       \\
+    B/28  &         &       \\
+    B/32  &         &       \\
+    L/16  &         &       \\
+    L/32  &         &       \\
+    \bottomrule
+\end{tabular}
+
+\caption{Per-model training step time and peak GPU memory usage, measured at a batch size of \num{512} on a single \texttt{TODO-GPU-NAME} GPU. Reported for reference only; these figures are hardware- and batch-size-dependent and should not be compared to the architecture-intrinsic parameter counts and \gls{flop} figures in \Cref{tab:model-parameter-mapping}.}
+\label{tab:model-runtime-memory}
+\end{table}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
