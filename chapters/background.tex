@@ -54,7 +54,7 @@ In \gls{vit}, each image is treated as a sequence of patches similar to a token 
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.8\linewidth]{images/vit-architecture.png}
-    \caption{Overview of the \gls{vit} architecture (left) and the Transformer Encoder (right) taken from \citet{dosovitskiyImageWorth16x162021a}. The input image is divided into patches, linearly embedded, combined with positional and class embedding, and fed to the L layers of the Transformer encoder. For classification, the final representation of the class token is used.}
+    \caption{\textbf{Vision Transformer Architecture and Transformer Encoder.} The input image is divided into patches, linearly embedded, combined with positional and class embedding, and fed to the L layers of the Transformer encoder. For classification, the final representation of the class token is used. Architecture is taken from \citet{dosovitskiyImageWorth16x162021a}.}
     \label{fig:vit-architecture}
 \end{figure}
 
@@ -155,7 +155,7 @@ ViT-L  & 24 & 1024 & 4096 & 16 & 64 & 307M \\
 ViT-H  & 32 & 1280 & 5120 & 16 & 80 & 632M \\
 \bottomrule
 \end{tabular}
-\caption{\gls{vit} model variants and their architectural configurations. Here, $D$ denotes the embedding dimension, MLP denotes the hidden dimension of the MLP block, $H$ is the number of attention heads, and $D_h = D/H$ is the dimension per attention head. Data taken from \citet{dosovitskiyImageWorth16x162021a} and \citet{touvronTrainingDataefficientImage2021}.}
+\caption{\textbf{Architectural configurations of \gls{vit} variants.} Here, $D$ denotes the embedding dimension, MLP denotes the hidden dimension of the MLP block, $H$ is the number of attention heads, and $D_h = D/H$ is the dimension per attention head. Data taken from \citet{dosovitskiyImageWorth16x162021a} and \citet{touvronTrainingDataefficientImage2021}.}
 \label{tab:vit-variants}
 \end{table}
 
