@@ -1,15 +1,15 @@
 \chapter{Foreground-Background Contribution Analysis}
 \label{chap:fg-bg-contribution-analysis}
+
+To study the scaling effect, we scale all three scaling axes. The compute (C) is scaled from TODO \glspl{flop} to TODO \glspl{flop}, dataset size (D) is scaled from 127k images to 1.27M images, and model size (N) is scaled from 5.7M to 306.6M parameters. To investigate the contribution of foreground and backgrounds to the neural scaling, we train models on different foreground and background subset sizes and evaluate them on the validation set of ImageNet-1k. In addition to that, we also examine how different \glspl{oims} affect the model performance by training models on tiny background subset sizes. 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Experimental Setup}
+\label{sec:experimental-matrix}
 
 TODO 
 
 \begin{comment}
-\section{Experimental Matrix}
-\label{sec:experimental-matrix}
-
 We divide the complete experiment  into three major analyses as follows:
 \begin{enumerate}
     \item Scaling Law Analysis
@@ -147,6 +147,7 @@ seven background subset fractions. The foreground subset fraction is fixed to 1.
 \end{table*}
 
 \end{comment}
+
 
  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
