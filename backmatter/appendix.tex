@@ -2,67 +2,71 @@
 
 
 \chapter{Code}
+
 \begin{lstlisting}[
-    caption={Class-aware subset selection for foreground and background samples.},
-    label={lst:subset-selection}
+    language=Python,
+    caption={\textbf{Core logic for deterministic subset selection.} We first group and sort the samples by class and index, then foregrounds are selected by class using fixed index ranges; backgrounds use proportional class allocation with largest-remainder rounding.},
+    label={lst:subset-selection},
+    basicstyle=\scriptsize\ttfamily,
+    columns=fullflexible,
+    keepspaces=true,
+    breaklines=true,
+    breakatwhitespace=false,
+    frame=single
 ]
-def take_subsets(self, fg_range=None, bg_range=None):
-    """Select class-balanced foreground and background subsets."""
+def take_subsets(self, fg_range, bg_range, rank):
+  # Group samples by class and sort them by their file index.
+  # This ensures that selection is deterministic.
+  fg = self._group_by_class(self.foregrounds)
+  bg = self._group_by_class(self.backgrounds)
 
-    # Group samples by class
-    fg_data = {cls: [] for cls in self.classes}
-    bg_data = {cls: [] for cls in self.classes}
-    for fg in self.foregrounds:
-        cls = fg.split("/")[-2]
-        if cls in fg_data:
-            fg_data[cls].append(fg)
-    for bg in self.backgrounds:
-        cls = bg.split("/")[-2]
-        if cls in bg_data:
-            bg_data[cls].append(bg)
+  if fg_range is not None:
+    # Convert the percentage range (e.g. "20-40") to indices.
+    start, end = map(float, fg_range.split("-"))
+    assert 0 <= start < end <= 100
 
-    # Select foreground subset
-    if fg_range is not None:
-        start, end = map(float, fg_range.split("-"))
-        assert 0 <= start < end <= 100
-        self.foregrounds = [
-            sample
-            for cls in self.classes
-            for sample in fg_data[cls][
-                round(start / 100 * len(fg_data[cls])):
-                round(end / 100 * len(fg_data[cls]))
-            ]
-        ]
+    # Select the same percentage range independently for each class.
+    self.foregrounds = [
+      x for cls in self.classes
+      for x in fg[cls][
+        round(start * len(fg[cls]) / 100):
+        round(end * len(fg[cls]) / 100)
+      ]
+    ]
 
-    # Select background subset proportionally across classes
-    if bg_range is not None:
-        start, end = map(float, bg_range.split("-"))
-        assert 0 <= start < end <= 100
-        fraction = (end - start) / 100
-        total = sum(len(bg_data[cls]) for cls in self.classes)
-        target = round(total * fraction)
+  # Use largest remainder to support tiny subsets (e.g. 0.0001% = 1 sample)
+  if bg_range is not None:
+    start, end = map(float, bg_range.split("-"))
+    assert 0 <= start < end <= 100
 
-        # Allocate samples proportionally using largest remainders
-        allocations = {}
-        remainders = []
-        for cls in self.classes:
-            ideal = len(bg_data[cls]) * fraction
-            count = int(ideal)
-            allocations[cls] = count
-            remainders.append((ideal - count, cls))
-        remaining = target - sum(allocations.values())
-        for _, cls in sorted(remainders, reverse=True)[:remaining]:
-            allocations[cls] += 1
-        self.backgrounds = [
-            sample
-            for cls in self.classes
-            for sample in bg_data[cls][
-                int(start / 100 * len(bg_data[cls])):
-                int(start / 100 * len(bg_data[cls]))
-                + allocations[cls]
-            ]
-        ]
+    # Determine the desired fraction and total subset size.
+    p = (end - start) / 100
+    target = round(sum(len(bg[c]) for c in self.classes) * p)
+
+    # Compute each class's ideal allocation and fractional remainder.
+    alloc = []
+    for cls in self.classes:
+      q = len(bg[cls]) * p
+      alloc.append([cls, int(q), q - int(q)])
+
+    # Distribute remaining samples to the largest remainders.
+    remaining = target - sum(x[1] for x in alloc)
+    for cls, _, _ in sorted(
+      alloc, key=lambda x: x[2], reverse=True
+    )[:remaining]:
+      next(x for x in alloc if x[0] == cls)[1] += 1
+
+    # Select the allocated samples from each class.
+    self.backgrounds = [
+      x for cls, n, _ in alloc
+      for x in bg[cls][
+        int(start * len(bg[cls]) / 100):
+        int(start * len(bg[cls]) / 100) + n
+      ]
+    ]
+    # The selected file paths are written to disk by the surrounding implementation.
 \end{lstlisting}
+
 
 
 
