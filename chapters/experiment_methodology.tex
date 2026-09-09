@@ -208,8 +208,8 @@ In the \gls{cv}, we have limited samples in the datasets; therefore, each sample
         & \multicolumn{4}{c}{\textbf{Training Epochs}} \\
         \cmidrule(lr){2-5} \cmidrule(lr){6-9}
         \textbf{Exponent ($\beta$)}
-        & \textbf{1.00} & \textbf{0.50} & \textbf{0.25} & \textbf{0.10}
-        & \textbf{1.00} & \textbf{0.50} & \textbf{0.25} & \textbf{0.10} \\
+        & \textbf{100\%} & \textbf{50\%} & \textbf{25\%} & \textbf{10\%}
+        & \textbf{100\%} & \textbf{50\%} & \textbf{25\%} & \textbf{10\%} \\
         \midrule
         0.6
         & 186k & 123k & 81k & 46k
@@ -222,7 +222,7 @@ In the \gls{cv}, we have limited samples in the datasets; therefore, each sample
         & 300 & 300 & 300 & 300 \\
         \bottomrule
     \end{tabular}
-    \caption{\textbf{Scaled model update steps and epochs.} We scale the training steps for each subset fraction of the dataset using \Cref{eq:steps-scaling}. For sublinear scaling exponents 0.6 and 0.8, steps decrease (epochs increase) monotonically and for exponent 1.0, steps (and epochs) remain constant for each subset fraction.}
+    \caption{\textbf{Scaled model update steps and epochs.} We scale the training steps for each subset using \Cref{eq:steps-scaling}. For sublinear scaling exponents 0.6 and 0.8, steps decrease (epochs increase) monotonically and for exponent 1.0, steps (and epochs) remain constant for each subset.}
     \label{tab:compute-aware-training}
 \end{table}
 
