@@ -45,7 +45,7 @@ Subset Size (in \%) & Subset Size (as fraction) & Number of Images \\
 \end{comment}
 
 
-From model variants mentioned in \Cref{tab:vit-variants}, we select ViT-Ti, ViT-S, ViT-B, and ViT-L model variants with different patch sizes. Within model variants, patch size acts as a second scaling axis. For example, on the compute scaling axis, ViT-S/16 is larger than ViT-S/32. Inversely, on the model size scaling axis, ViT-S/32 is marginally bigger than ViT-S/16. Model variant ViT-H is excluded completely from this study. Because ViT-H is known to overfit on the ImageNet-1k dataset \citep{touvronDeiTIIIRevenge2022}. Therefore, we only consider ViT-Ti, ViT-S, ViT-B, and ViT-L variants. The detailed list of selected models (variant $\times$ patch-size) is given in \Cref{tab:model-parameter-mapping} along with their programmatically computed parameters and inference GFLOPs per image. 
+From model variants mentioned in \Cref{tab:vit-variants}, we select ViT-Ti, ViT-S, ViT-B, and ViT-L model variants with different patch sizes. Within model variants, patch size acts as a second scaling axis. For example, on the compute scaling axis, ViT-S/16 is larger than ViT-S/32. Inversely, on the model size scaling axis, ViT-S/32 is marginally bigger than ViT-S/16. Model variant ViT-H is excluded completely from this study. Because ViT-H is known to overfit on the ImageNet-1k dataset \citep{touvronDeiTIIIRevenge2022}. Therefore, we only consider ViT-Ti, ViT-S, ViT-B, and ViT-L variants. The detailed list of selected models (variant $\times$ patch-size) is given in \Cref{tab:model-parameter-flops-mapping} along with their programmatically computed parameters and inference GFLOPs per image. 
 
 \begin{table*}[htbp]
 \centering
@@ -255,7 +255,9 @@ L = aD^{\alpha}
 \section{Infrastructure and Reproducibility}
 \label{sec:infrastructure-and-reproducibility}
 
-All computation is done on the Pegasus cluster at DFKI Kaiserslautern. To train and evaluate the models on different subset sizes, and to calculate the hardware-dependent metrics, a pre-existing codebase \citet{Nauen2024WTFBenchmark} is used. This codebase relies on a private implementation of ForAug; therefore, the publicly available ForAug repository\footnote{\url{https://github.com/tobna/ForAug}} is included as a reference. On top of pre-existing implementation, we implement deterministic subset selection. First we group the samples by class and sort them by their numeric file index. Then foregrounds are selected using fixed per-class index ranges, while for backgrounds we use the largest-remainder method to allocate samples. The core subset selection logic is shown in Appendix \ref{lst:subset-selection}. To systematically track and log the experiment runs, we use Weights \& Biases (W\&B). All the metrics mentioned in \Cref{sec:evaluation-metrics} are tracked using W\&B. For reproducibility, we keep the seed value fixed to 42. Our hardware and software configuration is summarized in \Cref{tab:training-hardware}.
+All computation is done on the Pegasus cluster at DFKI Kaiserslautern. To train and evaluate the models on different subset sizes and to do the computational profiling, a pre-existing codebase \citet{Nauen2024WTFBenchmark} is used. This codebase relies on a private implementation of ForAug; therefore, the publicly available ForAug repository\footnote{\url{https://github.com/tobna/ForAug}} is included as a reference. On top of pre-existing implementation, we implement deterministic subset selection. First we group the samples by class and sort them according to their numeric file indices. Foreground and background samples are selected using per-class ranges. For example, range 0-10 selects the first 10\% of samples from every class. While this approach works for ranges that select $ \geq 1\%$ samples, for the extremely small ranges such as range 0-0.0001 (selects the first 0.0001\% samples), this approach becomes ineffective. Therefore, to support extremely small background subsets, we employ the largest-remainder method, which selects samples without neglecting the remainder. The core subset selection logic is shown in Appendix \ref{lst:subset-selection}. 
+
+To systematically track and log the experiment runs, we use Weights \& Biases (W\&B). All the metrics mentioned in \Cref{sec:evaluation-metrics} are tracked using W\&B. For reproducibility, we keep the seed value fixed to 42. Our hardware and software configuration is summarized in \Cref{tab:training-hardware}.
 
 
 \begin{table}[htbp]
@@ -275,12 +277,12 @@ All computation is done on the Pegasus cluster at DFKI Kaiserslautern. To train 
         Timm & 1.0.15 \\
         \bottomrule
     \end{tabular}
-    \caption{\textbf{Hardware and software configuration.} This configuration is used for both training and validation. For computational profiling we use NVIDIA A100 (80 GB) GPU.}
+    \caption{\textbf{Hardware and software configuration.} This configuration is used for both training and validation. For computational profiling, we use an NVIDIA A100 (80 GB) GPU.}
     \label{tab:training-hardware}
 \end{table}
 
 
-To train and validate our models we use heterogeneous GPUs, but to do the computational profiling of our trained model (top checkpoint), we use NVIDIA A100 (80 GB) GPU. As a result of our computational profiling, here in \Cref{tab:model-steptime-memory} we report step time and peak memory usage of each model. However, model parameters and inference \glspl{flop} per image are already reported in \Cref{tab:model-parameter-flops-mapping}. It should be noted that for all models except ViT-L/16 and ViT-L/32, we use batch size of 512 samples. But for ViT-L/16 and ViT-L/32 models we reduce the batch size to 256, because these models do not fit on the NVIDIA A100 (80 GB) GPU at batch size 512. To allow an approximate comparison across the two batch sizes, we calculate time-per-image by dividing the step time with batch size. But we do not normalize the peak memory this way. It is reported alongside its corresponding batch size. 
+To train and validate our models, we use heterogeneous GPUs, but to do the computational profiling of our trained model (top checkpoint), we use an NVIDIA A100 (80 GB) GPU. As a result of our computational profiling, in this section we report step time and peak memory usage of each model in \Cref{tab:model-steptime-memory}. However, model parameters and inference \glspl{flop} per image are already reported in \Cref{tab:model-parameter-flops-mapping}. It should be noted that for all models except ViT-L/16 and ViT-L/32, we use a batch size of 512 samples. But for ViT-L/16 and ViT-L/32 models, we reduce the batch size to 256, because these models do not fit on the NVIDIA A100 (80 GB) GPU at batch size 512. To allow an approximate comparison across the two batch sizes, we calculate time per image by dividing the step time by batch size. We do not normalize the peak memory this way. It is reported alongside its corresponding batch size. 
 
 \begin{table}[htbp]
 \centering
@@ -310,7 +312,7 @@ To train and validate our models we use heterogeneous GPUs, but to do the comput
     L/32\textsuperscript{*} & 256 & 579.26 & 2.263 & 16.44 \\
     \bottomrule
 \end{tabular}
-\caption{\textbf{Step time and peak memory usage of all models.} Each model's top checkpoint is used to do the computational profiling on a single NVIDIA A100 (80 GB) GPU. All model except ViT-L/16 and ViT-L/32 were profiled at batch size 512. \textsuperscript{*}Due to hardware constraints ViT-L/16 and ViT/32 were profiled at 256 batch size.}
+\caption{\textbf{Step time and peak memory usage of all models.} Each model's top checkpoint is used to do the computational profiling on a single NVIDIA A100 (80 GB) GPU. All models except ViT-L/16 and ViT-L/32 were profiled at batch size 512. \textsuperscript{*}Due to hardware constraints, ViT-L/16 and ViT-L/32 were profiled at a 256 batch size.}
 \label{tab:model-steptime-memory}
 \end{table}
 

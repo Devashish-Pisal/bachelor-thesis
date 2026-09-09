@@ -5,7 +5,7 @@
 
 \begin{lstlisting}[
     language=Python,
-    caption={\textbf{Core logic for deterministic subset selection.} We first group and sort the samples by class and index, then foregrounds are selected by class using fixed index ranges; backgrounds use proportional class allocation with largest-remainder rounding. File management and logging code are omitted from the given implementation.},
+    caption={\textbf{Core logic for deterministic subset selection.} We first group and sort the samples by class and index, then foregrounds are selected by class using integer ranges; backgrounds are selected using the largest remainder method. File management and logging code are omitted from the given implementation.},
     label={lst:subset-selection},
     basicstyle=\scriptsize\ttfamily,
     columns=fullflexible,
