@@ -16,20 +16,13 @@ We investigate the effect of \emph{ForAug} on neural scaling laws by varying thr
         \toprule
         \textbf{Parameter} & \textbf{Experimental settings} \\
         \midrule
-        Models 
-        & Ti/16, S/16, S/32, B/16, B/28, B/32 \\ [2pt]
-        ImageNet-1k subsets
-        & 127k, 319k, 637k, 1.27M \\[2pt]
-        Augmentation regimes
-        & 3-Augment, \emph{ForAug} + 3-Augment \\[2pt]
-        Baseline epochs
-        & 100, 200, 300 \\
-        Baseline steps
-        & 62k, 124k, 186k \\[2pt]
-        Steps-scaling exponent ($\beta$)
-        & 0.6 \\[2pt]
-        \Gls{oims} of \emph{ForAug} 
-        & $\cos$ \\
+        \textbf{Models}  & Ti/16, S/16, S/32, B/16, B/28, B/32 \\ [2pt]
+        \textbf{ImageNet-1k's subsets} & 127k, 319k, 637k, 1.27M \\[2pt]
+        \textbf{Augmentation regimes} & 3-Augment, \emph{ForAug} + 3-Augment \\[2pt]
+        \textbf{Baseline epochs} & 100, 200, 300 \\
+        \textbf{Baseline steps} & 62k, 124k, 186k \\[2pt]
+        \textbf{Steps-scaling exponent ($\beta$)} & 0.6 \\[2pt]
+        \textbf{\gls{oims} of \emph{ForAug}}  & $\cos$ \\
         \bottomrule
     \end{tabular}
     \caption{\textbf{Overview of the experimental design for the scaling law analysis.} The analysis consists of six models, four dataset sizes, two augmentation regimes, and three baseline training budgets.}
@@ -81,9 +74,9 @@ We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, ViT-B/28, and ViT-B/32 models 
 \label{sec:scaling-law-results}
 
 
-For this analysis the compute (C) is scaled from 113.04 PFLOPs to 21.10 EFLOPs, dataset size (D) is scaled from 127k images to 1.27M images, and model size (N) is scaled from 5.7M to 88.2M parameters.
+For this analysis we scale compute (C) from 113.04 PFLOPs to 21.10 EFLOPs, dataset size (D) from 127k images to 1.27M images, and model size (N) from 5.7M to 88.2M parameters.
 
- TODO 
+TODO 
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
