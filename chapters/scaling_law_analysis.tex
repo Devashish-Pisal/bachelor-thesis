@@ -14,18 +14,18 @@ We investigate the effect of \emph{ForAug} on neural scaling laws by varying thr
     \centering
     \begin{tabular}{ll}
         \toprule
-        \textbf{Dimension} & \textbf{Experimental settings} \\
+        \textbf{Parameter} & \textbf{Experimental settings} \\
         \midrule
-        Model size ($N$)
+        Models 
         & Ti/16, S/16, S/32, B/16, B/28, B/32 \\ [2pt]
-        Dataset size ($D$)
-        & 127k, 319k, 637k, 1.27M ImageNet-1k samples\\[2pt]
-        Augmentation
+        ImageNet-1k subsets
+        & 127k, 319k, 637k, 1.27M \\[2pt]
+        Augmentation regimes
         & 3-Augment, \emph{ForAug} + 3-Augment \\[2pt]
         Baseline epochs
-        & 100, 200, 300 epochs \\
+        & 100, 200, 300 \\
         Baseline steps
-        & 62k, 124k, 186k steps \\[2pt]
+        & 62k, 124k, 186k \\[2pt]
         Steps-scaling exponent ($\beta$)
         & 0.6 \\[2pt]
         \Gls{oims} of \emph{ForAug} 
@@ -38,7 +38,7 @@ We investigate the effect of \emph{ForAug} on neural scaling laws by varying thr
 
 
 
-We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, ViT-B/28, and ViT-B/32 models on four subsets of ImageNet-1k with and without \emph{ForAug} augmentation. This results in 48  model-dataset-augmentation combinations ($6\text{ models} \times 4\text{ subsets} \times 2\text{ augmentation regimes} = 48$). To vary the compute, we use three baseline epoch budgets of 100, 200, and 300 epochs, corresponding to 62k, 124k, and 186k baseline optimization steps, respectively. The training lengths for each subset size are scaled using a 0.6 scaling exponent ($\beta$) for each training budget. \Cref{tab:scaling-law-baseline-steps-scaling} reports the scaled steps, and \Cref{tab:scaling-law-baseline-epochs-scaling} lists the corresponding scaled epochs for each baseline training budget using $\beta = 0.6$. This complete analysis comprises 144 training runs ($48\text{ model-dataset-augmentation combinations} \times 3\text{ compute budgets} = 144$). Lastly, as an \gls{oims} for \emph{ForAug}, we use cosine annealing, which increasingly mixes original dataset samples over time, and according to \citet{nauenForAugRecombiningForegrounds2025b}, it gives superior performance to  linear annealing and constant mixing.   
+We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, ViT-B/28, and ViT-B/32 models on four subsets of ImageNet-1k with and without \emph{ForAug} augmentation. This results in 48  model-dataset-augmentation combinations ($6\text{ models} \times 4\text{ subsets} \times 2\text{ augmentation regimes} = 48$). To vary the compute, we use three baseline epoch budgets of 100, 200, and 300 epochs, corresponding to 62k, 124k, and 186k baseline optimization steps, respectively. The training lengths for each subset size are scaled using a 0.6 scaling exponent ($\beta$) for each training budget. \Cref{tab:scaling-law-baseline-steps-scaling} reports the scaled steps using $\beta = 0.6$, and \Cref{tab:scaling-law-baseline-epochs-scaling} lists the corresponding scaled epochs for each baseline training budget. This complete analysis comprises 144 training runs ($48\text{ model-dataset-augmentation combinations} \times 3\text{ compute budgets} = 144$). Lastly, as an \gls{oims} for \emph{ForAug}, we use cosine annealing, which increasingly mixes original dataset samples over time. Because according to \citet{nauenForAugRecombiningForegrounds2025b}, it gives superior performance to  linear annealing and constant mixing.   
 
 
 \begin{table}[htbp]
