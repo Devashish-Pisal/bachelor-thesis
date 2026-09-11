@@ -2,22 +2,21 @@
 \label{chap:fg-bg-contribution-analysis}
 
 
-
-In this chapter we present an analysis conducted for investigating to what extent the neural scaling behavior of \gls{vit} trained with foreground-background recombination be attributed to foreground pool diversity versus background pool diversity. In addition to that, we also examine how different \glspl{oims} affect the model performance, when extremely small background subsets are used for training, therefore we split our analysis of this chapter into two parts as follows:
+In this chapter we present our analysis conducted to investigate the contribution of foreground and background pool diversity to the neural scaling behavior of \gls{vit} trained with foreground-background recombination. In addition to that, this chapter also illustrates how different \glspl{oims} affect the model performance when extremely small background subsets are used for training. Therefore, this chapter can be split into two parts as follows:
 
 \begin{enumerate}
     \item Foreground and Background Pool Diversity 
     \item Extreme Background Pool Ablation 
 \end{enumerate}
 
-In \Cref{sec:fg-bg-contribution-experimental-setup} we describe our experimental design for both parts of analysis, then in \Cref{sec:fg-bg-contribution-results} we present our findings and at last in \Cref{sec:fg-bg-contribution-discussion} discuss those findings. 
+In \Cref{sec:fg-bg-contribution-experimental-setup} we describe our experimental design for both parts of the analysis, then in \Cref{sec:fg-bg-contribution-results} we present our findings, and at last, in \Cref{sec:fg-bg-contribution-discussion} we discuss those findings. 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Experimental Setup}
 \label{sec:fg-bg-contribution-experimental-setup}
 
-In this section, we discuss our experimental setup for both parts of our analysis. For `Foreground and Background Pool Diversity' part, we use train   each selected model on 16 foreground-background subset combinations for one baseline training budget. And for `Extreme Background Pool Ablation' part, selected models are trained on extremely small background subsets (down to 0.0001\%) under different \glspl{oims}.  
+Here we discuss our experimental setup for both parts of our analysis. For the `Foreground and Background Pool Diversity' part, we train each selected model on 16 foreground-background subset combinations for one baseline training budget. And for the second `Extreme Background Pool Ablation' part, selected models are trained on extremely small background subsets (down to 0.0001\%) under different \glspl{oims}.  
 
 
 
@@ -25,7 +24,7 @@ In this section, we discuss our experimental setup for both parts of our analysi
 \label{subsec:fg-bg-pool-diversity-setup}
 
 
-We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, and ViT-B/28 on each combination of foreground-background subset, resulting in 16 combinations ($4\text{ FG subsets} \times 4\text{ BG subsets} = 16$) per model, and we evaluate them on the ImageNet-1k's validation dataset. In this analysis we only use one baseline training budget of 300 epochs, and it is scaled using the same equation that we define in \Cref{sec:compute-aware-scaling-methodology}. Similar to scaling law analysis (\Cref{chap:scaling-law-analysis}), here also we use cosine annealing as our \gls{oims}. \Cref{tab:fg-bg-contribution-experimental-matrix} gives an overview of our experimental design for this analysis. 
+We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, and ViT-B/28 on each combination of foreground-background subset, resulting in 16 combinations ($4\text{ FG subsets} \times 4\text{ BG subsets} = 16$) per model, and we evaluate them on the ImageNet-1k's validation dataset. For this analysis we only use one baseline training budget of 300 epochs, and it is scaled using the same equation that we define in \Cref{sec:compute-aware-scaling-methodology}. Similar to scaling law analysis (\Cref{chap:scaling-law-analysis}), here also we use cosine annealing as our \gls{oims}. \Cref{tab:fg-bg-contribution-experimental-matrix} gives an overview of our experimental design for this analysis. 
 
 
 
@@ -60,7 +59,7 @@ We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, and ViT-B/28 on each combinati
     %\textbf{Total runs} & $5 \times 16 = 80$ \\
     \bottomrule
 \end{tabular}
-\caption{\textbf{Training epochs per FG-BG combination and experimental setup.} Out of selected five models, we train each model on $4 \times 4$ foreground-background subset combinations with \emph{ForAug} augmentation for baseline training budget of 300 epochs.}
+\caption{\textbf{Training epochs per FG-BG combination and experimental setup.} We train each model on $4 \times 4$ foreground-background subset combinations with \emph{ForAug} augmentation for a baseline training budget of 300 epochs. Training length is scaled using $\beta = 0.6$.}
 \label{tab:fg-bg-contribution-experimental-matrix}
 \end{table*}
 
@@ -74,24 +73,24 @@ We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, and ViT-B/28 on each combinati
 \label{subsec:extreme-background-pool-ablation-setup}
 
 
-In order to study how background subset size and \gls{oims} affect the model performance together, we do background subset size ablation. In this analysis, we fix the foreground subset size to 100\% and aggressively reduce the background subset size by orders of magnitude from 100\% (1,274,557 samples) to 0.0001\% (1 sample). As a mixing strategy (\gls{oims}), we use no mixing (0.0) and cosine mixing (cos). For this ablation, we only use S/16, B/16, and L/16 models, and due to compute reasons, some runs for the cosine mixing strategy are skipped. The reason behind this decision is discussed in \Cref{chap:results}. The experiment matrix for this analysis is summarized in \Cref{tab:exp-matrix-extreme-bg-size-ablation}. Similar to the `Foreground-Background Contribution Analysis', this ablation study also includes some runs from `Scaling Law Analysis', therefore, this study includes \emph{approximately} 32 runs.
-
+We fix the foreground subset size to 100\% and aggressively reduce the background subset size by orders of magnitude from 100\% (1.2M samples) to 0.0001\% (1 sample). For this ablation study, we use no mixing (0.0) and cosine mixing (\emph{cos}) as our mixing strategy (\gls{oims}), and we limit our model pool to S/16, B/16, and L/16 models. For a 0.0 mixing schedule, we train the selected models on all background subsets. But since with the cosine mixing schedule we do not observe major variation in ViT-S/16's performance even after using only 1 background sample, we decide to skip some insignificant training runs of ViT-B/16 and ViT-L/16 models. We explain this further in \Cref{subsec:extreme-background-pool-ablation-results}. The experiment matrix and training configuration of this analysis part are summarized in \Cref{tab:exp-matrix-extreme-bg-size-ablation}. 
 
 \begin{table*}[htbp]
 \centering
-\setlength{\tabcolsep}{7pt}
-\begin{tabular}{lccccccccc}
+\setlength{\tabcolsep}{6pt}
+
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccccc@{}}
     \toprule
-    \textbf{Model} & \textbf{\gls{oims}} & \multicolumn{7}{c}{\textbf{BG subset fraction}} \\
+    \textbf{Model} & \textbf{\gls{oims}} & \multicolumn{7}{c}{\textbf{BG subset size}} \\
     \cmidrule(lr){3-9}
     &
-        & \textbf{1e-6}
-        & \textbf{1e-5}
-        & \textbf{1e-4}
-        & \textbf{1e-3}
-        & \textbf{1e-2}
-        & \textbf{1e-1}
-        & \textbf{1.0} \\
+        & \textbf{0.0001\%}
+        & \textbf{0.001\%}
+        & \textbf{0.01\%}
+        & \textbf{0.1\%}
+        & \textbf{1\%}
+        & \textbf{10\%}
+        & \textbf{100\%} \\
     \midrule
     S/16 & cos & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
     S/16 & 0.0 & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
@@ -100,10 +99,21 @@ In order to study how background subset size and \gls{oims} affect the model per
     L/16 & cos & \checkmark & \texttimes & \texttimes & \texttimes & \texttimes & \texttimes & \checkmark \\
     L/16 & 0.0 & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
     \bottomrule
-\end{tabular}
-\caption{Experiment matrix for the background-subset-size ablation.
-Each row represents \gls{oims} configuration and model, which is trained on
-seven background subset fractions. The foreground subset fraction is fixed to 1.0.}
+\end{tabular*}
+
+\vspace{1em}
+
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ll@{}}
+    \textbf{Models} & S/16, B/16, L/16 \\
+    \textbf{FG subset size} & 1.27M (100\%)\\
+    \textbf{Baseline epochs} & 300 \\
+    \textbf{Augmentation regime} & \emph{ForAug} + 3-Augment \\
+    \textbf{\glspl{oims}} & cos, 0.0 \\
+    \bottomrule
+\end{tabular*}
+
+\caption{\textbf{Experimental matrix and training configuration.}
+Each row represents the model, \gls{oims}, and the used background subset sizes. Foreground subset size is always kept constant at 100\% for each training run.}
 \label{tab:exp-matrix-extreme-bg-size-ablation}
 \end{table*}
 
@@ -115,6 +125,8 @@ seven background subset fractions. The foreground subset fraction is fixed to 1.
 
 \section{Results}
 \label{sec:fg-bg-contribution-results}
+
+TODO 
 
 \subsection{Foreground and Background Pool Diversity}
 \label{subsec:fg-bg-pool-diversity-results}
