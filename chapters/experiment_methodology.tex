@@ -151,7 +151,7 @@ We define delta gain for top-1/top-5 validation accuracy as follows:
     \Delta acc(M, D) = acc_{fornet}(M, D) - acc_{imagenet}(M, D).
     \label{eq:delta-gain-def}
 \end{equation}
-Here, M represents the model, and D stands for the dataset size. 
+Here, M represents the model, and D stands for the dataset size. Unless explicitly stated otherwise, wile comparing the delta gain we use all the samples in background pool. 
 
 To analyze the quality of the fitted scaling laws, we use  the \emph{coefficient of determination} ($R^{2}$) metric, which is also used by \citet{ghorbaniScalingLawsNeural2021} to quantify the quality of their fitted scaling laws. The mathematical formula of $R^{2}$ is given in \Cref{eq:r-squared}.
 

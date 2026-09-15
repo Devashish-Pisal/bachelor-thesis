@@ -8,7 +8,7 @@ This chapter presents scaling law analysis conducted to investigate the effect o
 \section{Experimental Setup}
 \label{sec:scaling-law-experimental-setup}
 
-We investigate the effect of \emph{ForAug} on neural scaling laws by varying three scaling axes: model size, dataset size, and compute. The experimental matrix consists of six \gls{vit} architectures, four dataset sizes, three baseline compute budgets, and two augmentation regimes. \Cref{tab:scaling-law-experimental-matrix} presents our experimental matrix for this analysis.
+We investigate the effect of \emph{ForAug} on neural scaling laws by varying three scaling axes: model size, dataset size, and compute. The experimental matrix consists of eight \gls{vit} architectures, four dataset sizes, three baseline compute budgets, and two augmentation regimes. \Cref{tab:scaling-law-experimental-matrix} presents our experimental matrix for this analysis.
 
 \begin{table}[htbp]
     \centering
@@ -16,7 +16,7 @@ We investigate the effect of \emph{ForAug} on neural scaling laws by varying thr
         \toprule
         \textbf{Parameter} & \textbf{Experimental settings} \\
         \midrule
-        \textbf{Models}  & Ti/16, S/16, S/32, B/16, B/28, B/32 \\ [2pt]
+        \textbf{Models}  & Ti/16, S/16, S/32, B/16, B/28, B/32, L/16, L/32 \\ [2pt]
         \textbf{ImageNet-1k's subsets} & 127k, 319k, 637k, 1.27M \\[2pt]
         \textbf{Augmentation regimes} & 3-Augment, \emph{ForAug} + 3-Augment \\[2pt]
         \textbf{Baseline epochs} & 100, 200, 300 \\
@@ -25,13 +25,13 @@ We investigate the effect of \emph{ForAug} on neural scaling laws by varying thr
         \textbf{\gls{oims} of \emph{ForAug}}  & $\cos$ \\
         \bottomrule
     \end{tabular}
-    \caption{\textbf{Overview of the experimental design for the scaling law analysis.} The analysis consists of six models, four dataset sizes, two augmentation regimes, and three baseline training budgets.}
+    \caption{\textbf{Overview of the experimental design for the scaling law analysis.} The analysis consists of eight models, four dataset sizes, two augmentation regimes, and three baseline training budgets.}
     \label{tab:scaling-law-experimental-matrix}
 \end{table}
 
 
 
-We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, ViT-B/28, and ViT-B/32 models on four subsets of ImageNet-1k with and without \emph{ForAug} augmentation. This results in 48  model-dataset-augmentation combinations ($6\text{ models} \times 4\text{ subsets} \times 2\text{ augmentation regimes} = 48$). To vary the compute, we use three baseline epoch budgets of 100, 200, and 300 epochs, corresponding to 62k, 124k, and 186k baseline optimization steps, respectively. The training lengths for each subset size are scaled using a 0.6 scaling exponent ($\beta$) for each training budget. \Cref{tab:scaling-law-baseline-steps-scaling} reports the scaled steps using $\beta = 0.6$, and \Cref{tab:scaling-law-baseline-epochs-scaling} lists the corresponding scaled epochs for each baseline training budget. This complete analysis comprises 144 training runs ($48\text{ model-dataset-augmentation combinations} \times 3\text{ compute budgets} = 144$). Lastly, as an \gls{oims} for \emph{ForAug}, we use cosine annealing, which increasingly mixes original dataset samples over time. Because according to \citet{nauenForAugRecombiningForegrounds2025b}, it gives superior performance to  linear annealing and constant mixing.   
+We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, ViT-B/28, ViT-B/32, ViT-L/16, and ViT-L/32 models on four subsets of ImageNet-1k with and without \emph{ForAug} augmentation. This results in 64  model-dataset-augmentation combinations ($8\text{ models} \times 4\text{ subsets} \times 2\text{ augmentation regimes} = 64$). To vary the compute, we use three baseline epoch budgets of 100, 200, and 300 epochs, corresponding to 62k, 124k, and 186k baseline optimization steps, respectively. The training lengths for each subset size are scaled using a 0.6 scaling exponent ($\beta$) for each training budget. \Cref{tab:scaling-law-baseline-steps-scaling} reports the scaled steps using $\beta = 0.6$, and \Cref{tab:scaling-law-baseline-epochs-scaling} lists the corresponding scaled epochs for each baseline training budget. Lastly, as an \gls{oims} for \emph{ForAug}, we use cosine annealing, which increasingly mixes original dataset samples over time. Because according to \citet{nauenForAugRecombiningForegrounds2025b}, it gives superior performance to  linear annealing and constant mixing.   
 
 
 \begin{table}[htbp]
@@ -74,7 +74,7 @@ We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, ViT-B/28, and ViT-B/32 models 
 \label{sec:scaling-law-results}
 
 
-For this analysis we scale compute (C) from 113.04 PFLOPs to 21.10 EFLOPs, dataset size (D) from 127k images to 1.27M images, and model size (N) from 5.7M to 88.2M parameters.
+For this analysis we scale compute (C) from 113.04 PFLOPs to 73.15 EFLOPs, dataset size (D) from 127k images to 1.27M images, and model size (N) from 5.7M to 306.6M parameters. In \Cref{subsec:scaling-law-results-compute-scaling-envelopes} we present our main findings of scaling law analysis. In \Cref{subsec:scaling-law-results-dataset-size-scaling-laws} and \Cref{subsec:scaling-law-results-model-size-scaling} results of dataset size scaling and model size scaling are presented respectively. At last in \Cref{subsec:scaling-law-results-gain-across-model-and-dataset-size}, we examine the delta of \emph{ForAug} + 3-Augment augmentation regime over standalone 3-Augment regime.    
 
 %----------------------------------------
 
@@ -84,11 +84,25 @@ For this analysis we scale compute (C) from 113.04 PFLOPs to 21.10 EFLOPs, datas
 \begin{figure}[htpb]
     \centering
     \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/compute_envelope.pdf}
-    \caption{\textbf{TODO.}}
-    \label{fig:TODO}
+    \caption{\textbf{Scaling laws for both augmentation regimes.} Marker color and size denotes model architecture and dataset size respectively. Connected points represent models trained on the three training budgets. ViT-L models are only trained for 300 baseline training budget. Scaling laws are fitted using Pareto frontier and the dotted line extends the fit beyond the last frontier point.}
+    \label{fig:compute-envelope}
 \end{figure}
 
-TODO
+
+\begin{equation}
+L(C) = L_{\infty} + a(C/10^{18})^{\alpha}
+\label{eq:compute-envelope-base-equation}
+\end{equation}
+
+\begin{equation}
+L(C) = 1.69 + 0.27(C/10^{18})^{-1.14}
+\label{eq:compute-envelope-without-foraug}
+\end{equation}
+
+\begin{equation}
+L(C) = 1.61 + 0.36(C/10^{18})^{-0.92}
+\label{eq:compute-envelope-with-foraug}
+\end{equation}
 
 
 %----------------------------------------
@@ -100,8 +114,8 @@ TODO
 \begin{figure}[htpb]
     \centering
     \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/dataset_scaling_comparison_baseline_300.pdf}
-    \caption{\textbf{TODO.}}
-    \label{fig:TODO}
+    \caption{\textbf{Dataset-Size scaling laws at 300 epoch baseline training budget.} Within each panel marker color denotes patch size and marker shape the augmentation regime: circles for 3-Augment and squares for \emph{ForAug} + 3-Augment. Dashed lines are the fitted power-laws in log-log space.}
+    \label{fig:dataset_scaling_comparision_baseline_300}
 \end{figure}
 
 TODO
@@ -116,8 +130,8 @@ TODO
 \begin{figure}[htpb]
     \centering
     \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/model_scaling_comparison_baseline_300.pdf}
-    \caption{\textbf{TODO.}}
-    \label{fig:TODO}
+    \caption{\textbf{Model size scaling analysis at 300 epoch baseline training budget.} In each subplot uses different dataset size, and we only consider patch size 16 models. Marker color denotes the augmentation regime and a ring marks the loss-minimizing model for specific dataset and augmentation regime.}
+    \label{fig:model-scaling-comparision-baseline-300}
 \end{figure}
 
 TODO
@@ -132,8 +146,8 @@ TODO
 \begin{figure}[htpb]
     \centering
     \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/delta_gain_bar_chart_all_models_baseline_300.pdf}
-    \caption{\textbf{TODO.}}
-    \label{fig:TODO}
+    \caption{\textbf{\emph{ForAug} top-1 accuracy delta gain across models.} Delta is gain is computed using \Cref{eq:delta-gain-def}. Each group of bars corresponds to one model and within group each bar corresponds to training dataset size.}
+    \label{fig:delta-gain-bar-chart-all-models-baseline-300}
 \end{figure}
 
 TODO
@@ -141,7 +155,7 @@ TODO
 \begin{figure}[htpb]
     \centering
     \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/delta_gain_bar_chart_all_models_baseline_300_acc5.pdf}
-    \caption{\textbf{TODO.}}
+    \caption{\textbf{\emph{ForAug} top-5 accuracy delta gain across models.} Delta is gain is computed using \Cref{eq:delta-gain-def}. Each group of bars corresponds to one model and within group each bar corresponds to training dataset size.}
     \label{fig:TODO}
 \end{figure}
 

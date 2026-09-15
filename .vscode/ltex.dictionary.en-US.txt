@@ -47,3 +47,5 @@ inpainted
 TinyImageNet
 GFLOPs
 adversarially
+EFLOPs
+PFLOPs
