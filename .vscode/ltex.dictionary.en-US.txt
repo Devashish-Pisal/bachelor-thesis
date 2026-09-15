@@ -49,3 +49,4 @@ GFLOPs
 adversarially
 EFLOPs
 PFLOPs
+non-ForAug

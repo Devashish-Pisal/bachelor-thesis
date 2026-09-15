@@ -124,7 +124,7 @@ As \citet{zhaiScalingVisionTransformers2022a} notes that  ``models trained on fe
 \subsection{Dataset-Size Scaling Laws}
 \label{subsec:scaling-law-results-dataset-size-scaling-laws}
 
-Since, we are scaling dataset size from 10\% to 100\%, we fit the straight line power laws similar to \citet{hestnessDeepLearningScaling2017} on log-log scale and the base form we use to fit the two parameter power law is given  by \Cref{eq:dataset-size-scaling-base-equation}. \Cref{fig:dataset-scaling-comparision-baseline-300} shows the fitted dataset size scaling laws at 300 epoch baseline training budget. In appendix (see \Cref{fig:dataset-scaling-comparison-baseline-200,fig:dataset-scaling-comparison-baseline-100}) we provide the plots for 100 and 200 epochs training budget and all the dataset-size power laws are summarized in \Cref{tab:dataset-size-scaling-laws-summary}.  
+Since, we are scaling dataset size from 10\% to 100\%, we fit the straight line power laws similar to \citet{hestnessDeepLearningScaling2017} on log-log scale for all training budgets and the base form we use to fit the two parameter power law is given  by \Cref{eq:dataset-size-scaling-base-equation}. \Cref{fig:dataset-scaling-comparision-baseline-300} shows the fitted dataset size scaling laws at 300 epoch baseline training budget. In appendix (see \Cref{fig:dataset-scaling-comparison-baseline-200,fig:dataset-scaling-comparison-baseline-100}) we provide the plots for 100 and 200 epochs training budget and all the dataset-size power laws are summarized in \Cref{tab:dataset-size-scaling-laws-summary}.  
 
 \begin{equation}
 L = aD^{\alpha}
@@ -132,7 +132,7 @@ L = aD^{\alpha}
 \end{equation}
 
 
-\begin{figure}[htpb]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/dataset_scaling_comparison_baseline_300.pdf}
     \caption{\textbf{Dataset-Size scaling laws at 300 epoch baseline training budget.} Within each panel marker color denotes patch size and marker shape the augmentation regime: circles for 3-Augment and squares for \emph{ForAug} + 3-Augment. Dashed lines are the fitted power-laws in log-log space.}
@@ -140,7 +140,12 @@ L = aD^{\alpha}
 \end{figure}
 
 
+We confirm that validation loss follows a power law in both regimes and for every training budget. The 42 (model, budget, regime) fits out of 44 fits are very reliable fits, they all yield $R^{2} \geq 0.97$, the only two exceptions are ViT-B/16 without \emph{ForAug} at 300 epochs baseline ($R^{2} = 0.909$) and ViT-L/32 with ForAug at 300 epochs baseline ($R^{2} = 0.933$).  We find that \emph{ForAug} flattens the scaling exponent $|\alpha|$ for every model and at every baseline budget. More precisely, at the 300 epoch training budget $\alpha$ ranges from -0.34 to -0.23 without \emph{ForAug} (mean = -0.284) and from -0.26 to -0.18 with \emph{ForAug} (mean = -0.221). At 200 epoch budget: means are -0.316 (without \emph{ForAug}) and -0.252 (with \emph{ForAug}). And at 100 epoch budget: means are -0.332 (without \emph{ForAug}) and -0.280 (with \emph{ForAug}).
 
+
+In addition to that \emph{ForAug} lowers fitted curves in each scenario and the gap between \emph{ForAug} and non-ForAug curves shrinks as the dataset size grows, which means \emph{ForAug}'s advantage is largest on the smaller datasets, and it shrinks as the full dataset is used. At 300 epoch training budget  \emph{ForAug} changes exponents substantially for ViT-Ti, ViT-S, and ViT-L model families, but for ViT-B model family exponents are barely changed. The fitted curves of both augmentation regimes looks almost parallel to each other and this also holds for 200 and 100 baseline training budgets. As a baseline budget reduces mean $\alpha$ over the six models present at all budgets becomes more negative. For example, without \emph{ForAug}: $\alpha$ goes from -0.284 (300 epochs) to -0.316 (200 epochs) and then to -0.332 (100 epochs). Similarly, with \emph{ForAug}:  $\alpha$ goes from -0.221 (300 epochs) to -0.252 (200 epochs) finally to -0.280 (100 epochs).
+
+Except ViT-Ti/16 at full dataset, we see positive results with \emph{ForAug}. Across all training budgets, ViT-Ti/16 model trained on 100\% dataset with \emph{ForAug} performs worse than model trained without \emph{ForAug}. We also observe an outlier that ViT-B/16 model trained on 10\% dataset at 300 epoch baseline training budget reaches a loss 3.150, which is lower than ViT-Ti/16 (3.551), ViT-S/16 (3.663), and ViT-L/16 (4.041) at the same dataset size and a drop of 0.64 loss from its own corresponding 200-epoch run (3.788). This is the highest observed loss drop across training budgets, model families, and augmentation regimes. 
 
 \begin{table}[htbp]
 \centering
