@@ -21,22 +21,39 @@ The compiled `main.pdf` **is tracked in git** — a rebuild dirties the working 
 ## Building
 
 ```bash
-latexmk main.tex          # full build: pdflatex → bibtex → makeglossaries → repeat
+latexmk main.tex          # normal incremental build: pdflatex → bibtex → repeat
 latexmk -c main.tex       # drop aux files, keep the PDF
 latexmk -C main.tex       # drop everything including the PDF
 ```
 
 `latexmk` / `pdflatex` / `bibtex` / `makeglossaries` / `pandoc` are all installed. Bibliography is
-**BibTeX + natbib** (`plainnat`), not biblatex. Acronyms use `glossaries-extra`, so
-`makeglossaries` must run — `latexmk` handles it.
+**BibTeX + natbib** (`plainnat`), not biblatex.
 
-**Current known build state:** the build produces a correct PDF but `latexmk` exits non-zero
-("too many passes"). Two causes, both in the unfinished parts of
-`chapters/fg-bg_contribution_analysis.tex`: three figures share the placeholder `\label{fig:TODO}`,
-and `\Cref{subsec:extreme-background-pool-ablation-results}` (line 76) points at a label that does
-not exist — the real one is `subsec:fg-bg-contribution-results-extreme-bg-pool-ablation`. Both
-disappear as those sections get written; don't "fix" them by renaming unrelated labels. To build
-past them without touching the text, use `latexmk -f main.tex`.
+**`latexmk` does not run `makeglossaries`.** There is no `.latexmkrc` teaching it the
+`glossaries-extra` dependency, so it never regenerates `main.acr` from `main.acn`. Day to day this
+does not matter — `main.acr` already exists and `\gls{}` in the body works without it — but after
+`latexmk -C`, or any clean that removes `main.acr`, the List of Acronyms page renders the
+"This document is incomplete" placeholder instead of the table. A from-scratch build is therefore:
+
+```bash
+latexmk -C main.tex && rm -f main.acn main.acr main.alg main.glg main.glo main.gls main.ist
+latexmk -pdf main.tex     # writes main.acn
+makeglossaries main       # main.acn → main.acr
+latexmk -pdf main.tex     # settles; List of Acronyms now populated
+```
+
+(README.md claims `latexmk` "automates all of these steps" — it does not, for the glossary.)
+
+**Build state (2026-09-16):** `latexmk main.tex` stabilises and exits 0 — no LaTeX errors, no
+undefined references, no multiply-defined labels, 61 pages. The three Chapter 6 result figures are
+placed and carry real labels (`fig:fg-bg-heatmaps-baseline-300`,
+`fig:bg-invariant-fg-scaling-baseline-300`, `fig:extreme-bg-threshold`) but still have
+`\caption{\textbf{TODO.}}` and are not yet cited from the body — that is unwritten text, not a defect.
+
+One preamble constraint worth knowing: `cleveref` is loaded *before* `listings`, so `\Cref` does not
+work for `lstlisting` labels (it renders `??`). The appendix listing is therefore referenced as
+`Appendix \ref{lst:subset-selection}`, which resolves correctly to "Appendix A.1". Leave it that way
+unless you deliberately reorder the preamble.
 
 To test-compile without dirtying the tracked `main.pdf`, build into a scratch dir:
 `latexmk -pdf -interaction=nonstopmode -outdir=<scratch> main.tex`.

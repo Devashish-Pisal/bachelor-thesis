@@ -1,105 +1,173 @@
-# Bachelor Thesis
+# Investigating the Contribution of Foreground and Background to Neural Scaling in Vision Models
 
-This repository contains the LaTeX source files, figures, bibliography, and supporting material for my bachelor thesis.
+LaTeX source of my B.Sc. Computer Science thesis, written at the **German Research Center for
+Artificial Intelligence (DFKI)** and submitted to **RPTU Kaiserslautern-Landau**.
+
+| | |
+|---|---|
+| Author | Devashish Pisal |
+| First examiner | Prof. Dr. Prof. h.c. Andreas Dengel |
+| Second examiner | Tobias Nauen, M.Sc. |
+| Field | Computer Vision · Vision Transformers · Neural Scaling Laws |
+
+**[Read the current draft → `main.pdf`](main.pdf)** (work in progress, see [Status](#status))
 
 ---
 
-## Project Structure
+## The question
+
+Neural scaling laws treat a dataset as a homogeneous pile of images. It isn't one — every photo is a
+foreground object sitting on a background, and vision models are known to lean on the background as a
+shortcut rather than learning the object itself.
+
+[ForAug](https://arxiv.org/abs/2503.09399) segments ImageNet-1k into foregrounds and inpainted
+backgrounds offline and recombines them online during training, which makes the two halves separately
+controllable. The ForAug paper contains no scaling-law analysis. This thesis supplies one, and asks
+two questions:
+
+1. How do the neural scaling laws of Vision Transformers trained with foreground-background
+   recombination (**ForAug + 3-Augment**) differ from those trained with the standard baseline
+   (**3-Augment**), under compute-aware training budgets?
+2. How much of that scaling behaviour is attributable to **foreground** pool diversity versus
+   **background** pool diversity?
+
+## Experiment
+
+| | |
+|---|---|
+| Models | 8 ViT variants, ViT-Ti/16 → ViT-L/32 (5.7M → 306.6M parameters) |
+| Dataset sizes | 10 / 25 / 50 / 100 % of ImageNet-1k — 127k / 319k / 637k / 1.27M images |
+| Compute budgets | 100 / 200 / 300-epoch baselines, scaled per subset as `S ∝ D^0.6` |
+| Regimes | 3-Augment vs. ForAug + 3-Augment |
+| Compute measured | 113 PFLOPs → 73.2 EFLOPs of training compute |
+| Training | DFKI Pegasus SLURM cluster, 4 GPUs per run, global batch 2048, seed 42, tracked in W&B |
+
+Because computer vision makes many passes over a finite dataset, the NLP compute-optimal rules do not
+transfer. Training length is instead scaled with dataset size as `S ∝ D^β`; β = 0.6 was selected over
+0.8 and 1.0 by R² fit quality (§4.4).
+
+## Findings so far
+
+**ForAug's benefit is front-loaded, not compounding.** Fitting a saturating power law
+`L(C) = L∞ + a(C/10¹⁸)^α` to the compute–loss Pareto frontier of each regime gives
+
+```
+without ForAug:   L(C) = 1.69 + 0.27 (C/10¹⁸)^-1.14
+with    ForAug:   L(C) = 1.61 + 0.36 (C/10¹⁸)^-0.92
+```
+
+a lower fitted loss floor with ForAug, but a *shallower* exponent: the advantage is largest at low
+compute and narrows as compute grows.
+
+**The same pattern holds on the data axis.** ForAug flattens the dataset-size exponent for every
+model at every budget — at the 300-epoch budget the mean α moves from −0.284 to −0.221 — and the gap
+between the two fitted curves shrinks as the dataset grows. Averaged over models, the top-1 gain from
+ForAug falls monotonically: **+16.9 pp at 10 % of the data → +3.9 pp at 100 %**. ForAug is positive in
+31 of 32 model × dataset-size cells; the single exception is ViT-Ti/16 at the full dataset (−1.2 pp).
+
+**It reproduces the published numbers.** At 100 % data and the 300-epoch budget, the measured top-1
+gains are +2.4 / +3.3 / +5.7 pp for ViT-S/16, ViT-B/16 and ViT-L/16, against +2.3 / +3.5 / +4.5 pp
+reported in the ForAug paper — agreement to within about one point.
+
+**Background diversity looks nearly irrelevant** (analysis in progress). Under the cosine mixing
+schedule, ViT-S/16 shows no major change in validation performance even when the background pool is
+reduced to a *single* image. Chapter 6 quantifies this against foreground diversity over a 4×4 grid.
+
+> Caveats: single seed throughout; `L∞` is an extrapolated fit parameter far outside the measured
+> compute range, not an achievable-loss prediction; and α here is a Pareto-envelope exponent, not
+> numerically comparable to Kaplan- or Zhai-style compute-optimal exponents.
+
+## Status
+
+| Chapter | State |
+|---|---|
+| 1 Introduction · 2 Background · 3 Related Work · 4 Experiment Methodology | written |
+| 5 Scaling Law Analysis — setup and results | written |
+| 5 Scaling Law Analysis — discussion | in progress |
+| 6 Foreground-Background Contribution Analysis — setup | written |
+| 6 Foreground-Background Contribution Analysis — results, discussion | in progress |
+| 7 Conclusion · Abstract · Zusammenfassung | in progress |
+
+## Layout
 
 ```text
 bachelor-thesis/
-│
-├── main.tex                 # Main LaTeX document
-├── references.bib           # Bibliography database
-├── chapters/                # Thesis chapters
-├── frontmatter/             # Title page, abstract, declarations
-├── backmatter/              # Appendices and additional sections          
-└── images/                  # Images and plots
+├── main.tex                 # preamble and \include order
+├── main.pdf                 # compiled thesis (committed)
+├── references.bib           # BibTeX bibliography
+├── frontmatter/             # title page, authorship statement, abstract, acronyms
+├── chapters/                # the seven chapters
+├── backmatter/appendix.tex  # code listing and extra plots
+└── images/                  # figures, grouped by analysis
 ```
 
----
-
-## Building the Thesis
-
-The thesis can be compiled using **LaTeX**. The recommended method is using `latexmk`, which automatically runs LaTeX, BibTeX, glossary generation, and multiple compilation passes until all references are resolved.
+## Building
 
 ### Requirements
 
-- Visual Studio Code
-- LaTeX Workshop extension (James Yu)
-- LaTeX distribution:
-  - **MiKTeX** (Windows)
-  - **TeX Live** (Linux/macOS) (use command ´sudo apt install texlive-full´ to donwload the full package (10-15 GB), gives better experience)
-- `latexmk`
-- BibTeX
-- `makeglossaries`
+- A LaTeX distribution: **TeX Live** on Linux/macOS (`sudo apt install texlive-full` — 10–15 GB, but
+  saves a lot of missing-package errors) or **MiKTeX** on Windows
+- `latexmk`, `bibtex`, `makeglossaries`
+- On Windows, MiKTeX needs [Strawberry Perl](https://strawberryperl.com/) for `latexmk`
 
-> **Note**
->
-> On Windows, MiKTeX may require **Strawberry Perl** for `latexmk` to work correctly.
->
-> Download: https://strawberryperl.com/
-
----
-
-## Build Command
+### Normal build
 
 ```bash
 latexmk main.tex
 ```
 
+This runs pdflatex and BibTeX as many times as needed. It is all you need day to day.
 
----
+### Building from scratch
 
-## Development Environment
-
-Recommended setup:
-
-- Visual Studio Code
-- LaTeX Workshop extension
-- LTeX+ extension (grammar and style checking)
-
----
-
-## Version Control
-
-This repository uses **Git** for version control during thesis development.
-
-Generated LaTeX auxiliary files are excluded using `.gitignore`.
-
----
-
-# Useful Commands
-
-| Command | Description |
-|----------|-------------|
-| `latexmk main.tex` | Recommended way to compile the thesis. Automatically runs LaTeX, BibTeX, glossaries, and recompiles until all references are resolved. |
-| `latexmk -pdf main.tex` | Explicitly builds the PDF using the PDF engine. |
-| `latexmk -c main.tex` | Removes auxiliary files (`.aux`, `.log`, `.toc`, etc.) while keeping the generated PDF. |
-| `latexmk -C main.tex` | Cleans all generated files, including the PDF. Useful for a completely fresh rebuild. |
-| `pdflatex main.tex` | Direct LaTeX compilation. Usually unnecessary when using `latexmk`. |
-| `bibtex main` | Generates the bibliography from `references.bib` using `main.aux`. |
-| `makeglossaries main` | Generates glossary and acronym files (`.acr`, `.gls`, etc.). |
-
----
-
-## Typical Compilation Workflow
-
-If compiling manually instead of using `latexmk`:
+**`latexmk` does not run `makeglossaries`.** There is no `.latexmkrc` in this repository teaching it
+the `glossaries-extra` dependency, so it will not regenerate `main.acr`. That file is only produced
+once, and a deep clean deletes it — after which the *List of Acronyms* page renders a
+"This document is incomplete" placeholder instead of the table. After `latexmk -C`, use:
 
 ```bash
-pdflatex main.tex
-bibtex main
-makeglossaries main
-pdflatex main.tex
-pdflatex main.tex
+latexmk -pdf main.tex     # writes main.acn
+makeglossaries main       # main.acn -> main.acr
+latexmk -pdf main.tex     # settles cross-references; acronym list now populated
 ```
 
-Using `latexmk` is recommended because it automates all of these steps.
+### Commands
 
----
+| Command | Description |
+|---|---|
+| `latexmk main.tex` | Normal build: pdflatex + BibTeX, repeated until references resolve |
+| `latexmk -c main.tex` | Remove auxiliary files, keep the PDF |
+| `latexmk -C main.tex` | Remove everything including the PDF (then see the sequence above) |
+| `makeglossaries main` | Rebuild the acronym list from `main.acn` |
+| `bibtex main` | Rebuild the bibliography from `references.bib` |
+| `pdflatex main.tex` | A single pass; rarely needed directly |
 
+Generated auxiliary files are gitignored; `main.pdf` is committed and should be rebuilt alongside any
+change to the sources.
+
+### Editor setup
+
+Visual Studio Code with the **LaTeX Workshop** (James Yu) and **LTeX+** extensions. The LTeX
+dictionary, disabled rules and false positives are committed under `.vscode/`, so domain vocabulary
+(ViT variants, ForAug, CutMix, …) is shared rather than re-flagged on every machine.
+
+For a proofreading pass, export the chapters to plain text with pandoc:
+
+```bash
+mkdir -p proofreading
+for file in chapters/*.tex; do
+    pandoc "$file" -f latex -t plain -o "proofreading/$(basename "$file" .tex).txt"
+done
+```
+
+## Related repository
+
+The analysis half of this project lives in
+**[neural-scaling-lab](https://github.com/Devashish-Pisal/neural-scaling-lab)**: it pulls the finished
+training runs from Weights & Biases into CSVs, fits the scaling laws, and renders every figure used
+here. Training itself ran on the SLURM cluster and is not part of either repository. Figures are
+generated there and copied into `images/`.
 
 ## License
 
-This work is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0). See the LICENSE file for details.
+Creative Commons Attribution 4.0 International (CC BY 4.0). See [LICENSE](LICENSE).
