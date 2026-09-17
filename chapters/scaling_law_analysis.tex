@@ -124,7 +124,7 @@ As \citet{zhaiScalingVisionTransformers2022a} notes,  ``models trained on fewer 
 \subsection{Dataset-Size Scaling Laws}
 \label{subsec:scaling-law-results-dataset-size-scaling-laws}
 
-Since we scale the dataset size from 10\% to 100\%, we fit the straight line power laws similar to \citet{hestnessDeepLearningScaling2017} on a log-log scale for all training budgets and the base form we use to fit the two-parameter power law is given  by \Cref{eq:dataset-size-scaling-base-equation}. \Cref{fig:dataset-scaling-comparision-baseline-300} shows the fitted dataset size scaling laws at 300 epoch baseline training budget. In the appendix (see \Cref{fig:dataset-scaling-comparison-baseline-200,fig:dataset-scaling-comparison-baseline-100}) we provide the plots for the 100 and 200 epochs training budgets and all the dataset-size power laws are summarized in \Cref{tab:dataset-size-scaling-laws-summary}.  
+Since we scale the dataset size from 10\% to 100\%, we fit the straight line power laws similar to \citet{hestnessDeepLearningScaling2017} on a log-log scale for all training budgets and the base form we use to fit the two-parameter power law is given  by \Cref{eq:dataset-size-scaling-base-equation}. \Cref{fig:dataset-scaling-comparision-baseline-300} shows the fitted dataset size scaling laws at the 300 epoch baseline training budget. In the appendix (see \Cref{fig:dataset-scaling-comparison-baseline-200,fig:dataset-scaling-comparison-baseline-100}) we provide the plots for the 100 and 200 epochs training budgets and all the dataset-size power laws are summarized in \Cref{tab:dataset-size-scaling-laws-summary}.  
 
 \begin{equation}
 L = aD^{\alpha}
@@ -234,7 +234,7 @@ At the 300 epoch baseline budget, top-1 delta gain decreases monotonically with 
 \end{figure}
 
 
-Similar to top-1 accuracy delta gain, top-5 accuracy delta gain also shows the same patterns with a smaller magnitude, such as a monotonic decrease in delta gain, bigger models benefitting more from \emph{ForAug}, and a non-monotonic effect of patch size. At last, we note that our top-1 accuracy delta gain of runs at 300 epochs training budget with 100\% data matches the number given by \citet{nauenForAugRecombiningForegrounds2025b} to within about one point. We obtain +2.4 pp, +3.3 pp, +5.7 pp and the published numbers are +2.3 pp, +3.5 pp, +4.5 pp for ViT-S/16, ViT-B/16, and ViT-L/16, respectively.   
+Similar to top-1 accuracy delta gain, top-5 accuracy delta gain also shows the same patterns with a smaller magnitude, such as a monotonic decrease in delta gain, bigger models benefitting more from \emph{ForAug}, and a non-monotonic effect of patch size. At last, we note that our top-1 accuracy delta gain of runs at the 300 epoch training budget with 100\% data matches the number given by \citet{nauenForAugRecombiningForegrounds2025b} to within about one point. We obtain +2.4 pp, +3.3 pp, +5.7 pp and the published numbers are +2.3 pp, +3.5 pp, +4.5 pp for ViT-S/16, ViT-B/16, and ViT-L/16, respectively.   
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

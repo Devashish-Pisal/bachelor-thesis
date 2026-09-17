@@ -109,7 +109,7 @@ Each row represents the model, \gls{oims}, and the used background subset sizes.
 \end{table}
 
 
-We fix the foreground subset size to 100\% and aggressively reduce the background subset size by orders of magnitude from 100\% (1.2M samples) to 0.0001\% (1 sample). For this ablation study, we use no mixing (0.0) and cosine mixing (\emph{cos}) as our mixing strategy (\gls{oims}), and we limit our model pool to S/16, B/16, and L/16 models. For a 0.0 mixing schedule, we train the selected models on all background subsets. But since with the cosine mixing schedule we do not observe major variation in ViT-S/16's performance even after using only 1 background sample, therefore we decide to skip some insignificant training runs of ViT-B/16 and ViT-L/16 models. We explain this further in \Cref{subsec:fg-bg-contribution-results-extreme-bg-pool-ablation}. The experiment matrix and training configuration of this analysis part are summarized in \Cref{tab:exp-matrix-extreme-bg-size-ablation}. 
+We fix the foreground subset size to 100\% and aggressively reduce the background subset size by orders of magnitude from 100\% (1.2M samples) to 0.0001\% (1 sample). For this ablation study, we use no mixing (0.0) and cosine mixing (\emph{cos}) as our mixing strategy (\gls{oims}), and we limit our model pool to S/16, B/16, and L/16 models. For a 0.0 mixing schedule, we train the selected models on all background subsets. But since with the cosine mixing schedule we do not observe major variation in ViT-S/16's performance even after using only 1 background sample, we decide to skip some insignificant training runs of ViT-B/16 and ViT-L/16 models. We explain this further in \Cref{subsec:fg-bg-contribution-results-extreme-bg-pool-ablation}. The experiment matrix and training configuration of this analysis part are summarized in \Cref{tab:exp-matrix-extreme-bg-size-ablation}. 
 
 
 
@@ -118,20 +118,20 @@ We fix the foreground subset size to 100\% and aggressively reduce the backgroun
 \section{Results}
 \label{sec:fg-bg-contribution-results}
 
-In this section we report our findings about the contribution of foreground and background to neural scaling. In \Cref{subsec:fg-bg-contribution-results-fg-bg-pool-diversity}, we report how foreground and background pool diversity affects model performance, then in \Cref{subsec:fg-bg-contribution-results-bg-Invariance} examine the background invariance and at last in \Cref{subsec:fg-bg-contribution-results-extreme-bg-pool-ablation}, we illustrate how models trained with different \glspl{oims} behave when trained on extremely small background pool size.
+In this section we report our findings about the contribution of foreground and background to neural scaling. In \Cref{subsec:fg-bg-contribution-results-fg-bg-pool-diversity}, we report how foreground and background pool diversity affects model performance, then in \Cref{subsec:fg-bg-contribution-results-bg-Invariance} we examine the background invariance and at last in \Cref{subsec:fg-bg-contribution-results-extreme-bg-pool-ablation}, we illustrate how models trained with different \glspl{oims} behave when trained on an extremely small background pool.
 
 %----------------------------------------
 
 \subsection{Foreground and Background Pool Diversity}
 \label{subsec:fg-bg-contribution-results-fg-bg-pool-diversity}
 
-\Cref{fig:fg-bg-heatmaps-baseline-300} visualizes the results of this part of the experiment and \Cref{tab:fg-bg-heatmaps-baseline-300} summarizes the change in accuracy, when foreground and backgrounds are varied for all five selected models. In all scenarios top-1 accuracy increases with increase in foreground pool size and background pool size barely moves the accuracy. Increasing the foreground pool size from 10\% to 100\%, raises the average top-1 accuracy by 22.9 pp (averaged over the five models), but the increase in background pool size raises the average top-1 accuracy only by 0.82 pp. This ratio is approximately 28:1, and it also holds for top-5 accuracy and validation loss. Furthermore, background effect has no clear monotonic direction, meaning enlarging the background pool from 10\% to 100\% increases the top-1 in 9 and decreases it in 11 of the 20 model $\times$ foreground-pool combinations. 
+\Cref{fig:fg-bg-heatmaps-baseline-300} visualizes the results of this part of the experiment and \Cref{tab:fg-bg-heatmaps-baseline-300} summarizes the change in accuracy when foregrounds and backgrounds are varied for all five selected models. In all scenarios top-1 accuracy increases with an increase in foreground pool size and background pool size barely moves the accuracy. Increasing the foreground pool size from 10\% to 100\% raises the average top-1 accuracy by 22.9 pp (averaged over the five models), but across background pool sizes the top-1 accuracy varies by only 0.82 pp (averaged over the 20 model $\times$ foreground-pool combinations). This ratio is approximately 28:1, and it also holds for top-5 accuracy and validation loss. Furthermore, the background effect has no clear monotonic direction, meaning enlarging the background pool from 10\% to 100\% increases the top-1 in 9 and decreases it in 11 of the 20 model $\times$ foreground-pool combinations. 
 
 
 \begin{figure}[htpb]
     \centering
     \includegraphics[width=0.8\linewidth]{images/fg_bg_contribution/fg_bg_heatmaps_baseline_300.pdf}
-    \caption{\textbf{Top-1 validation accuracy grid with \emph{ForAug}.} Five models trained on $4 \times 4$ FG-BG combinations for 300 epochs baseline training budget. Increasing foreground pool size improves performance in consistent direction, background pool size shows non-monotonic negligible performance variation.}
+    \caption{\textbf{Top-1 validation accuracy grid with \emph{ForAug}.} Five models trained on $4 \times 4$ FG-BG combinations for the 300 epoch baseline training budget. Increasing foreground pool size improves performance in a consistent direction; background pool size shows non-monotonic negligible performance variation.}
     \label{fig:fg-bg-heatmaps-baseline-300}
 \end{figure}
 
@@ -153,7 +153,7 @@ In this section we report our findings about the contribution of foreground and 
         \textbf{Model}
         & \textbf{Varied pool}
         & \multicolumn{4}{c}{\textbf{Pool size (\%)}}
-        & \textbf{Change (pp)}\\
+        & \textbf{Range (pp)}\\
         \cmidrule(lr){3-6}
         &
         & \textbf{10}
@@ -211,14 +211,14 @@ In this section we report our findings about the contribution of foreground and 
         \\
         \bottomrule
     \end{tabular}
-    \caption{\textbf{Mean top-1 validation accuracy (\%) across foreground and background pool sizes.} For each model, the foreground (background) rows average over all background (foreground) pool sizes, respectively. The \emph{Change} column reports the difference between the largest and smallest accuracy across the four pool sizes. The last two rows report the mean across all five models.}
+    \caption{\textbf{Mean top-1 validation accuracy (\%) across foreground and background pool sizes.} For each model, the foreground (background) rows average over all background (foreground) pool sizes, respectively. The \emph{Range} column reports the difference between the largest and smallest of these four averaged values. The last two rows report the mean across all five models.}
     \label{tab:fg-bg-heatmaps-baseline-300}
 \end{table}
 
 
-The four of five models has residual standard deviation (additive foregrounds + backgrounds) within range 0.19-0.26 pp. For ViT-B/16 model we observe the highest deviation of 1.21 pp. Its top-1 accuracy is changes across background pool sizes by 2.9 pp and 3.5 pp at foreground pools of 10\% and 25\%. At 50\% background pool size, the accuracy changes most deviantly in opposite directions for 10\% and 25\% foreground pool size. These deviations also happen in validation loss. 
+Four of the five models have residual standard deviations (additive foregrounds + backgrounds) within the range 0.19-0.26 pp. For the ViT-B/16 model we observe the highest deviation of 1.21 pp. Its top-1 accuracy changes across background pool sizes by 2.9 pp and 3.5 pp at foreground pools of 10\% and 25\%. At 50\% background pool size, the accuracy diverges most in opposite directions for 10\% and 25\% foreground pool sizes. These deviations also happen in validation loss. 
 
-Since background pool size barely changes the accuracy, delta gain of \emph{ForAug} + 3-Augment regime over standalone 3-Augment regime remains same across models. Therefore, the top-1 delta gain reported in \Cref{subsec:scaling-law-results-gain-across-model-and-dataset-size} using \Cref{eq:delta-gain-def} keeps background pool size fixed to 100\%. 
+Since background pool size barely changes the accuracy, the delta gain of the \emph{ForAug} + 3-Augment regime over the standalone 3-Augment regime remains the same across models. Therefore, the top-1 delta gain reported in \Cref{subsec:scaling-law-results-gain-across-model-and-dataset-size} using \Cref{eq:delta-gain-def} keeps the background pool size fixed to 100\%. 
 
 %----------------------------------------
 
@@ -228,12 +228,102 @@ Since background pool size barely changes the accuracy, delta gain of \emph{ForA
 \begin{figure}[htpb]
     \centering
     \includegraphics[width=0.8\linewidth]{images/fg_bg_contribution/bg_invariant_fg_scaling_baseline_300.pdf}
-    \caption{\textbf{TODO.}}
+    \caption{\textbf{Fitting scaling laws with different background pool sizes.} For each model, scaling laws of the form $L = aD^{\alpha}$ are fitted to minimum validation loss over four foreground pool sizes by varying the background pool size in log-log space. The models are trained on the 300 epoch baseline training budget.}
     \label{fig:bg-invariant-fg-scaling-baseline-300}
 \end{figure}
 
-TODO
+\begin{table}[!ht]
+    \centering
+    \small
+    \setlength{\tabcolsep}{3.5pt}
+    \renewcommand{\arraystretch}{1.05}
+    \begin{tabular}{l c c c c c c c c}
+        \toprule
+        \textbf{Model} &
+        \textbf{BG Pool Size (\%)} &
+        \textbf{$a$} &
+        \boldmath$\alpha$ &
+        \boldmath$R^2$ &
+        \boldmath$\bar{\alpha}$ &
+        \boldmath$\Delta\alpha$ &
+        \boldmath$\Delta a$ &
+        \boldmath$R^2_{\min}$ \\
+        \midrule
+        \multirow{4}{*}{ViT-Ti/16}
+        & 10  & 1.86 & -0.1773 & 0.9747
+        & \multirow{4}{*}{-0.1804}
+        & \multirow{4}{*}{0.0076}
+        & \multirow{4}{*}{0.01}
+        & \multirow{4}{*}{0.9747} \\
+        & 25  & 1.85 & -0.1849 & 0.9786
+        & & & & \\
+        & 50  & 1.86 & -0.1797 & 0.9786
+        & & & & \\
+        & 100 & 1.86 & -0.1797 & 0.9763
+        & & & & \\
+        \midrule
+        \multirow{4}{*}{ViT-S/16}
+        & 10  & 1.67 & -0.2250 & 0.9994
+        & \multirow{4}{*}{-0.2237}
+        & \multirow{4}{*}{0.0066}
+        & \multirow{4}{*}{0.00}
+        & \multirow{4}{*}{0.9987} \\
+        & 25  & 1.67 & -0.2268 & 0.9987
+        & & & & \\
+        & 50  & 1.67 & -0.2202 & 0.9999
+        & & & & \\
+        & 100 & 1.67 & -0.2228 & 0.9996
+        & & & & \\
+        \midrule
+        \multirow{4}{*}{ViT-S/32}
+        & 10  & 1.87 & -0.2559 & 0.9956
+        & \multirow{4}{*}{-0.2545}
+        & \multirow{4}{*}{0.0075}
+        & \multirow{4}{*}{0.02}
+        & \multirow{4}{*}{0.9924} \\
+        & 25  & 1.87 & -0.2509 & 0.9947
+        & & & & \\
+        & 50  & 1.85 & -0.2584 & 0.9924
+        & & & & \\
+        & 100 & 1.87 & -0.2528 & 0.9935
+        & & & & \\
+        \midrule
+        \multirow{4}{*}{ViT-B/16}
+        & 10  & 1.75 & -0.2065 & 0.9823
+        & \multirow{4}{*}{-0.2052}
+        & \multirow{4}{*}{0.0034}
+        & \multirow{4}{*}{0.02}
+        & \multirow{4}{*}{0.9802} \\
+        & 25  & 1.75 & -0.2031 & 0.9863
+        & & & & \\
+        & 50  & 1.73 & -0.2050 & 0.9928
+        & & & & \\
+        & 100 & 1.75 & -0.2060 & 0.9802
+        & & & & \\
+        \midrule
+        \multirow{4}{*}{ViT-B/28}
+        & 10  & 1.82 & -0.2454 & 0.9911
+        & \multirow{4}{*}{-0.2499}
+        & \multirow{4}{*}{0.0096}
+        & \multirow{4}{*}{0.00}
+        & \multirow{4}{*}{0.9911} \\
+        & 25  & 1.82 & -0.2463 & 0.9938
+        & & & & \\
+        & 50  & 1.82 & -0.2550 & 0.9924
+        & & & & \\
+        & 100 & 1.82 & -0.2528 & 0.9956
+        & & & & \\
+        \bottomrule
+    \end{tabular}
+    \caption{\textbf{Statistics of the fitted scaling laws for each background pool size.} Scaling laws are fitted over four foreground pool sizes by varying the background pool size. For each model, $\bar{\alpha}$ denotes the exponent mean, $\Delta\alpha$ and $\Delta a$ quantify the spread of the exponent and prefactor. $R^2_{\min}$ is the minimum coefficient of determination across four background pools.}
+    \label{tab:bg-invariant-fg-scaling-baseline-300}
+\end{table}
 
+
+
+As presented in \Cref{fig:bg-invariant-fg-scaling-baseline-300}, the foreground scaling law is identical at every background pool size, meaning it is invariant to the background pool size. The $\alpha$ spreads of all selected models are 0.0076 (ViT-Ti/16), 0.0066 (ViT-S/16), 0.0075 (ViT-S/32), 0.0034 (ViT-B/16), and 0.0096 (ViT-B/28) and between models the mean exponents differ by 0.074. The fitted constant (prefactor) $a$ varies at most by 0.02 within a model; for ViT-S/16 and ViT-B/28 the prefactor never changes; and the fit quality ($R^2$) of all 20 fits is $\geq$ 0.97. The summary of the fitted scaling law statistics is given in \Cref{tab:bg-invariant-fg-scaling-baseline-300}. 
+
+The change in $\alpha$ we observe at the 300 epoch training budget between the \emph{ForAug} + 3-Augment regime and the 3-Augment regime (see \Cref{tab:dataset-size-scaling-laws-summary}) is far larger than the $\alpha$ spread we observe after varying the background pool size for all models. For example, at the 300 epoch baseline training budget, for model ViT-Ti/16, the change in $\alpha$ induced after using \emph{ForAug} is 0.1044 (see \Cref{tab:dataset-size-scaling-laws-summary}) and for the same model and the baseline training budget, the variation in $\alpha$ across background pool sizes is 0.0076 (see \Cref{tab:bg-invariant-fg-scaling-baseline-300}). This holds for all models except ViT-B/28 (0.0155 vs. 0.0096). 
 
 %----------------------------------------
 
