@@ -323,17 +323,19 @@ Since background pool size barely changes the accuracy, the delta gain of the \e
 
 As presented in \Cref{fig:bg-invariant-fg-scaling-baseline-300}, the foreground scaling law is identical at every background pool size, meaning it is invariant to the background pool size. The $\alpha$ spreads of all selected models are 0.0076 (ViT-Ti/16), 0.0066 (ViT-S/16), 0.0075 (ViT-S/32), 0.0034 (ViT-B/16), and 0.0096 (ViT-B/28) and between models the mean exponents differ by 0.074. The fitted constant (prefactor) $a$ varies at most by 0.02 within a model; for ViT-S/16 and ViT-B/28 the prefactor never changes; and the fit quality ($R^2$) of all 20 fits is $\geq$ 0.97. The summary of the fitted scaling law statistics is given in \Cref{tab:bg-invariant-fg-scaling-baseline-300}. 
 
-The change in $\alpha$ we observe at the 300 epoch training budget between the \emph{ForAug} + 3-Augment regime and the 3-Augment regime (see \Cref{tab:dataset-size-scaling-laws-summary}) is far larger than the $\alpha$ spread we observe after varying the background pool size for all models. For example, at the 300 epoch baseline training budget, for model ViT-Ti/16, the change in $\alpha$ induced after using \emph{ForAug} is 0.1044 (see \Cref{tab:dataset-size-scaling-laws-summary}) and for the same model and the baseline training budget, the variation in $\alpha$ across background pool sizes is 0.0076 (see \Cref{tab:bg-invariant-fg-scaling-baseline-300}). This holds for all models except ViT-B/28 (0.0155 vs. 0.0096). 
+The change in $\alpha$ we observe at the 300 epoch training budget between the \emph{ForAug} + 3-Augment regime and the 3-Augment regime (see \Cref{tab:dataset-size-scaling-laws-summary}) is far larger than the $\alpha$ spread we observe after varying the background pool size for all models. For example, at the 300 epoch baseline training budget, for model ViT-Ti/16, the change in $\alpha$ induced after using \emph{ForAug} is 0.1044 (see \Cref{tab:dataset-size-scaling-laws-summary}) and for the same model and the baseline training budget, the spread of $\alpha$ across background pool sizes is 0.0076 (see \Cref{tab:bg-invariant-fg-scaling-baseline-300}). This holds for all models except ViT-B/28. It shows the least difference among five models (0.0155 vs. 0.0096). 
 
 %----------------------------------------
 
 \subsection{Extreme Background Pool Ablation}
 \label{subsec:fg-bg-contribution-results-extreme-bg-pool-ablation}
 
+\Cref{fig:extreme-bg-threshold} shows, how cosine and constant 0.0 original image mixing schedules affects the model performance at smaller background pool sizes. 
+
 \begin{figure}[htpb]
     \centering
     \includegraphics[width=0.8\linewidth]{images/fg_bg_contribution/extreme_bg_threshold.pdf}
-    \caption{\textbf{TODO.}}
+    \caption{\textbf{Effect of original image mixing schedules on the model performance.} Three models are trained with two different original image mixing schedule using extremely small background pool sizes at 300 epoch baseline training budget. Foreground pool is fixed to 100\%. For 1\% background pool, apart from the standard 0-1 slice, we also test different slices.}
     \label{fig:extreme-bg-threshold}
 \end{figure}
 
