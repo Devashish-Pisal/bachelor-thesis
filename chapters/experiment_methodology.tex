@@ -45,7 +45,7 @@ Subset Size (in \%) & Subset Size (as fraction) & Number of Images \\
 \end{comment}
 
 
-From the model variants mentioned in \Cref{tab:vit-variants}, we select ViT-Ti, ViT-S, ViT-B, and ViT-L model variants with different patch sizes. Within model variants, patch size acts as a second scaling axis. For example, on the compute scaling axis, ViT-S/16 is larger than ViT-S/32. Inversely, on the model size scaling axis, ViT-S/32 is marginally bigger than ViT-S/16. Model variant ViT-H is excluded completely from this study, because ViT-H is known to overfit on the ImageNet-1k dataset \citep{touvronDeiTIIIRevenge2022}. Therefore, we only consider ViT-Ti, ViT-S, ViT-B, and ViT-L variants. The detailed list of selected models (variant $\times$ patch-size) is given in \Cref{tab:model-parameter-flops-mapping} along with their programmatically computed parameters and inference GFLOPs per image. 
+From the model variants mentioned in \Cref{tab:vit-variants}, we select ViT-Ti, ViT-S, ViT-B, and ViT-L model variants with different patch sizes. Within model variants, patch size acts as a second scaling axis. For example, on the compute scaling axis, ViT-S/16 is larger than ViT-S/32. Inversely, on the model size scaling axis, ViT-S/32 is marginally bigger than ViT-S/16. Model variant ViT-H is excluded completely from this study, because bigger \gls{vit} variants are known to overfit on the ImageNet-1k dataset \citep{dosovitskiyImageWorth16x162021a}. Therefore, we only consider ViT-Ti, ViT-S, ViT-B, and ViT-L variants. The detailed list of selected models (variant $\times$ patch-size) is given in \Cref{tab:model-parameter-flops-mapping} along with their programmatically computed parameters and inference GFLOPs per image. 
 
 \begin{table*}[htbp]
 \centering

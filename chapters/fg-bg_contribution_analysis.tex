@@ -125,7 +125,7 @@ In this section we report our findings about the contribution of foreground and 
 \subsection{Foreground and Background Pool Diversity}
 \label{subsec:fg-bg-contribution-results-fg-bg-pool-diversity}
 
-\Cref{fig:fg-bg-heatmaps-baseline-300} visualizes the results of this part of the experiment and \Cref{tab:fg-bg-heatmaps-baseline-300} summarizes the change in accuracy when foregrounds and backgrounds are varied for all five selected models. In all scenarios top-1 accuracy increases with an increase in foreground pool size and background pool size barely moves the accuracy. Increasing the foreground pool size from 10\% to 100\% raises the average top-1 accuracy by 22.9 pp (averaged over the five models), but across background pool sizes the top-1 accuracy varies by only 0.82 pp (averaged over the 20 model $\times$ foreground-pool combinations). This ratio is approximately 28:1, and we observe the same pattern for top-5 accuracy (25:1) and validation loss (34:1). Furthermore, the background effect has no clear monotonic direction, meaning enlarging the background pool from 10\% to 100\% increases the top-1 in 9 and decreases it in 11 of the 20 model $\times$ foreground-pool combinations. 
+\Cref{fig:fg-bg-heatmaps-baseline-300} visualizes the results of this part of the experiment and \Cref{tab:fg-bg-heatmaps-baseline-300} summarizes the change in accuracy when foregrounds and backgrounds are varied for all five selected models. In all scenarios, top-1 accuracy increases with an increase in foreground pool size, and background pool size barely moves the accuracy. Increasing the foreground pool size from 10\% to 100\% raises the average top-1 accuracy by 22.9 pp (averaged over the five models), but across background pool sizes the top-1 accuracy varies by only 0.82 pp (averaged over the 20 model $\times$ foreground-pool combinations). This ratio is approximately 28:1, and we observe the same pattern for top-5 accuracy (25:1) and validation loss (34:1). Furthermore, the background effect has no clear monotonic direction, meaning enlarging the background pool from 10\% to 100\% increases the top-1 in 9 and decreases it in 11 of the 20 model $\times$ foreground-pool combinations. 
 
 
 \begin{figure}[htpb]
@@ -175,7 +175,7 @@ In this section we report our findings about the contribution of foreground and 
         & 59.69 & 69.16 & 75.64 & 81.33 & 21.64
         \\
         & \textit{Background}
-        & 71.35 & 71.45 & 71.60 & 71.42 & 0.25
+        & 71.35 & 71.45 & 71.60 & 71.42 & 0.26
         \\
         \cmidrule(lr){1-7}
         \multirow{2}{*}{ViT-S/32}
@@ -183,7 +183,7 @@ In this section we report our findings about the contribution of foreground and 
         & 47.39 & 61.53 & 69.09 & 75.58 & 28.19
         \\
         & \textit{Background}
-        & 63.26 & 63.53 & 63.48 & 63.32 & 0.27
+        & 63.26 & 63.53 & 63.48 & 63.32 & 0.28
         \\
         \cmidrule(lr){1-7}
         \multirow{2}{*}{ViT-B/16}
@@ -204,10 +204,10 @@ In this section we report our findings about the contribution of foreground and 
         \midrule
         \multirow{2}{*}{\textbf{All 5 models}}
         & \textit{Foreground}
-        & 55.46 & 66.18 & 72.69 & 78.35 & 22.89
+        & 55.46 & 66.17 & 72.69 & 78.35 & 22.89
         \\
         & \textit{Background}
-        & 68.15 & 68.24 & 68.21 & 68.08 & 0.16
+        & 68.15 & 68.24 & 68.21 & 68.08 & 0.15
         \\
         \bottomrule
     \end{tabular}
@@ -218,7 +218,7 @@ In this section we report our findings about the contribution of foreground and 
 
 Four of the five models have residual standard deviations (additive foregrounds + backgrounds) within the range 0.19-0.26 pp. For the ViT-B/16 model we observe the highest deviation of 1.21 pp. Its top-1 accuracy changes across background pool sizes by 2.9 pp and 3.5 pp at foreground pools of 10\% and 25\%. At 50\% background pool size, the accuracy diverges most in opposite directions for 10\% and 25\% foreground pool sizes. These deviations also happen in validation loss. 
 
-Since background pool size barely changes the accuracy, the delta gain of the \emph{ForAug} + 3-Augment regime over the standalone 3-Augment regime remains the same across models. Therefore, the top-1 delta gain reported in \Cref{subsec:scaling-law-results-gain-across-model-and-dataset-size} using \Cref{eq:delta-gain-def} keeps the background pool size fixed to 100\%. 
+Since background pool size barely changes the accuracy, the delta gain of the \emph{ForAug} + 3-Augment regime over the standalone 3-Augment regime remains the same across background pool sizes. Therefore, the top-1 delta gain reported in \Cref{subsec:scaling-law-results-gain-across-model-and-dataset-size} using \Cref{eq:delta-gain-def} keeps the background pool size fixed to 100\%. 
 
 %----------------------------------------
 
@@ -303,7 +303,7 @@ Since background pool size barely changes the accuracy, the delta gain of the \e
         \midrule
         \multirow{4}{*}{ViT-B/28}
         & 10  & 57.40 & -0.2454 & 0.9911
-        & \multirow{4}{*}{-0.2499}
+        & \multirow{4}{*}{-0.2498}
         & \multirow{4}{*}{0.0096}
         & \multirow{4}{*}{8.05}
         & \multirow{4}{*}{0.9911} \\
@@ -341,7 +341,7 @@ The change in $\alpha$ we observe at the 300 epoch training budget between the \
 
 For the cosine original image mixing schedule, after reducing the background pool size by six orders of magnitude, top-1 accuracy lowers by 0.73 pp (ViT-S/16), 0.87 pp (ViT-B/16), and 1.14 pp (ViT-L/16). It increases the minimum validation loss by 0.023, 0.067, and 0.057 for ViT-S/16, ViT-B/16, and ViT-L/16 models, respectively. At the 100\% background pool without original-image mixing, the top-1 accuracy is lowered by 13.2 pp (ViT-S/16), 12.2 pp (ViT-B/16), and 12.8 pp (ViT-L/16) below the cosine mixing. 
 
-Without mixing, top-1 accuracy collapses very rapidly below the 0.1\% background pool (127 background samples). It reaches 56.2\% (ViT-S/16), 53.8\% (ViT-B/16), and 53.2\% (ViT-L/16) with a single background, and it is 12.0-15.0 pp below the full background pool. Without mixing the original images, top-1 validation accuracy reaches its maximum peak too early in the training schedule, but with cosine mixing the maximum accuracy epoch is shifted towards the end of the training schedule. Under the no mixing schedule, with an increase in model size, the best epoch shifts rapidly towards the start of the training schedule. In \Cref{tab:extreme-bg-best-epoch}, we report the range of best epochs for both mixing schedules per model. 
+Without mixing, top-1 accuracy collapses very rapidly below the 0.1\% background pool (1,275 background samples). It reaches 56.2\% (ViT-S/16), 53.8\% (ViT-B/16), and 53.2\% (ViT-L/16) with a single background, and it is 12.0-15.0 pp below the full background pool. Without mixing the original images, top-1 validation accuracy reaches its maximum peak too early in the training schedule, but with cosine mixing the maximum accuracy epoch is shifted towards the end of the training schedule. Under the no mixing schedule, with an increase in model size, the best epoch shifts rapidly towards the start of the training schedule. In \Cref{tab:extreme-bg-best-epoch}, we report the range of best epochs for both mixing schedules per model. 
 
 \begin{table}[!ht]
     \centering
