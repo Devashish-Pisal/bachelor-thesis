@@ -109,7 +109,7 @@ Each row represents the model, \gls{oims}, and the used background subset sizes.
 \end{table}
 
 
-We fix the foreground subset size to 100\% and aggressively reduce the background subset size by orders of magnitude from 100\% (1.2M samples) to 0.0001\% (1 sample). For this ablation study, we use no mixing (0.0) and cosine mixing (\emph{cos}) as our mixing strategy (\gls{oims}), and we limit our model pool to S/16, B/16, and L/16 models. For a 0.0 mixing schedule, we train the selected models on all background subsets. But since with the cosine mixing schedule we do not observe major variation in ViT-S/16's performance even after using only 1 background sample, we decide to skip some insignificant training runs of ViT-B/16 and ViT-L/16 models. We explain this further in \Cref{subsec:fg-bg-contribution-results-extreme-bg-pool-ablation}. The experiment matrix and training configuration of this analysis part are summarized in \Cref{tab:exp-matrix-extreme-bg-size-ablation}. 
+We fix the foreground subset size to 100\% and aggressively reduce the background subset size by orders of magnitude from 100\% (1.27M samples) to 0.0001\% (1 sample). For this ablation study, we use no mixing (0.0) and cosine mixing (\emph{cos}) as our mixing strategy (\gls{oims}), and we limit our model pool to S/16, B/16, and L/16 models. For a 0.0 mixing schedule, we train the selected models on all background subsets. But since with the cosine mixing schedule we do not observe major variation in ViT-S/16's performance even after using only 1 background sample, we decide to skip some insignificant training runs of ViT-B/16 and ViT-L/16 models. We explain this further in \Cref{subsec:fg-bg-contribution-results-extreme-bg-pool-ablation}. The experiment matrix and training configuration of this analysis part are summarized in \Cref{tab:exp-matrix-extreme-bg-size-ablation}. 
 
 
 
@@ -125,7 +125,7 @@ In this section we report our findings about the contribution of foreground and 
 \subsection{Foreground and Background Pool Diversity}
 \label{subsec:fg-bg-contribution-results-fg-bg-pool-diversity}
 
-\Cref{fig:fg-bg-heatmaps-baseline-300} visualizes the results of this part of the experiment and \Cref{tab:fg-bg-heatmaps-baseline-300} summarizes the change in accuracy when foregrounds and backgrounds are varied for all five selected models. In all scenarios top-1 accuracy increases with an increase in foreground pool size and background pool size barely moves the accuracy. Increasing the foreground pool size from 10\% to 100\% raises the average top-1 accuracy by 22.9 pp (averaged over the five models), but across background pool sizes the top-1 accuracy varies by only 0.82 pp (averaged over the 20 model $\times$ foreground-pool combinations). This ratio is approximately 28:1, and it also holds for top-5 accuracy and validation loss. Furthermore, the background effect has no clear monotonic direction, meaning enlarging the background pool from 10\% to 100\% increases the top-1 in 9 and decreases it in 11 of the 20 model $\times$ foreground-pool combinations. 
+\Cref{fig:fg-bg-heatmaps-baseline-300} visualizes the results of this part of the experiment and \Cref{tab:fg-bg-heatmaps-baseline-300} summarizes the change in accuracy when foregrounds and backgrounds are varied for all five selected models. In all scenarios top-1 accuracy increases with an increase in foreground pool size and background pool size barely moves the accuracy. Increasing the foreground pool size from 10\% to 100\% raises the average top-1 accuracy by 22.9 pp (averaged over the five models), but across background pool sizes the top-1 accuracy varies by only 0.82 pp (averaged over the 20 model $\times$ foreground-pool combinations). This ratio is approximately 28:1, and we observe the same pattern for top-5 accuracy (25:1) and validation loss (34:1). Furthermore, the background effect has no clear monotonic direction, meaning enlarging the background pool from 10\% to 100\% increases the top-1 in 9 and decreases it in 11 of the 20 model $\times$ foreground-pool combinations. 
 
 
 \begin{figure}[htpb]
@@ -290,7 +290,7 @@ Since background pool size barely changes the accuracy, the delta gain of the \e
         \midrule
         \multirow{4}{*}{ViT-B/16}
         & 10  & 1.75 & -0.2065 & 0.9823
-        & \multirow{4}{*}{-0.2052}
+        & \multirow{4}{*}{-0.2051}
         & \multirow{4}{*}{0.0034}
         & \multirow{4}{*}{0.02}
         & \multirow{4}{*}{0.9802} \\
@@ -303,7 +303,7 @@ Since background pool size barely changes the accuracy, the delta gain of the \e
         \midrule
         \multirow{4}{*}{ViT-B/28}
         & 10  & 1.82 & -0.2454 & 0.9911
-        & \multirow{4}{*}{-0.2499}
+        & \multirow{4}{*}{-0.2498}
         & \multirow{4}{*}{0.0096}
         & \multirow{4}{*}{0.00}
         & \multirow{4}{*}{0.9911} \\
@@ -321,7 +321,7 @@ Since background pool size barely changes the accuracy, the delta gain of the \e
 
 
 
-As presented in \Cref{fig:bg-invariant-fg-scaling-baseline-300}, the foreground scaling law is identical at every background pool size, meaning it is invariant to the background pool size. The $\alpha$ spreads of all selected models are 0.0076 (ViT-Ti/16), 0.0066 (ViT-S/16), 0.0075 (ViT-S/32), 0.0034 (ViT-B/16), and 0.0096 (ViT-B/28) and between models the mean exponents differ by 0.074. The fitted constant (prefactor) $a$ varies at most by 0.02 within a model; for ViT-S/16 and ViT-B/28 the prefactor never changes; and the fit quality ($R^2$) of all 20 fits is $\geq$ 0.97. The summary of the fitted scaling law statistics is given in \Cref{tab:bg-invariant-fg-scaling-baseline-300}. 
+As presented in \Cref{fig:bg-invariant-fg-scaling-baseline-300}, the foreground scaling law is identical at every background pool size, meaning it is invariant to the background pool size. The $\alpha$ spreads within selected models are 0.0076 (ViT-Ti/16), 0.0066 (ViT-S/16), 0.0075 (ViT-S/32), 0.0034 (ViT-B/16), and 0.0096 (ViT-B/28) and between models the mean exponents differ by 0.074. The fitted constant (prefactor) $a$ varies at most by 0.02 within a model; for ViT-S/16 and ViT-B/28 the prefactor never changes; and the fit quality ($R^2$) of all 20 fits is $\geq$ 0.97. The summary of the fitted scaling law statistics is given in \Cref{tab:bg-invariant-fg-scaling-baseline-300}. 
 
 The change in $\alpha$ we observe at the 300 epoch training budget between the \emph{ForAug} + 3-Augment regime and the 3-Augment regime (see \Cref{tab:dataset-size-scaling-laws-summary}) is far larger than the $\alpha$ spread we observe after varying the background pool size for all models. For example, at the 300 epoch baseline training budget, for model ViT-Ti/16, the change in $\alpha$ induced after using \emph{ForAug} is 0.1044 (see \Cref{tab:dataset-size-scaling-laws-summary}) and for the same model and the baseline training budget, the spread of $\alpha$ across background pool sizes is 0.0076 (see \Cref{tab:bg-invariant-fg-scaling-baseline-300}). This holds for all models except ViT-B/28. It shows the least difference among five models (0.0155 vs. 0.0096). 
 
@@ -330,16 +330,47 @@ The change in $\alpha$ we observe at the 300 epoch training budget between the \
 \subsection{Extreme Background Pool Ablation}
 \label{subsec:fg-bg-contribution-results-extreme-bg-pool-ablation}
 
-\Cref{fig:extreme-bg-threshold} shows, how cosine and constant 0.0 original image mixing schedules affects the model performance at smaller background pool sizes. 
+\Cref{fig:extreme-bg-threshold} shows, how cosine and 0.0 (constant) original image mixing schedules affects the model performance at smaller background pool sizes. 
 
 \begin{figure}[htpb]
     \centering
     \includegraphics[width=0.8\linewidth]{images/fg_bg_contribution/extreme_bg_threshold.pdf}
-    \caption{\textbf{Effect of original image mixing schedules on the model performance.} Three models are trained with two different original image mixing schedule using extremely small background pool sizes at 300 epoch baseline training budget. Foreground pool is fixed to 100\%. For 1\% background pool, apart from the standard 0-1 slice, we also test different slices.}
+    \caption{\textbf{Effect of original image mixing schedules on the model performance.} Three models are trained with two different original image mixing schedule using extremely small background pool sizes at 300 epoch baseline training budget. Foreground pool is fixed to 100\%. For 1\% background pool, apart from the standard 0-1 (first) slice, we also test different 1\% slices, such as 99-100 (last) slice, etc.}
     \label{fig:extreme-bg-threshold}
 \end{figure}
 
-TODO
+For cosine original image mixing schedule after reducing the background pool size by six orders of magnitude top-1 accuracy lowers by 0.73 pp (ViT-S/16), 0.87 pp (ViT-B/16), and 1.14 pp (ViT-L/16). It increases the minimum validation loss by 0.023, 0.067, 0.057 for ViT-S/16, ViT-B/16, and ViT-L/16 models respectively. At 100\% background pool without original-image mixing the top-1 accuracy is lowered by 13.2 pp (ViT-S/16), 12.2 pp (ViT-B/16), and 12.8 pp (ViT-L/16) below the cosine mixing. 
+
+Without mixing top-1 accuracy collapses very rapidly below 0.1\% background pool (127 background samples). It reaches 56.2\% (ViT-S/16), 53.8\% (ViT-B/16), and 53.2\% (ViT-L/16) with single background. It is 12.0-15.0 pp below the full background pool. Without mixing the original images, top-1 validation accuracy reaches its maximum peak too early in the training schedule but with cosine mixing the maximum accuracy epoch is shifted towards the end of the training schedule. Under no mixing schedule with increase in model size the best epoch start shifting rapidly towards start of the training schedule. In \Cref{tab:extreme-bg-best-epoch}, we report the range of best epochs for both mixing schedules per model. 
+
+\begin{table}[!ht]
+    \centering
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.1}
+        \begin{tabularx}{\textwidth}{l *{8}{>{\centering\arraybackslash}X}}
+        \toprule
+        \textbf{Model} &
+        \multicolumn{4}{c}{\textbf{No mixing}} &
+        \multicolumn{4}{c}{\textbf{Cosine mixing}} \\
+        \cmidrule(lr){2-5}
+        \cmidrule(lr){6-9}
+        & \textbf{Runs} & \textbf{Earliest} & \textbf{Median} & \textbf{Latest}
+        & \textbf{Runs} & \textbf{Earliest} & \textbf{Median} & \textbf{Latest} \\
+        \midrule
+        ViT-S/16 & 7 & 180 & 223 & 273 & 7 & 294 & 297 & 299 \\
+        ViT-B/16 & 7 & 122 & 147 & 183 & 3 & 270 & 286 & 291 \\
+        ViT-L/16 & 7 & 57 & 85 & 276 & 2 & 274 & 285 & 296 \\
+        All 3 models & 21 & 57 & 180 & 276 & 12 & 270 & 295.5 & 299 \\
+        \bottomrule
+        \end{tabularx}
+    \caption{\textbf{Epoch of best top-1 validation accuracy under the two \glspl{oims}, per model.} Foreground pool is kept fixed to 100\% and all models are trained for 300 epochs.}
+    \label{tab:extreme-bg-best-epoch}
+\end{table}
+
+Without mixing 1\% background pool (0-1 slice) gives highest accuracy across three models. In order to examine this unusual pattern, we take TODO different 1\% slices and train our models on those 1\% background pool sizes without mixing the original images. TODO....
+
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
