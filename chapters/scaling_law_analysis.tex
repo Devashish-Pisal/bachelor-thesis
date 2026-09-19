@@ -74,7 +74,7 @@ We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, ViT-B/28, ViT-B/32, ViT-L/16, 
 \label{sec:scaling-law-results}
 
 
-For this analysis we scale compute (C) from 113.04 PFLOPs to 73.15 EFLOPs, dataset size (D) from 127k images to 1.27M images, and model size (N) from 5.7M to 306.6M parameters. In \Cref{subsec:scaling-law-results-compute-scaling-envelopes} we present our main findings of the scaling law analysis. In \Cref{subsec:scaling-law-results-dataset-size-scaling-laws} and \Cref{subsec:scaling-law-results-model-size-scaling} the results of dataset size scaling and model size scaling are presented, respectively. At last, in \Cref{subsec:scaling-law-results-gain-across-model-and-dataset-size}, we examine the delta of the \emph{ForAug} + 3-Augment augmentation regime over the standalone 3-Augment regime.    
+For this analysis we scale compute $(C)$ from 113.04 PFLOPs to 73.15 EFLOPs, dataset size $(D)$ from 127k images to 1.27M images, and model size $(N)$ from 5.7M to 306.6M parameters. In \Cref{subsec:scaling-law-results-compute-scaling-envelopes} we present our main findings of the scaling law analysis. In \Cref{subsec:scaling-law-results-dataset-size-scaling-laws} and \Cref{subsec:scaling-law-results-model-size-scaling} the results of dataset size scaling and model size scaling are presented, respectively. At last, in \Cref{subsec:scaling-law-results-gain-across-model-and-dataset-size}, we examine the delta of the \emph{ForAug} + 3-Augment augmentation regime over the standalone 3-Augment regime.    
 
 %----------------------------------------
 
@@ -224,7 +224,7 @@ At the 300 epoch training budget, \emph{ForAug} consistently compresses the best
     \label{fig:delta-gain-bar-chart-all-models-baseline-300}
 \end{figure}
 
-At the 300 epoch baseline budget, top-1 delta gain decreases monotonically with dataset size for each model. The top-1 delta gain averaged over models is +16.9, +10.6, +7.4, +3.9 at 10/25/50/100\%. \emph{ForAug} gives a positive gain 31 out of 32 times. The single negative result is for the ViT-Ti/16 model at the 100\% dataset (-1.2 p.p.). Among the four model families, the ViT-L model family benefits the most from \emph{ForAug}. Within a model family, patch size does not modulate the gain in a monotonic direction. For example, at 100\% data, in the ViT-B and ViT-L model families patch size 32 receives a larger gain than patch size 16, but in the ViT-S model family, we observe the reverse trend. 
+At the 300 epoch baseline budget, top-1 delta gain decreases monotonically with dataset size for each model. The top-1 delta gain averaged over models is +16.9, +10.6, +7.4, +3.9 at 10/25/50/100\%. \emph{ForAug} gives a positive gain 31 out of 32 times. The single negative result is for the ViT-Ti/16 model at the 100\% dataset (-1.2 pp). Among the four model families, the ViT-L model family benefits the most from \emph{ForAug}. Within a model family, patch size does not modulate the gain in a monotonic direction. For example, at 100\% data, in the ViT-B and ViT-L model families patch size 32 receives a larger gain than patch size 16, but in the ViT-S model family, we observe the reverse trend. 
 
 \begin{figure}[htpb]
     \centering

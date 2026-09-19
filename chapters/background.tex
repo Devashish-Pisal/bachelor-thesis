@@ -54,11 +54,11 @@ In \gls{vit}, each image is treated as a sequence of patches similar to a token 
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.8\linewidth]{images/vit-architecture.png}
-    \caption{\textbf{Vision Transformer Architecture and Transformer Encoder.} The input image is divided into patches, linearly embedded, combined with positional and class embedding, and fed to the L layers of the Transformer encoder. For classification, the final representation of the class token is used. The architecture is taken from \citet{dosovitskiyImageWorth16x162021a}.}
+    \caption{\textbf{Vision Transformer Architecture and Transformer Encoder.} The input image is divided into patches, linearly embedded, combined with positional and class embedding, and fed to the $L$ layers of the Transformer encoder. For classification, the final representation of the class token is used. The architecture is taken from \citet{dosovitskiyImageWorth16x162021a}.}
     \label{fig:vit-architecture}
 \end{figure}
 
-To process the input image $x \in \mathbb{R}^{H \times W \times C}$, it is divided into multiple patches of size $P \times P$ and the entire image is reshaped into flattened 2D patches $x_p \in \mathbb{R}^{N \times (P^{2} \cdot C)}$. Here $(H, W)$ is the resolution of the original image, $(P, P)$ is the resolution of one patch, and C is the number of channels in the image. After that, we get $N = HW/P^{2}$ many patches. For example, an image with resolution $224 \times 224$ will be divided into $14 \times 14$ patches, each $16 \times 16$ pixels. These patches are mapped to the constant latent vector size $D$ using a trainable linear projection.  A learnable classification token, which represents the class label, is prepended to the patch embeddings sequence, so the Transformer can learn the relation between the classification token and the image, denoted as $z_0^{0} = x_{class}$. At the output, this specific token is denoted as $z_{L}^0$ \citep{dosovitskiyImageWorth16x162021a}.
+To process the input image $x \in \mathbb{R}^{H \times W \times C}$, it is divided into multiple patches of size $P \times P$ and the entire image is reshaped into flattened 2D patches $x_p \in \mathbb{R}^{N \times (P^{2} \cdot C)}$. Here $(H, W)$ is the resolution of the original image, $(P, P)$ is the resolution of one patch, and $C$ is the number of channels in the image. After that, we get $N = HW/P^{2}$ many patches. For example, an image with resolution $224 \times 224$ will be divided into $14 \times 14$ patches, each $16 \times 16$ pixels. These patches are mapped to the constant latent vector size $D$ using a trainable linear projection.  A learnable classification token, which represents the class label, is prepended to the patch embeddings sequence, so the Transformer can learn the relation between the classification token and the image, denoted as $z_0^{0} = x_{class}$. At the output, this specific token is denoted as $z_{L}^0$ \citep{dosovitskiyImageWorth16x162021a}.
 
 As the Transformer has no inherent notion of (2D) position, a learnable (1D) positional embedding $E_{pos}$ is added to each patch embedding to encode its original location in the input image. Because of positional embedding, the model can distinguish between patches by position. Then these embedded patches, along with positional embedding and a learnable class token, are fed to the Transformer encoder. So the input of the Transformer encoder is given by the following formula. 
 
@@ -92,7 +92,7 @@ In the Transformer encoder \gls{mhsa} block, the \gls{sa} mechanism for multiple
 \end{equation}
 
 
-Where $q$ denotes queries, $k$ denotes keys, and $v$ denotes values. Attention weights $A$ are computed by matching \emph{query} vectors against the \emph{key} vectors using inner products. Afterward, these products are scaled and normalized using the \emph{softmax} function. And the output SA(z) is the attention-weighted sum of \emph{values} for a single head. The \gls{mhsa} block runs k independent self-attention heads in parallel, and their output is concatenated along the feature dimension and linearly projected as shown below. 
+Where $q$ denotes queries, $k$ denotes keys, and $v$ denotes values. Attention weights $A$ are computed by matching \emph{query} vectors against the \emph{key} vectors using inner products. Afterward, these products are scaled and normalized using the \emph{softmax} function. And the output $\SA(z)$ is the attention-weighted sum of \emph{values} for a single head. The \gls{mhsa} block runs $k$ independent self-attention heads in parallel, and their output is concatenated along the feature dimension and linearly projected as shown below. 
 
 \begin{equation}
     \MHSA(z) =
@@ -225,14 +225,14 @@ To address these issues, a novel \textit{ForAug} augmentation technique is intro
 \section{Neural Scaling Laws}
 \label{sec:neural-scaling-laws}
 
-Augmentation is one way to increase effective data diversity, but it does not change the underlying dataset size in the sense scaling laws measure. Neural scaling laws are empirical relationships between loss \textit{(L)}, model parameter count \textit{(N)}, dataset size \textit{(D)}, and compute \textit{(C)}. In this section, we will mainly discuss the foundations of neural scaling and the progress made in the neural scaling research area in the \gls{nlp} and \gls{cv} domains.
+Augmentation is one way to increase effective data diversity, but it does not change the underlying dataset size in the sense scaling laws measure. Neural scaling laws are empirical relationships between loss $(L)$, model parameter count $(N)$, dataset size $(D)$, and compute $(C)$. In this section, we will mainly discuss the foundations of neural scaling and the progress made in the neural scaling research area in the \gls{nlp} and \gls{cv} domains.
 
 %====================================================================================================
 
 \subsection{Scaling in Natural Language Processing}
 \label{subsec:scaling-in-natural-language-processing}
 
-From multiple empirical experiments \citep{hestnessDeepLearningScaling2017,kaplanScalingLawsNeural2020b,hoffmannTrainingComputeOptimalLarge2022a,bahriExplainingNeuralScaling2024a}, it is shown that neural scaling laws follow a power law, which means the model performance metric (e.g., test loss) improves predictably as a function of scaling different factors such as model size, dataset size, training compute, and also architectural hyperparameters like depth and width of the network. This relationship indicates that increasing these quantities can lead to an improvement in the model performance metric. For instance, \citet{kaplanScalingLawsNeural2020b} demonstrated that for neural language models, the test loss \textit{L} scales as:
+From multiple empirical experiments \citep{hestnessDeepLearningScaling2017,kaplanScalingLawsNeural2020b,hoffmannTrainingComputeOptimalLarge2022a,bahriExplainingNeuralScaling2024a}, it is shown that neural scaling laws follow a power law, which means the model performance metric (e.g., test loss) improves predictably as a function of scaling different factors such as model size, dataset size, training compute, and also architectural hyperparameters like depth and width of the network. This relationship indicates that increasing these quantities can lead to an improvement in the model performance metric. For instance, \citet{kaplanScalingLawsNeural2020b} demonstrated that for neural language models, the test loss $L$ scales as:
 
 \begin{equation}
     L \propto N^{-0.076}. 
