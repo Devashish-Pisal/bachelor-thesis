@@ -51,3 +51,5 @@ EFLOPs
 PFLOPs
 non-ForAug
 ForAug-induced
+decorrelates
+co-occurances
