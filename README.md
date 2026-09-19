@@ -113,10 +113,20 @@ bachelor-thesis/
 ### Normal build
 
 ```bash
-latexmk main.tex
+latexmk -pdf main.tex
 ```
 
 This runs pdflatex and BibTeX as many times as needed. It is all you need day to day.
+
+The `-pdf` flag is not optional. Some systems ship a global `latexmkrc` (for example `/etc/LatexMk`)
+that sets `$pdf_mode = 4`, which makes a bare `latexmk main.tex` compile with **lualatex** instead.
+This thesis is typeset with pdflatex: the committed `main.pdf` is a pdfTeX build, and a LuaTeX build
+of the same sources reflows hyphenation and line breaks throughout the document. To check which
+engine produced a PDF:
+
+```bash
+pdfinfo main.pdf | grep Producer
+```
 
 ### Building from scratch
 
@@ -135,7 +145,7 @@ latexmk -pdf main.tex     # settles cross-references; acronym list now populated
 
 | Command | Description |
 |---|---|
-| `latexmk main.tex` | Normal build: pdflatex + BibTeX, repeated until references resolve |
+| `latexmk -pdf main.tex` | Normal build: pdflatex + BibTeX, repeated until references resolve |
 | `latexmk -c main.tex` | Remove auxiliary files, keep the PDF |
 | `latexmk -C main.tex` | Remove everything including the PDF (then see the sequence above) |
 | `makeglossaries main` | Rebuild the acronym list from `main.acn` |

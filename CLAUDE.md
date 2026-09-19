@@ -21,13 +21,24 @@ The compiled `main.pdf` **is tracked in git** — a rebuild dirties the working 
 ## Building
 
 ```bash
-latexmk main.tex          # normal incremental build: pdflatex → bibtex → repeat
+latexmk -pdf main.tex     # normal incremental build: pdflatex → bibtex → repeat
 latexmk -c main.tex       # drop aux files, keep the PDF
 latexmk -C main.tex       # drop everything including the PDF
 ```
 
 `latexmk` / `pdflatex` / `bibtex` / `makeglossaries` / `pandoc` are all installed. Bibliography is
 **BibTeX + natbib** (`plainnat`), not biblatex.
+
+**Always pass `-pdf`.** `/etc/LatexMk` on this machine sets `$pdf_mode = 4`, so a bare
+`latexmk main.tex` compiles with **lualatex**, not pdflatex — and there is no repo-local or
+user-local rc file overriding it. The tracked `main.pdf` is a pdfTeX build; a LuaTeX build of the
+same sources silently reflows hyphenation and line breaks across the whole thesis (about a dozen
+body pages recompose, and `“ ”`, `′` and `✓` come out differently). It looks fine at a glance and
+produces a huge, meaningless `main.pdf` diff. Check the engine after any build:
+
+```bash
+pdfinfo main.pdf | grep Producer    # must say pdfTeX, not LuaTeX
+```
 
 **`latexmk` does not run `makeglossaries`.** There is no `.latexmkrc` teaching it the
 `glossaries-extra` dependency, so it never regenerates `main.acr` from `main.acn`. Day to day this
@@ -42,21 +53,29 @@ makeglossaries main       # main.acn → main.acr
 latexmk -pdf main.tex     # settles; List of Acronyms now populated
 ```
 
-(README.md claims `latexmk` "automates all of these steps" — it does not, for the glossary.)
-
-**Build state (2026-09-16):** `latexmk main.tex` stabilises and exits 0 — no LaTeX errors, no
-undefined references, no multiply-defined labels, 61 pages. The three Chapter 6 result figures are
-placed and carry real labels (`fig:fg-bg-heatmaps-baseline-300`,
-`fig:bg-invariant-fg-scaling-baseline-300`, `fig:extreme-bg-threshold`) but still have
-`\caption{\textbf{TODO.}}` and are not yet cited from the body — that is unwritten text, not a defect.
+**Build state (2026-09-19):** `latexmk -pdf main.tex` stabilises and exits 0 — no LaTeX errors, no
+undefined references, no multiply-defined labels, 65 pages. The three Chapter 6 result figures
+(`fig:fg-bg-heatmaps-baseline-300`, `fig:bg-invariant-fg-scaling-baseline-300`,
+`fig:extreme-bg-threshold`) now carry real captions and are cited from the body.
 
 One preamble constraint worth knowing: `cleveref` is loaded *before* `listings`, so `\Cref` does not
 work for `lstlisting` labels (it renders `??`). The appendix listing is therefore referenced as
 `Appendix \ref{lst:subset-selection}`, which resolves correctly to "Appendix A.1". Leave it that way
 unless you deliberately reorder the preamble.
 
-To test-compile without dirtying the tracked `main.pdf`, build into a scratch dir:
-`latexmk -pdf -interaction=nonstopmode -outdir=<scratch> main.tex`.
+To test-compile without dirtying the tracked `main.pdf`, **copy the tree and build in the copy**:
+
+```bash
+tar -c --exclude=.git . | tar -x -C <scratch> && cd <scratch> && latexmk -pdf -g main.tex
+```
+
+`-outdir=<scratch>` does *not* work here. `\include` first fails outright, because the aux
+subdirectories do not exist under the output dir; and after
+`mkdir -p <scratch>/{frontmatter,chapters,backmatter}` the run still reads the repo's own
+`chapters/*.aux`, `frontmatter/*.aux` and `backmatter/*.aux` (they resolve on the input path before
+the output dir), so the table of contents never converges — latexmk reports "Nothing to do" over
+page numbers that are off by one. A copy has neither problem: its output matches an in-place build
+exactly.
 
 ## Layout
 

@@ -1,13 +1,17 @@
 \appendix
 
 
+% Tighten the chapter head so the listing below fits on a single page.
+% The group keeps this local: every other chapter head is untouched.
+\begingroup
+\RedeclareSectionCommand[beforeskip=0pt, afterskip=1\baselineskip]{chapter}
 \chapter{Code}
 
 \begin{lstlisting}[
     language=Python,
     caption={\textbf{Core logic for deterministic subset selection.} We first group and sort the samples by class and index; then foregrounds are selected by class using integer ranges; backgrounds are selected using the largest remainder method. Sorting, file management and logging code are omitted from the given implementation.},
     label={lst:subset-selection},
-    basicstyle=\scriptsize\ttfamily,
+    basicstyle={\scriptsize\ttfamily\linespread{1}\selectfont},
     columns=fullflexible,
     keepspaces=true,
     breaklines=true,
@@ -66,6 +70,7 @@ def take_subsets(self, fg_range, bg_range, rank):
     ]
     # The selected file paths are written to disk by the surrounding implementation.
 \end{lstlisting}
+\endgroup
 
 
 
