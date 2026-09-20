@@ -148,44 +148,57 @@ In addition to that, \emph{ForAug} lowers the fitted curves in each scenario and
 Except for ViT-Ti/16 at the full dataset, we see positive results with \emph{ForAug}. Across all training budgets, the ViT-Ti/16 model trained on the 100\% dataset with \emph{ForAug} performs worse than the model trained without \emph{ForAug}. We also observe an outlier that the ViT-B/16 model trained on the 10\% dataset at the 300 epoch baseline training budget reaches a loss of 3.150, which is lower than ViT-Ti/16 (3.551), ViT-S/16 (3.663), and ViT-L/16 (4.041) at the same dataset size and a drop of 0.64 loss from its own corresponding 200-epoch run (3.788). This is the highest observed loss drop between the 200 and 300 epoch baseline training budgets. 
 
 \begin{table}[htbp]
-\centering
-\small
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.1}
-\begin{tabularx}{\textwidth}{l c *{6}{>{\centering\arraybackslash}X}}
-\toprule
-\textbf{Model} & \textbf{Baseline Epochs} &
-\multicolumn{3}{c}{\textbf{Without ForAug}} &
-\multicolumn{3}{c}{\textbf{With ForAug}} \\
-\cmidrule(lr){3-5}
-\cmidrule(lr){6-8}
-& & \textbf{$a$} & \textbf{$\alpha$} & \textbf{$R^2$}
-& \textbf{$a$} & \textbf{$\alpha$} & \textbf{$R^2$} \\
-\midrule
-ViT-Ti/16 & 100 & 122.6 & -0.2892 & 0.9975 & 86.62 & -0.2631 & 0.9955 \\
-ViT-Ti/16 & 200 & 117.6 & -0.2964 & 0.9740 & 33.59 & -0.2038 & 0.9884 \\
-ViT-Ti/16 & 300 & 96.38 & -0.2841 & 0.9726 & 23.21 & -0.1797 & 0.9763 \\
-ViT-S/16 & 100 & 316.1 & -0.3691 & 0.9934 & 100.7 & -0.2881 & 0.9958 \\
-ViT-S/16 & 200 & 185.8 & -0.3317 & 0.9970 & 55.02 & -0.2491 & 0.9953 \\
-ViT-S/16 & 300 & 151.1 & -0.3165 & 0.9984 & 38.26 & -0.2228 & 0.9996 \\
-ViT-S/32 & 100 & 232.3 & -0.3305 & 0.9997 & 99.29 & -0.2707 & 0.9994 \\
-ViT-S/32 & 200 & 275.5 & -0.3491 & 0.9998 & 78.90 & -0.2637 & 0.9949 \\
-ViT-S/32 & 300 & 227.2 & -0.3366 & 0.9991 & 65.30 & -0.2528 & 0.9935 \\
-ViT-B/16 & 100 & 217.3 & -0.3384 & 0.9974 & 93.58 & -0.2860 & 0.9954 \\
-ViT-B/16 & 200 & 140.6 & -0.3063 & 0.9942 & 48.24 & -0.2375 & 0.9988 \\
-ViT-B/16 & 300 & 50.78 & -0.2313 & 0.9092 & 31.70 & -0.2060 & 0.9802 \\
-ViT-B/28 & 100 & 231.9 & -0.3318 & 0.9952 & 111.8 & -0.2899 & 0.9992 \\
-ViT-B/28 & 200 & 152.2 & -0.3037 & 0.9962 & 84.66 & -0.2731 & 0.9987 \\
-ViT-B/28 & 300 & 93.08 & -0.2683 & 0.9907 & 63.50 & -0.2528 & 0.9956 \\
-ViT-B/32 & 100 & 232.3 & -0.3296 & 0.9964 & 107.0 & -0.2831 & 0.9999 \\
-ViT-B/32 & 200 & 171.0 & -0.3103 & 0.9993 & 100.6 & -0.2836 & 0.9986 \\
-ViT-B/32 & 300 & 109.6 & -0.2788 & 0.9971 & 74.79 & -0.2632 & 0.9943 \\
-ViT-L/16 & 300 & 139.6 & -0.2996 & 0.9939 & 29.06 & -0.1937 & 0.9725 \\
-ViT-L/32 & 300 & 94.25 & -0.2600 & 0.9872 & 32.71 & -0.1954 & 0.9329 \\
-\bottomrule
-\end{tabularx}
-\caption{\textbf{Summary of dataset-size scaling laws at three training budgets.} ViT-L models are trained only for the 300 epoch baseline training budget.}
-\label{tab:dataset-size-scaling-laws-summary}
+    \centering
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabularx}{\textwidth}{l c *{6}{>{\centering\arraybackslash}X}}
+        \toprule
+        \textbf{Model} & \textbf{Baseline Epochs} &
+        \multicolumn{3}{c}{\textbf{Without ForAug}} &
+        \multicolumn{3}{c}{\textbf{With ForAug}} \\
+        \cmidrule(lr){3-5}
+        \cmidrule(lr){6-8}
+        & & \textbf{$a$} & \textbf{$\alpha$} & \textbf{$R^2$}
+        & \textbf{$a$} & \textbf{$\alpha$} & \textbf{$R^2$} \\
+        \midrule
+        \multirow{3}{*}{ViT-Ti/16}
+        & 100 & 122.6 & -0.2892 & 0.9975 & 86.62 & -0.2631 & 0.9955 \\
+        & 200 & 117.6 & -0.2964 & 0.9740 & 33.59 & -0.2038 & 0.9884 \\
+        & 300 & 96.38 & -0.2841 & 0.9726 & 23.21 & -0.1797 & 0.9763 \\
+        \midrule
+        \multirow{3}{*}{ViT-S/16}
+        & 100 & 316.1 & -0.3691 & 0.9934 & 100.7 & -0.2881 & 0.9958 \\
+        & 200 & 185.8 & -0.3317 & 0.9970 & 55.02 & -0.2491 & 0.9953 \\
+        & 300 & 151.1 & -0.3165 & 0.9984 & 38.26 & -0.2228 & 0.9996 \\
+        \midrule
+        \multirow{3}{*}{ViT-S/32}
+        & 100 & 232.3 & -0.3305 & 0.9997 & 99.29 & -0.2707 & 0.9994 \\
+        & 200 & 275.5 & -0.3491 & 0.9998 & 78.90 & -0.2637 & 0.9949 \\
+        & 300 & 227.2 & -0.3366 & 0.9991 & 65.30 & -0.2528 & 0.9935 \\
+        \midrule
+        \multirow{3}{*}{ViT-B/16}
+        & 100 & 217.3 & -0.3384 & 0.9974 & 93.58 & -0.2860 & 0.9954 \\
+        & 200 & 140.6 & -0.3063 & 0.9942 & 48.24 & -0.2375 & 0.9988 \\
+        & 300 & 50.78 & -0.2313 & 0.9092 & 31.70 & -0.2060 & 0.9802 \\
+        \midrule
+        \multirow{3}{*}{ViT-B/28}
+        & 100 & 231.9 & -0.3318 & 0.9952 & 111.8 & -0.2899 & 0.9992 \\
+        & 200 & 152.2 & -0.3037 & 0.9962 & 84.66 & -0.2731 & 0.9987 \\
+        & 300 & 93.08 & -0.2683 & 0.9907 & 63.50 & -0.2528 & 0.9956 \\
+        \midrule
+        \multirow{3}{*}{ViT-B/32}
+        & 100 & 232.3 & -0.3296 & 0.9964 & 107.0 & -0.2831 & 0.9999 \\
+        & 200 & 171.0 & -0.3103 & 0.9993 & 100.6 & -0.2836 & 0.9986 \\
+        & 300 & 109.6 & -0.2788 & 0.9971 & 74.79 & -0.2632 & 0.9943 \\
+        \midrule
+        ViT-L/16 & 300 & 139.6 & -0.2996 & 0.9939 & 29.06 & -0.1937 & 0.9725 \\
+        \midrule
+        ViT-L/32 & 300 & 94.25 & -0.2600 & 0.9872 & 32.71 & -0.1954 & 0.9329 \\
+        \bottomrule
+    \end{tabularx}
+    \caption{\textbf{Summary of dataset-size scaling laws at three training budgets.} ViT-L models are trained only for the 300 epoch baseline training budget.}
+    \label{tab:dataset-size-scaling-laws-summary}
 \end{table}
 
 %----------------------------------------
