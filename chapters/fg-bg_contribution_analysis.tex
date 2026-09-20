@@ -368,7 +368,7 @@ Without mixing, top-1 accuracy collapses very rapidly below the 0.1\% background
     \label{tab:extreme-bg-best-epoch}
 \end{table}
 
-Without mixing, the 1\% background pool (0-1 slice) gives the highest accuracy across the three models. In order to examine this unusual pattern, we take three different 1\% slices and train ViT-S/16 and ViT-B/16 on those 1\% background pools without mixing the original images. No matter which 1\% slice we choose, it gives in all tested scenarios better accuracy than the rest of the background pool sizes. 
+Without mixing, the 1\% background pool (0-1 slice) gives the highest accuracy across the three models. Especially, within ViT-L/16 model 1\% background pool shows the highlight gain. In order to examine this unusual pattern, we take three different 1\% slices and train ViT-S/16 and ViT-B/16 on those new 1\% background pools without mixing the original images. The top-1 accuracy varies across the slices by at most 0.93 pp for ViT-S/16 and 0.70 pp for ViT-B/16. No matter which 1\% slice we choose, all 1\% slices show better performance than bigger background pool sizes. In fact 99-100 slice gives is the strongest of three for ViT-B/16 model (0.16 pp above the standard 0-1 slice) and weakest for the ViT-S/16 model (0.92 pp below the standard 0-1 slice). 
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
