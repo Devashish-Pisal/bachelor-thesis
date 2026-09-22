@@ -8,6 +8,7 @@ Artificial Intelligence (DFKI)** and submitted to **RPTU Kaiserslautern-Landau**
 | Author | Devashish Pisal |
 | First examiner | Prof. Dr. Prof. h.c. Andreas Dengel |
 | Second examiner | Tobias Nauen, M.Sc. |
+| Department | Smart Data & Knowledge Services, DFKI Kaiserslautern |
 | Field | Computer Vision · Vision Transformers · Neural Scaling Laws |
 
 **[Read the current draft → `main.pdf`](main.pdf)** (work in progress, see [Status](#status))
@@ -40,6 +41,8 @@ two questions:
 | Compute budgets | 100 / 200 / 300-epoch baselines, scaled per subset as `S ∝ D^0.6` |
 | Regimes | 3-Augment vs. ForAug + 3-Augment |
 | Compute measured | 113 PFLOPs → 73.2 EFLOPs of training compute |
+| FG × BG grid (Ch. 6) | 4 × 4 foreground/background pool sizes (10 / 25 / 50 / 100 %) for ViT-Ti/16, S/16, S/32, B/16, B/28 at the 300-epoch budget |
+| Background ablation (Ch. 6) | ViT-S/16, B/16, L/16 with the full foreground pool and the background pool cut from 100 % to 0.0001 % (one image), under cosine and no original-image mixing |
 | Training | DFKI Pegasus SLURM cluster, 4 GPUs per run, global batch 2048, seed 42, tracked in W&B |
 
 Because computer vision makes many passes over a finite dataset, the NLP compute-optimal rules do not
@@ -69,23 +72,39 @@ ForAug falls monotonically: **+16.9 pp at 10 % of the data → +3.9 pp at 100 %*
 gains are +2.4 / +3.3 / +5.7 pp for ViT-S/16, ViT-B/16 and ViT-L/16, against +2.3 / +3.5 / +4.5 pp
 reported in the ForAug paper — agreement to within about one point.
 
-**Background diversity looks nearly irrelevant** (analysis in progress). Under the cosine mixing
-schedule, ViT-S/16 shows no major change in validation performance even when the background pool is
-reduced to a *single* image. Chapter 6 quantifies this against foreground diversity over a 4×4 grid.
+**Foreground diversity drives accuracy; background diversity barely moves it.** On the 4 × 4 grid,
+raising the foreground pool from 10 % to 100 % lifts mean top-1 accuracy by 22.9 pp, while varying the
+background pool changes it by only 0.82 pp on average — a ratio of roughly 28:1 (25:1 for top-5, 34:1
+for validation loss), and with no consistent direction: a larger background pool helps in 9 and hurts
+in 11 of the 20 model × foreground-pool cases.
+
+**The dataset-size scaling law is invariant to the background pool.** Refitting `L = aD^α` over the
+foreground pool sizes at each background pool size moves α by at most 0.0096 within a model (all 20
+fits have R² ≥ 0.97) — an order of magnitude below the shift ForAug itself induces (0.1044 for
+ViT-Ti/16). The exponent change in Chapter 5 is therefore attributable to the recombination regime and
+the foreground pool, not to background diversity.
+
+**The original-image mixing schedule matters far more than the background pool.** Under cosine
+mixing, cutting the background pool by six orders of magnitude — down to a single image — costs only
+0.73 / 0.87 / 1.14 pp top-1 for ViT-S/16 / B/16 / L/16. With no mixing at all (OIMS = 0.0), accuracy at
+the *full* background pool is already 12.2–13.2 pp lower, collapses below the 0.1 % pool, and peaks
+early in training; cosine mixing keeps the best epoch at the end of the schedule even for the largest
+model.
 
 > Caveats: single seed throughout; `L∞` is an extrapolated fit parameter far outside the measured
-> compute range, not an achievable-loss prediction; and α here is a Pareto-envelope exponent, not
-> numerically comparable to Kaplan- or Zhai-style compute-optimal exponents.
+> compute range, not an achievable-loss prediction; α on the compute axis is a Pareto-envelope
+> exponent, not numerically comparable to Kaplan- or Zhai-style compute-optimal exponents; the
+> background-invariance claim covers in-distribution validation metrics under cosine mixing only, not
+> the robustness and bias metrics of the ForAug paper; and without mixing every 1 % background slice
+> outperforms larger pools — a non-monotonicity left as an open question.
 
 ## Status
 
 | Chapter | State |
 |---|---|
 | 1 Introduction · 2 Background · 3 Related Work · 4 Experiment Methodology | written |
-| 5 Scaling Law Analysis — setup and results | written |
-| 5 Scaling Law Analysis — discussion | in progress |
-| 6 Foreground-Background Contribution Analysis — setup | written |
-| 6 Foreground-Background Contribution Analysis — results, discussion | in progress |
+| 5 Scaling Law Analysis — setup, results, discussion | written |
+| 6 Foreground-Background Contribution Analysis — setup, results, discussion | written |
 | 7 Conclusion · Abstract · Zusammenfassung | in progress |
 
 ## Layout
@@ -95,6 +114,8 @@ bachelor-thesis/
 ├── main.tex                 # preamble and \include order
 ├── main.pdf                 # compiled thesis (committed)
 ├── references.bib           # BibTeX bibliography
+├── extract_prose.py         # chapters -> PDF-faithful plain text, see Editor setup
+├── prose_generation.txt     # the export commands and what the export resolves
 ├── frontmatter/             # title page, authorship statement, abstract, acronyms
 ├── chapters/                # the seven chapters
 ├── backmatter/appendix.tex  # code listing and extra plots
@@ -161,14 +182,23 @@ Visual Studio Code with the **LaTeX Workshop** (James Yu) and **LTeX+** extensio
 dictionary, disabled rules and false positives are committed under `.vscode/`, so domain vocabulary
 (ViT variants, ForAug, CutMix, …) is shared rather than re-flagged on every machine.
 
-For a proofreading pass, export the chapters to plain text with pandoc:
+For a proofreading pass, export the chapters to plain text with `extract_prose.py`. It resolves what
+pandoc alone cannot — natbib citations from `main.bbl`, `\Cref` numbers from the `.aux` files, `\gls`
+acronyms from `frontmatter/acronyms.tex` — so the output reads exactly as the compiled PDF does: every
+paragraph on a single line, figure and table captions included as their own paragraphs, and no table
+cells, figure text or equations mixed in. It needs pandoc and a completed build
+(`latexmk -pdf main.tex`); the `.tex` sources are never modified.
 
 ```bash
-mkdir -p proofreading
-for file in chapters/*.tex; do
-    pandoc "$file" -f latex -t plain -o "proofreading/$(basename "$file" .tex).txt"
-done
+python3 extract_prose.py                 # chapter files -> proofreading/<chapter>.txt
+python3 extract_prose.py --plan 2000     # also one file per \section -> proofreading/sections/,
+                                         # grouped into <=2000-word batches for proofreading in pieces
+python3 extract_prose.py --no-captions   # body text only, without the figure/table captions
+python3 extract_prose.py --help
 ```
+
+On Windows use `python` instead of `python3`. `--by-section` writes the per-section files without the
+batch listing. `proofreading/` is gitignored; `prose_generation.txt` documents the same commands.
 
 ## Related repository
 
