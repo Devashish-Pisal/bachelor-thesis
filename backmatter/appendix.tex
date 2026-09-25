@@ -1,5 +1,64 @@
 \appendix
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Figures}
+
+
+% SCALING LAW ANALYSIS PLOTS
+
+\begin{figure}[htpb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/delta_gain_bar_chart_all_models_baseline_200.pdf}
+    \caption{\textbf{\emph{ForAug}'s top-1 accuracy delta gain at 200 epoch baseline training budget.} Gain decreases monotonically with dataset size. At 10\% dataset size, the ViT-B/16 model gives the highest gain and ViT-Ti/16 gives a negative gain at 100\% dataset size.}
+    \label{fig:delta-gain-bar-chart-all-models-baseline-200}
+\end{figure}
+\begin{figure}[htpb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/delta_gain_bar_chart_all_models_baseline_100.pdf}
+    \caption{\textbf{\emph{ForAug}'s top-1 accuracy delta gain at 100 epoch baseline training budget.} Bigger models benefit more from \emph{ForAug}. With a decrease in compute, delta gain slightly reduces across models. In particular, the gain of the ViT-Ti/16 model reduces very drastically.}
+    \label{fig:delta-gain-bar-chart-all-models-baseline-100}
+\end{figure}
+\begin{figure}[htpb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/dataset_scaling_comparison_baseline_200.pdf}
+    \caption{\textbf{Dataset-Size scaling laws at 200 epoch baseline training budget.} \emph{ForAug} flattens the scaling exponent and lowers the curves. The gap between the fitted scaling laws of different augmentation regimes shrinks as dataset size increases. ViT-Ti/16 at the 100\% dataset gives negative results for \emph{ForAug}.}
+    \label{fig:dataset-scaling-comparison-baseline-200}
+\end{figure}
+\begin{figure}[htpb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/dataset_scaling_comparison_baseline_100.pdf}
+    \caption{\textbf{Dataset-Size scaling laws at 100 epoch baseline training budget.} The fitted curves of both augmentation regimes within the ViT-B model family are almost parallel to each other. Reducing compute increases the steepness of the curves for augmentation regimes.}
+    \label{fig:dataset-scaling-comparison-baseline-100}
+\end{figure}
+\begin{figure}[htpb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/model_scaling_comparison_baseline_200.pdf}
+    \caption{\textbf{Model size scaling analysis at 200 epoch baseline training budget.} With \emph{ForAug}, the loss minimizer model either stays the same or shifts to a bigger model.}
+    \label{fig:model-scaling-comparison-baseline-200}
+\end{figure}
+\begin{figure}[htpb]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/model_scaling_comparison_baseline_100.pdf}
+    \caption{\textbf{Model size scaling analysis at 100 epoch baseline training budget.} With a decrease in compute, the best-to-worst loss gap of \emph{ForAug} increases.}
+    \label{fig:model-scaling-comparison-baseline-100}
+\end{figure}
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% MASTER TABLES
+
+\chapter{Tables}
+
+\input{backmatter/appendix_scaling_law_master.tex}
+\input{backmatter/appendix_fg_bg_grid_master.tex}
+\input{backmatter/appendix_extreme_bg_master.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 
 % Tighten the chapter head so the listing below fits on a single page.
 % The group keeps this local: every other chapter head is untouched.
@@ -74,68 +133,5 @@ def take_subsets(self, fg_range, bg_range, rank):
 
 
 
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-
-\chapter{Extra Plots}
-
-
-% SCALING LAW ANALYSIS PLOTS
-
-\begin{figure}[htpb]
-    \centering
-    \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/dataset_scaling_comparison_baseline_200.pdf}
-    \caption{\textbf{Dataset-Size scaling laws at 200 epoch baseline training budget.} \emph{ForAug} flattens the scaling exponent and lowers the curves. The gap between the fitted scaling laws of different augmentation regimes shrinks as dataset size increases. ViT-Ti/16 at the 100\% dataset gives negative results for \emph{ForAug}.}
-    \label{fig:dataset-scaling-comparison-baseline-200}
-\end{figure}
-
-\begin{figure}[htpb]
-    \centering
-    \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/dataset_scaling_comparison_baseline_100.pdf}
-    \caption{\textbf{Dataset-Size scaling laws at 100 epoch baseline training budget.} The fitted curves of both augmentation regimes within the ViT-B model family are almost parallel to each other. Reducing compute increases the steepness of the curves for augmentation regimes.}
-    \label{fig:dataset-scaling-comparison-baseline-100}
-\end{figure}
-
-\begin{figure}[htpb]
-    \centering
-    \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/model_scaling_comparison_baseline_200.pdf}
-    \caption{\textbf{Model size scaling analysis at 200 epoch baseline training budget.} With \emph{ForAug}, the loss minimizer model either stays the same or shifts to a bigger model.}
-    \label{fig:model-scaling-comparison-baseline-200}
-\end{figure}
-
-\begin{figure}[htpb]
-    \centering
-    \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/model_scaling_comparison_baseline_100.pdf}
-    \caption{\textbf{Model size scaling analysis at 100 epoch baseline training budget.} With a decrease in compute, the best-to-worst loss gap of \emph{ForAug} increases.}
-    \label{fig:model-scaling-comparison-baseline-100}
-\end{figure}
-
-\begin{figure}[htpb]
-    \centering
-    \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/delta_gain_bar_chart_all_models_baseline_200.pdf}
-    \caption{\textbf{\emph{ForAug}'s top-1 accuracy delta gain at 200 epoch baseline training budget.} Gain decreases monotonically with dataset size. At 10\% dataset size, the ViT-B/16 model gives the highest gain and ViT-Ti/16 gives a negative gain at 100\% dataset size.}
-    \label{fig:delta-gain-bar-chart-all-models-baseline-200}
-\end{figure}
-
-\begin{figure}[htpb]
-    \centering
-    \includegraphics[width=0.8\linewidth]{images/scaling_law_analysis/delta_gain_bar_chart_all_models_baseline_100.pdf}
-    \caption{\textbf{\emph{ForAug}'s top-1 accuracy delta gain at 100 epoch baseline training budget.} Bigger models benefit more from \emph{ForAug}. With a decrease in compute, delta gain slightly reduces across models. In particular, the gain of the ViT-Ti/16 model reduces very drastically.}
-    \label{fig:delta-gain-bar-chart-all-models-baseline-100}
-\end{figure}
-
-
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-% MASTER TABLES
-
-\chapter{Tables}
-
-\input{backmatter/appendix_scaling_law_master.tex}
-\input{backmatter/appendix_fg_bg_grid_master.tex}
-\input{backmatter/appendix_extreme_bg_master.tex}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
