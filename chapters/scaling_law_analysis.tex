@@ -20,7 +20,7 @@ We investigate the effect of \emph{ForAug} on neural scaling laws by varying thr
         \textbf{ImageNet-1k's subsets} & 127k, 319k, 637k, 1.27M \\[2pt]
         \textbf{Augmentation regimes} & 3-Augment, \emph{ForAug} + 3-Augment \\[2pt]
         \textbf{Baseline epochs} & 100, 200, 300 \\
-        \textbf{Baseline steps} & 62k, 124k, 186k \\[2pt]
+        \textbf{Baseline steps} & 62k, 124k, 187k \\[2pt]
         \textbf{Steps-scaling exponent ($\beta$)} & 0.6 \\[2pt]
         \textbf{\gls{oims} of \emph{ForAug}}  & $\cos$ \\
         \bottomrule
@@ -31,26 +31,23 @@ We investigate the effect of \emph{ForAug} on neural scaling laws by varying thr
 
 
 
-We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, ViT-B/28, ViT-B/32, ViT-L/16, and ViT-L/32 models on four subsets of ImageNet-1k with and without \emph{ForAug} augmentation. This results in 64  model-dataset-augmentation combinations ($8\text{ models} \times 4\text{ subsets} \times 2\text{ augmentation regimes} = 64$). To vary the compute, we use three baseline epoch budgets of 100, 200, and 300 epochs, corresponding to 62k, 124k, and 186k baseline optimization steps, respectively. The training lengths for each subset size are scaled using a 0.6 scaling exponent ($\beta$) for each training budget. \Cref{tab:scaling-law-baseline-steps-scaling} reports the scaled steps using $\beta = 0.6$, and \Cref{tab:scaling-law-baseline-epochs-scaling} lists the corresponding scaled epochs for each baseline training budget. Lastly, as an \gls{oims} for \emph{ForAug}, we use cosine annealing, which increasingly mixes original dataset samples over time, because according to \citet{nauenForAugRecombiningForegrounds2025b}, it gives superior performance to  linear annealing and constant mixing.   
+We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, ViT-B/28, ViT-B/32, ViT-L/16, and ViT-L/32 models on four subsets of ImageNet-1k with and without \emph{ForAug} augmentation. This results in 64  model-dataset-augmentation combinations ($8\text{ models} \times 4\text{ subsets} \times 2\text{ augmentation regimes} = 64$). To vary the compute, we use three baseline epoch budgets of 100, 200, and 300 epochs, corresponding to 62k, 124k, and 187k baseline optimization steps, respectively. The training lengths for each subset size are scaled using a 0.6 scaling exponent ($\beta$) for each training budget. \Cref{tab:scaling-law-baseline-scaling} summarizes the scaled steps and the resulting epochs per training budget and dataset size. Lastly, as an \gls{oims} for \emph{ForAug}, we use cosine annealing, which increasingly mixes original dataset samples over time, because according to \citet{nauenForAugRecombiningForegrounds2025b}, it gives superior performance to  linear annealing and constant mixing.   
 
-
+\begin{comment}
 \begin{table}[htbp]
 \centering
 \begin{tabular}{lcccc}
     \toprule
     \textbf{Baseline steps} & \textbf{10\%} & \textbf{25\%} & \textbf{50\%} & \textbf{100\%} \\
     \midrule
-    62k  & 15k & 27k & 41k  & 62k  \\
+    62k  & 16k & 27k & 41k  & 62k  \\
     124k & 31k & 54k & 82k  & 124k \\
-    186k & 46k & 81k & 123k & 186k \\
+    187k & 47k & 81k & 123k & 187k \\
     \bottomrule
 \end{tabular}
 \caption{\textbf{Scaled baseline training steps.} All three baseline optimization step budgets are scaled using $\beta = 0.6$ for each dataset size.}
 \label{tab:scaling-law-baseline-steps-scaling}
 \end{table}
-
-
-
 \begin{table}[htbp]
 \centering
 \begin{tabular}{lcccc}
@@ -64,6 +61,35 @@ We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, ViT-B/28, ViT-B/32, ViT-L/16, 
 \end{tabular}
 \caption{\textbf{Scaled baseline training epochs.} Scaled steps from \Cref{tab:scaling-law-baseline-steps-scaling} are converted to epochs using the number of samples in each subset and constant batch size.}
 \label{tab:scaling-law-baseline-epochs-scaling}
+\end{table}
+\end{comment}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lcccc|cccc}
+        \toprule
+        & \multicolumn{4}{c|}{\textbf{Training Steps}}
+        & \multicolumn{4}{c}{\textbf{Training Epochs}} \\
+        \cmidrule(lr){2-5} \cmidrule(lr){6-9}
+        \textbf{Baseline}
+        & \textbf{10\%} & \textbf{25\%} & \textbf{50\%} & \textbf{100\%}
+        & \textbf{10\%} & \textbf{25\%} & \textbf{50\%} & \textbf{100\%} \\
+        \midrule
+        62k / 100
+        & 16k & 27k & 41k & 62k
+        & 251 & 174 & 132 & 100 \\
+
+        124k / 200
+        & 31k & 54k & 82k & 124k
+        & 502 & 348 & 264 & 200 \\
+
+        187k / 300
+        & 47k & 81k & 123k & 187k
+        & 754 & 522 & 396 & 300 \\
+        \bottomrule
+    \end{tabular}
+    \caption{\textbf{Scaled baseline training steps and epochs.} All three baseline optimization step budgets are scaled using $\beta = 0.6$ for each dataset size and then converted to epochs by using the number of samples in each subset and constant batch size.}
+    \label{tab:scaling-law-baseline-scaling}
 \end{table}
 
 

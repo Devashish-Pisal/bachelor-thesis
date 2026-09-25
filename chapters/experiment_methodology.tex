@@ -143,7 +143,7 @@ According to \citet{nauenForAugRecombiningForegrounds2025b}, \gls{bgs} \emph{all
 \section{Evaluation Metrics}
 \label{sec:evaluation-metrics}
 
-To evaluate the performance of the trained models, we track multiple metrics, such as top-1 validation accuracy, top-5 validation accuracy, and validation loss as well as training loss. These metrics are used to fit the scaling law curves and analyze the performance of ForAug augmentation. Metrics such as scaling exponents/constants, \emph{coefficient of determination} ($R^{2}$), and delta gain ($\Delta$) are derived metrics, which are used to answer the research questions.
+To evaluate the performance of the trained models, we track multiple metrics, such as top-1 validation accuracy, top-5 validation accuracy, and validation loss as well as training loss. These metrics are used to fit the scaling law curves and analyze the performance of ForAug augmentation. All the reported validation loss values in this work are \emph{minimum} validation loss values and for accuracy we use \emph{maximum} top-1/top-5 validation accuracy. Metrics such as scaling exponents/constants, \emph{coefficient of determination} ($R^{2}$), and delta gain ($\Delta$) are derived metrics, which are used to answer the research questions.
 
 We define delta gain for top-1/top-5 validation accuracy as follows:
 \begin{equation}
@@ -190,9 +190,9 @@ To estimate the total training compute of each run, we use programmatically comp
 \label{sec:compute-aware-scaling-methodology}
  
 
-In \gls{nlp} scaling literature, training data and compute have a 1:1 relationship, meaning that in most of the setups compute is increased by increasing the number of training tokens \citep{hoffmannTrainingComputeOptimalLarge2022a,kaplanScalingLawsNeural2020b}. As mentioned in \Cref{subsec:scaling-in-natural-language-processing}, the central finding of \citet{hoffmannTrainingComputeOptimalLarge2022a} is that for a fixed compute budget, model size and the number of training tokens should be scaled up together, in equal proportion. But unlike in \gls{cv}, they do only a single pass over their training data. Therefore, the scaling laws (\Cref{eq:bg-scaling-eq-4,eq:bg-scaling-eq-5}) given by \citet{hoffmannTrainingComputeOptimalLarge2022a} cannot be used to scale the training length for this experiment. 
+In \gls{nlp} scaling literature, training data and compute have a 1:1 relationship, meaning that in most of the setups compute is increased by increasing the number of training tokens \citep{hoffmannTrainingComputeOptimalLarge2022a,kaplanScalingLawsNeural2020b}. As mentioned in \Cref{subsec:scaling-in-natural-language-processing}, the central finding of \citet{hoffmannTrainingComputeOptimalLarge2022a} is that for a fixed compute budget, model size and the number of training tokens should be scaled up together, in equal proportion. But unlike \gls{cv}, \citet{hoffmannTrainingComputeOptimalLarge2022a} do effectively zero repeated passes to train their models. Therefore, the scaling laws (\Cref{eq:bg-scaling-eq-4,eq:bg-scaling-eq-5}) given by \citet{hoffmannTrainingComputeOptimalLarge2022a} cannot be used to scale the training length for this experiment. 
 
-In \gls{cv}, we have limited samples in the datasets; therefore, each sample is shown multiple times to the model. For example, \citet{touvronDeiTIIIRevenge2022} train models on the ImageNet-1k dataset for 400 epochs. But a longer training schedule for a smaller dataset can overfit the model. Therefore, training length should depend on the dataset size. In the reviewed \gls{cv} scaling literature, we could not find any universal rule that could help us to decide the optimal training lengths for our subsets. \citet{zhaiScalingVisionTransformers2022a} use hand-picked steps values ranging from 20k steps up to 6.3M steps. For their experiment, \citet{fanScalingLawsSynthetic2023a} scale the steps linearly based on dataset size in logarithmic space without mentioning any specific formula, and for \gls{clip} models, they keep the training length fixed to 32 epochs. Therefore, we do a small analysis to find a compute-aware steps scaling schedule for our subset sizes. In our analysis, we scale model update steps $(S)$ based on dataset size $(D)$. First, we fix the training baseline budget to 300 epochs, which is 186k steps, and then we scale the baseline steps by using \Cref{eq:steps-scaling} for three different values of $\beta$. For each value of $\beta$, we obtain the number of steps for each subset size. Then we convert those steps back to epochs. \Cref{tab:compute-aware-training} summarizes the derived steps and corresponding epochs.
+In \gls{cv}, we have limited samples in the datasets; therefore, each sample is shown multiple times to the model. For example, \citet{touvronDeiTIIIRevenge2022} train models on the ImageNet-1k dataset for 400 epochs. But a longer training schedule for a smaller dataset can overfit the model. Therefore, training length should depend on the dataset size. In the reviewed \gls{cv} scaling literature, we could not find any universal rule that could help us to decide the optimal training lengths for our subsets. \citet{zhaiScalingVisionTransformers2022a} use hand-picked steps values ranging from 20k steps up to 6.3M steps. For their experiment, \citet{fanScalingLawsSynthetic2023a} scale the steps logarithmically in relationship with dataset size, but they not mention any specific steps-scaling formula, and for \gls{clip} models, they keep the training length fixed to 32 epochs. Therefore, we do a small analysis to find a compute-aware steps scaling schedule for our subset sizes. In our analysis, we scale model update steps $(S)$ based on dataset size $(D)$. First, we fix the training baseline budget to 300 epochs, which is 187k steps, and then we scale the baseline steps by using \Cref{eq:steps-scaling} for three different values of $\beta$. For each value of $\beta$, we obtain the number of steps for each subset size. Then we convert those steps back to epochs. \Cref{tab:compute-aware-training} summarizes the derived steps and corresponding epochs.
 
 \begin{equation}
     S \propto D^{\beta} \qquad \beta \in \{0.6, 0.8, 1.0\}
@@ -211,17 +211,17 @@ In \gls{cv}, we have limited samples in the datasets; therefore, each sample is 
         & \textbf{100\%} & \textbf{50\%} & \textbf{25\%} & \textbf{10\%} \\
         \midrule
         0.6
-        & 186k & 123k & 81k & 46k
+        & 187k & 123k & 81k & 47k
         & 300 & 396 & 522 & 754 \\
         0.8
-        & 186k & 107k & 61k & 29k
+        & 187k & 107k & 62k & 30k
         & 300 & 345 & 396 & 475 \\
         1.0
-        & 186k & 186k & 186k & 186k
+        & 187k & 93k & 47k & 19k
         & 300 & 300 & 300 & 300 \\
         \bottomrule
     \end{tabular}
-    \caption{\textbf{Scaled model update steps and epochs.} We scale the training steps for each subset using \Cref{eq:steps-scaling}. For sublinear scaling exponents 0.6 and 0.8, steps decrease (epochs increase) monotonically, and for exponent 1.0, steps (and epochs) remain constant for each subset.}
+    \caption{\textbf{Scaled model update steps and epochs.} We scale the training steps for each subset using \Cref{eq:steps-scaling}. For sublinear scaling exponents 0.6 and 0.8, steps decrease (epochs increase) monotonically, and for exponent 1.0, steps decrease and epochs remain constant.}
     \label{tab:compute-aware-training}
 \end{table}
 
@@ -246,7 +246,7 @@ L = aD^{\alpha}
 \Cref{fig:steps-scaling-exponent-comparison} illustrates the fitted dataset scaling laws for each value of $\beta$. The larger values of $\beta$ have produced relatively smaller (more negative) values of $\alpha$ and larger values of the constant $a$, but that does not imply a superior step-scaling schedule. The exponent $\alpha$ describes the rate at which validation loss decreases with an increase in dataset size. The loss decreases more rapidly for more negative values of $\alpha$. The fitted scaling laws without \emph{ForAug} are relatively steeper than those with \emph{ForAug}. Consequently, the 3-Augment regime consistently yields smaller $\alpha$ values than the \emph{ForAug} + 3-Augment regime.
 
 
- For both augmentation regimes, as we decrease $\beta$, the $R^2$ value improves, which indicates that the validation-loss behavior across subset sizes is more consistently described by a power law under a smaller step-scaling schedule. The $R^2$ values of $\beta = 1.0$ and $\beta = 0.8$ are relatively smaller compared with the value of $\beta = 0.6$. Therefore, we select $\beta = 0.6$ as a step-scaling exponent for our experiment, which produces the most stable and predictable validation-loss scaling across the investigated dataset sizes. This selected value of $\beta$ should not be interpreted as a global optimal value because, due to compute reasons, we restricted our $\beta$ values to 0.6, 0.8, and 1.0. As per the trend observed in \Cref{fig:steps-scaling-exponent-comparison}, reducing $\beta$ values further could perhaps improve the $R^2$ of the fitted scaling laws even more. 
+ For both augmentation regimes, as we decrease $\beta$, the $R^2$ value improves, which indicates that the validation-loss behavior across subset sizes is more consistently described by a power law under $\beta = 0.6$ step-scaling schedule. The $R^2$ values of $\beta = 1.0$ and $\beta = 0.8$ are relatively smaller compared with the value of $\beta = 0.6$. Therefore, we select $\beta = 0.6$ as a step-scaling exponent for our experiment, which produces the most stable and predictable validation-loss scaling across the investigated dataset sizes and allocates relatively longer training schedules to the smaller subsets, which minimizes the validation loss until convergence. This selected value of $\beta$ should not be interpreted as a global optimal value because, due to compute reasons, we restricted our $\beta$ values to 0.6, 0.8, and 1.0. As per the trend observed in \Cref{fig:steps-scaling-exponent-comparison}, reducing $\beta$ values further could perhaps improve the $R^2$ of the fitted scaling laws even more. 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
