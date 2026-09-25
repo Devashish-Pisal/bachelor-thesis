@@ -1,0 +1,63 @@
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{longtable}{l c r r r r r r r r r r r r}
+\caption{\textbf{Foreground $\times$ Background Pool Diversity: per-run metrics for all 80 cells of the $4\times4$ grid} (5 models, 300-epoch baseline budget, ForAug + 3-Augment). The raw values behind Figures~\ref{fig:fg_bg_heatmaps} and \ref{fig:bg_invariant_scaling} and Tables~\ref{tab:fg_bg_pool_effects} and \ref{tab:bg_invariant_fits}. Each metric group's four columns are the background pool size (10\%/25\%/50\%/100\% of 1{,}274{,}557 images); each row is the foreground pool size, which for this grid is also the training dataset size; accuracies are in per cent. Reading down a column shows the foreground effect, reading across a row the near-absent background effect -- the asymmetry the heatmap renders and the marginal means summarise, visible here per run.}\label{tab:appendix-fg-bg-grid-master}\\
+\toprule
+\textbf{Model} & \textbf{FG pool} &
+\multicolumn{4}{c}{\textbf{$L_{\min}$}} &
+\multicolumn{4}{c}{\textbf{Top-1}} &
+\multicolumn{4}{c}{\textbf{Top-5}} \\
+\cmidrule(lr){3-6}
+\cmidrule(lr){7-10}
+\cmidrule(lr){11-14}
+& & \textbf{10\%} & \textbf{25\%} & \textbf{50\%} & \textbf{100\%}
+& \textbf{10\%} & \textbf{25\%} & \textbf{50\%} & \textbf{100\%}
+& \textbf{10\%} & \textbf{25\%} & \textbf{50\%} & \textbf{100\%} \\
+\midrule
+\endfirsthead
+\multicolumn{14}{l}{\small\itshape (continued from the previous page)} \\
+\toprule
+\textbf{Model} & \textbf{FG pool} &
+\multicolumn{4}{c}{\textbf{$L_{\min}$}} &
+\multicolumn{4}{c}{\textbf{Top-1}} &
+\multicolumn{4}{c}{\textbf{Top-5}} \\
+\cmidrule(lr){3-6}
+\cmidrule(lr){7-10}
+\cmidrule(lr){11-14}
+& & \textbf{10\%} & \textbf{25\%} & \textbf{50\%} & \textbf{100\%}
+& \textbf{10\%} & \textbf{25\%} & \textbf{50\%} & \textbf{100\%}
+& \textbf{10\%} & \textbf{25\%} & \textbf{50\%} & \textbf{100\%} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{14}{r}{\small\itshape Continued on the next page} \\
+\endfoot
+\bottomrule
+\endlastfoot
+ViT-Ti/16 & 100\% & 1.907 & 1.893 & 1.904 & 1.901 & 74.92 & 75.08 & 74.76 & 75.03 & 92.59 & 92.79 & 92.52 & 92.56 \\
+ViT-Ti/16 & 50\% & 2.079 & 2.059 & 2.072 & 2.067 & 70.78 & 71.11 & 70.85 & 71.07 & 90.03 & 90.33 & 90.18 & 90.21 \\
+ViT-Ti/16 & 25\% & 2.306 & 2.324 & 2.323 & 2.312 & 66.15 & 65.73 & 65.84 & 65.68 & 86.85 & 86.53 & 86.66 & 86.79 \\
+ViT-Ti/16 & 10\% & 2.872 & 2.890 & 2.877 & 2.874 & 54.95 & 54.83 & 55.03 & 55.23 & 77.93 & 77.43 & 78.05 & 77.84 \\
+\addlinespace[4pt]
+ViT-S/16 & 100\% & 1.677 & 1.681 & 1.671 & 1.675 & 81.29 & 81.19 & 81.42 & 81.43 & 95.56 & 95.53 & 95.63 & 95.63 \\
+ViT-S/16 & 50\% & 1.950 & 1.939 & 1.942 & 1.942 & 75.64 & 75.78 & 75.59 & 75.54 & 92.05 & 92.25 & 92.06 & 92.13 \\
+ViT-S/16 & 25\% & 2.266 & 2.268 & 2.257 & 2.261 & 68.95 & 69.07 & 69.28 & 69.34 & 87.86 & 87.81 & 87.90 & 87.78 \\
+ViT-S/16 & 10\% & 2.818 & 2.830 & 2.775 & 2.797 & 59.51 & 59.77 & 60.12 & 59.37 & 80.83 & 80.67 & 81.13 & 80.66 \\
+\addlinespace[4pt]
+ViT-S/32 & 100\% & 1.889 & 1.898 & 1.889 & 1.904 & 75.61 & 75.55 & 75.78 & 75.39 & 92.65 & 92.41 & 92.59 & 92.29 \\
+ViT-S/32 & 50\% & 2.219 & 2.191 & 2.183 & 2.193 & 68.73 & 69.22 & 69.39 & 69.02 & 87.96 & 88.31 & 88.45 & 88.23 \\
+ViT-S/32 & 25\% & 2.604 & 2.599 & 2.590 & 2.603 & 61.46 & 61.49 & 61.74 & 61.42 & 82.29 & 82.20 & 82.57 & 82.44 \\
+ViT-S/32 & 10\% & 3.414 & 3.375 & 3.421 & 3.400 & 47.22 & 47.88 & 47.01 & 47.47 & 70.08 & 70.60 & 69.72 & 70.06 \\
+\addlinespace[4pt]
+ViT-B/16 & 100\% & 1.719 & 1.708 & 1.727 & 1.725 & 81.58 & 81.64 & 80.79 & 80.88 & 95.26 & 95.36 & 95.07 & 95.09 \\
+ViT-B/16 & 50\% & 2.022 & 2.047 & 2.019 & 2.017 & 76.39 & 75.07 & 76.30 & 76.66 & 92.39 & 91.12 & 92.22 & 92.43 \\
+ViT-B/16 & 25\% & 2.416 & 2.365 & 2.240 & 2.428 & 68.34 & 68.93 & 71.22 & 67.75 & 85.96 & 86.23 & 89.10 & 85.73 \\
+ViT-B/16 & 10\% & 2.747 & 2.734 & 2.799 & 2.747 & 61.89 & 62.76 & 59.84 & 61.70 & 82.35 & 83.35 & 80.74 & 82.44 \\
+\addlinespace[4pt]
+ViT-B/28 & 100\% & 1.824 & 1.835 & 1.825 & 1.816 & 78.57 & 78.63 & 78.83 & 78.70 & 93.67 & 93.76 & 93.93 & 93.75 \\
+ViT-B/28 & 50\% & 2.200 & 2.182 & 2.191 & 2.198 & 71.47 & 71.95 & 71.79 & 71.43 & 89.42 & 89.61 & 89.55 & 89.42 \\
+ViT-B/28 & 25\% & 2.480 & 2.496 & 2.504 & 2.523 & 65.66 & 65.34 & 65.26 & 64.85 & 85.38 & 85.14 & 85.26 & 85.05 \\
+ViT-B/28 & 10\% & 3.254 & 3.265 & 3.319 & 3.284 & 53.85 & 53.75 & 53.33 & 53.73 & 75.65 & 75.70 & 75.03 & 75.68 \\
+\end{longtable}
+

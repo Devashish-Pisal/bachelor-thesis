@@ -1,0 +1,60 @@
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{longtable}{l c r r r r r r r r r r}
+\caption{\textbf{Extreme Background Pool Ablation: per-run metrics for all 37 completed runs.} The raw values behind Figure~\ref{fig:extreme_bg} and Table~\ref{tab:extreme_bg_best_epoch}. Foreground pool fixed at 100\% and 300-epoch baseline budget throughout, so every run is 300 epochs long. The background pool sweeps from 100\% (1{,}274{,}557 images) down to 0.0001\% (a single image) under both Original Images Mixing Schedules; a dash marks a pool size a schedule was not run at (only ViT-S/16 has the complete cosine sweep). Per schedule: $L_{\min}$ is the minimum validation loss reached over the run, Top-1/Top-5 the maximum validation accuracies in per cent, and each ``at ep.'' the epoch at which the value to its left was reached. The indented rows beneath each 1\% row are the equally sized 1\% background slices taken from elsewhere in the pool, no-mixing schedule only, placed beside the swept 1\% run they are a check on.}\label{tab:appendix-extreme-bg-master}\\
+\toprule
+\textbf{Model} & \textbf{BG pool} &
+\multicolumn{5}{c}{\textbf{No mixing}} &
+\multicolumn{5}{c}{\textbf{Cosine mixing}} \\
+\cmidrule(lr){3-7}
+\cmidrule(lr){8-12}
+& & \textbf{$L_{\min}$} & \textbf{at ep.} & \textbf{Top-1} & \textbf{at ep.} & \textbf{Top-5}
+& \textbf{$L_{\min}$} & \textbf{at ep.} & \textbf{Top-1} & \textbf{at ep.} & \textbf{Top-5} \\
+\midrule
+\endfirsthead
+\multicolumn{12}{l}{\small\itshape (continued from the previous page)} \\
+\toprule
+\textbf{Model} & \textbf{BG pool} &
+\multicolumn{5}{c}{\textbf{No mixing}} &
+\multicolumn{5}{c}{\textbf{Cosine mixing}} \\
+\cmidrule(lr){3-7}
+\cmidrule(lr){8-12}
+& & \textbf{$L_{\min}$} & \textbf{at ep.} & \textbf{Top-1} & \textbf{at ep.} & \textbf{Top-5}
+& \textbf{$L_{\min}$} & \textbf{at ep.} & \textbf{Top-1} & \textbf{at ep.} & \textbf{Top-5} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{12}{r}{\small\itshape Continued on the next page} \\
+\endfoot
+\bottomrule
+\endlastfoot
+ViT-S/16 & 100\% & 2.375 & 173 & 68.22 & 223 & 85.87 & 1.675 & 286 & 81.43 & 299 & 95.63 \\
+ViT-S/16 & 10\% & 2.317 & 222 & 68.72 & 222 & 86.53 & 1.677 & 300 & 81.29 & 295 & 95.56 \\
+ViT-S/16 & 1\% & 2.244 & 210 & 69.80 & 243 & 87.45 & 1.683 & 272 & 81.19 & 299 & 95.49 \\
+ViT-S/16 & \quad$\hookrightarrow$\,49–50 slice & 2.258 & 201 & 69.40 & 216 & 87.22 & -- & -- & -- & -- & -- \\
+ViT-S/16 & \quad$\hookrightarrow$\,99–100 slice & 2.298 & 200 & 68.88 & 247 & 86.78 & -- & -- & -- & -- & -- \\
+ViT-S/16 & 0.1\% & 2.283 & 184 & 68.08 & 212 & 86.60 & 1.694 & 287 & 81.09 & 299 & 95.39 \\
+ViT-S/16 & 0.01\% & 2.573 & 180 & 62.21 & 180 & 82.11 & 1.692 & 287 & 80.95 & 296 & 95.30 \\
+ViT-S/16 & 0.001\% & 2.752 & 185 & 59.27 & 273 & 79.51 & 1.703 & 296 & 80.65 & 294 & 95.24 \\
+ViT-S/16 & 0.0001\% & 2.893 & 182 & 56.18 & 232 & 77.15 & 1.698 & 289 & 80.71 & 297 & 95.20 \\
+\addlinespace[4pt]
+ViT-B/16 & 100\% & 2.312 & 97 & 68.73 & 179 & 86.43 & 1.725 & 188 & 80.88 & 291 & 95.09 \\
+ViT-B/16 & 10\% & 2.312 & 124 & 69.12 & 124 & 86.79 & 1.719 & 188 & 81.58 & 286 & 95.26 \\
+ViT-B/16 & 1\% & 2.243 & 144 & 70.47 & 183 & 87.55 & -- & -- & -- & -- & -- \\
+ViT-B/16 & \quad$\hookrightarrow$\,24–25 slice & 2.231 & 120 & 69.93 & 160 & 87.48 & -- & -- & -- & -- & -- \\
+ViT-B/16 & \quad$\hookrightarrow$\,99–100 slice & 2.235 & 155 & 70.63 & 155 & 87.77 & -- & -- & -- & -- & -- \\
+ViT-B/16 & 0.1\% & 2.314 & 99 & 68.08 & 147 & 86.23 & -- & -- & -- & -- & -- \\
+ViT-B/16 & 0.01\% & 2.644 & 124 & 61.39 & 124 & 81.41 & -- & -- & -- & -- & -- \\
+ViT-B/16 & 0.001\% & 2.859 & 113 & 57.98 & 156 & 79.07 & -- & -- & -- & -- & -- \\
+ViT-B/16 & 0.0001\% & 3.008 & 93 & 53.77 & 122 & 75.46 & 1.793 & 188 & 80.02 & 270 & 94.36 \\
+\addlinespace[4pt]
+ViT-L/16 & 100\% & 2.412 & 64 & 67.09 & 85 & 85.07 & 1.862 & 152 & 79.85 & 296 & 94.01 \\
+ViT-L/16 & 10\% & 2.477 & 73 & 67.12 & 235 & 84.43 & -- & -- & -- & -- & -- \\
+ViT-L/16 & 1\% & 2.357 & 102 & 69.99 & 258 & 87.05 & -- & -- & -- & -- & -- \\
+ViT-L/16 & 0.1\% & 2.459 & 57 & 64.72 & 57 & 83.61 & -- & -- & -- & -- & -- \\
+ViT-L/16 & 0.01\% & 2.828 & 60 & 57.63 & 84 & 78.12 & -- & -- & -- & -- & -- \\
+ViT-L/16 & 0.001\% & 3.074 & 54 & 53.29 & 84 & 74.35 & -- & -- & -- & -- & -- \\
+ViT-L/16 & 0.0001\% & 3.167 & 46 & 53.23 & 276 & 73.54 & 1.920 & 140 & 78.71 & 274 & 93.45 \\
+\end{longtable}
+
