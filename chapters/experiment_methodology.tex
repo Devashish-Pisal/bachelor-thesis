@@ -89,11 +89,8 @@ From the model variants mentioned in \Cref{tab:vit-variants}, we select ViT-Ti, 
 
 To ensure consistency and comparability across datasets, we use the same training configuration for both datasets. Only model, augmentation, dataset size, and training duration (steps/epochs) are the variables. The complete training configuration is summarized in \Cref{tab:training-configuration}. This training setup is adopted from \citet{nauenForAugRecombiningForegrounds2025b} and \citet{touvronTrainingDataefficientImage2021}. As a common baseline augmentation, we use the 3-Augment policy from \citet{touvronDeiTIIIRevenge2022} along with sample-level augmentations like resize, random crop, horizontal flip, and color jitter, and batch-level augmentation like CutMix. These are the downstream augmentations, which are applied to both the recombined and original ImageNet-1k samples during training. 
 
-According to \citet{nauenForAugRecombiningForegrounds2025b}, \gls{bgs} \emph{all} gives better performance than \emph{same} and \emph{original} \gls{bgs}. Therefore, we use \emph{all} as our \gls{bgs} for every training run of \emph{ForAug}. As a background pruning threshold, we use $t_{prune} = 0.8$, which excludes predominantly artificial backgrounds \citep{nauenForAugRecombiningForegrounds2025b}. Following the edge-smoothing procedure of \citet{nauenForAugRecombiningForegrounds2025b}, we apply Gaussian smoothing to the foreground alpha mask during \emph{ForAug}'s recombination stage with a fixed $\sigma=4.0$.
 
-
-
-\begin{table*}[htbp]
+\begin{table*}[!ht]
     \centering
     \begin{tabular*}{\textwidth}{ll}
         \toprule
@@ -137,6 +134,8 @@ According to \citet{nauenForAugRecombiningForegrounds2025b}, \gls{bgs} \emph{all
     \label{tab:training-configuration}
 \end{table*}
 
+
+According to \citet{nauenForAugRecombiningForegrounds2025b}, \gls{bgs} \emph{all} gives better performance than \emph{same} and \emph{original} \gls{bgs}. Therefore, we use \emph{all} as our \gls{bgs} for every training run of \emph{ForAug}. As a background pruning threshold, we use $t_{prune} = 0.8$, which excludes predominantly artificial backgrounds \citep{nauenForAugRecombiningForegrounds2025b}. Following the edge-smoothing procedure of \citet{nauenForAugRecombiningForegrounds2025b}, we apply Gaussian smoothing to the foreground alpha mask during \emph{ForAug}'s recombination stage with a fixed $\sigma=4.0$.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
