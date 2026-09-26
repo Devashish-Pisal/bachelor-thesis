@@ -2,10 +2,9 @@
 \setlength{\tabcolsep}{2.5pt}
 \renewcommand{\arraystretch}{1.05}
 \begin{longtable}{l c c c c r r r r r r r r r r}
-\caption{\textbf{Scaling Law Analysis: metric summary of all 80 runs.} Each row is a combination of model, baseline budget, dataset size, and augmentation regime. The dataset size 10\%/25\%/50\%/100\% of ImageNet-1k corresponds to 127k/319k/637k/1.27M samples. $T$ is the runs final training length obtained after scaling the baseline budget using $\beta = 0.6$, $C$ is the total training compute in EFLOPs, $L_{min}$ is the minimum validation loss achieved throughout the training, top-1 and top-5 are the maximum validation accuracies in percentage. The ``at ep.'' columns mentions the epochs at which the value to its left is reached throughout the training. For ViT-L model family we only consider 300 epoch baseline training budget.}
+\caption{\textbf{Scaling Law Analysis: raw metrics summary across three training budgets of all 80 runs.} Each row is a combination of model, baseline budget, dataset size, and augmentation regime. $D$ is the ImageNet-1k's subset size, $T$ is the runs final training length obtained after scaling the baseline budget using $\beta = 0.6$, $C$ is the total training compute in EFLOPs, $L_{\min}$ is the minimum validation loss achieved throughout the training, top-1 and top-5 are the maximum validation accuracies in percentage. The ``at ep.'' columns mentions the epoch at which the value to its left is first reached throughout the training length. For ViT-L model family we only consider 300 epoch baseline training budget.}\label{tab:appendix-scaling-law-master}\\
 \toprule
-\textbf{Model} & \textbf{Baseline (ep)} & \textbf{$D$} & \textbf{$T$ (ep)} & \textbf{$C$ (EFLOPs)} &
-\multicolumn{5}{c}{\textbf{w/o ForAug}} &
+\textbf{Model} & \textbf{Baseline (ep)} & \textbf{$D$} & \textbf{$T$ (ep)} & \textbf{$C$ (EFLOPs)} & \multicolumn{5}{c}{\textbf{w/o ForAug}} &
 \multicolumn{5}{c}{\textbf{with ForAug}} \\
 \cmidrule(lr){6-10}
 \cmidrule(lr){11-15}
