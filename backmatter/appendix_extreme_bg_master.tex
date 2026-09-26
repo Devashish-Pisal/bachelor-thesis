@@ -2,7 +2,7 @@
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.05}
 \begin{longtable}{l c r r r r r r r r r r}
-\caption{\textbf{Extreme Background Pool Ablation: raw metrics summary of all 37 runs.} Each row is a combination of model, background pool, and mixing schedule. Background pool is reduced from 100\% (1.27M samples) to 0.0001\% (1 sample) for each selected model and for each mixing schedule we report minimum validation loss ($L_{\min}$), maximum top-1 and top-5 accuracy (in percent). Since we keep the foreground pool size fixed to 100\%, all models are trained for 300 epochs. The ``at ep.'' columns mentions the epoch at which the value to its left is first reached throughout the training length. The background pool cells marked with $\hookrightarrow$ highlights different 1\% background pool slice (not 0-1 slice).}\label{tab:appendix-extreme-bg-master}\\
+\caption{\textbf{Extreme Background Pool Ablation: raw metrics summary of all 37 runs.} Each row is a combination of model and background pool, and reports both mixing schedules side by side. The background pool is reduced from 100\% (1.27M samples) to 0.0001\% (1 sample) for each selected model, and for each mixing schedule we report minimum validation loss ($L_{\min}$), maximum top-1 and top-5 accuracy (in percent). Since we keep the foreground pool size fixed to 100\%, all models are trained for 300 epochs. The ``at ep.'' columns mention the epoch at which the value to its left is first reached throughout the training length. The background pool cells marked with $\hookrightarrow$ highlight different 1\% background pool slices (not the 0-1 slice).}\label{tab:appendix-extreme-bg-master}\\
 \toprule
 \textbf{Model} & \textbf{BG pool} &
 \multicolumn{5}{c}{\textbf{No mixing}} &
