@@ -215,7 +215,7 @@ In this section we report our findings about the contribution of foreground and 
 \end{table}
 
 
-For four of the five models at every foreground pool size, the accuracy changes across background pool sizes by only 0.24-0.87 pp. But for ViT-B/16 the top-1 accuracy changes across background pool sizes by 2.9 pp and 3.5 pp at foreground pools of 10\% and 25\%. At 50\% background pool size, the accuracy diverges in opposite directions for 10\% and 25\% foreground pool sizes. These deviations also happen in validation loss. 
+For four of the five models at every foreground pool size, the accuracy changes across background pool sizes by only 0.24-0.87 pp. But for ViT-B/16 the top-1 accuracy changes across background pool sizes by 2.9 pp, 3.5 pp and 1.6 pp at foreground pools of 10\%, 25\% and 50\%. At 50\% background pool size, the accuracy diverges in opposite directions for 10\% and 25\% foreground pool sizes. These deviations also happen in validation loss. 
 
 Since background pool size barely changes the accuracy, the delta gain of the \emph{ForAug} + 3-Augment regime over the standalone 3-Augment regime remains the same across background pool sizes. Therefore, the top-1 delta gain reported in \Cref{subsec:scaling-law-results-gain-across-model-and-dataset-size} using \Cref{eq:delta-gain-def} keeps the background pool size fixed to 100\%. 
 
