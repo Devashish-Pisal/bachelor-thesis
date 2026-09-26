@@ -124,7 +124,7 @@ In this section we report our findings about the contribution of foreground and 
 \subsection{Foreground and Background Pool Diversity}
 \label{subsec:fg-bg-contribution-results-fg-bg-pool-diversity}
 
-\Cref{fig:fg-bg-heatmaps-baseline-300} visualizes the results of this part of the experiment and \Cref{tab:fg-bg-heatmaps-baseline-300} summarizes the change in accuracy when foregrounds and backgrounds are varied for all five selected models. In all scenarios, top-1 accuracy increases with an increase in foreground pool size, and background pool size barely moves the accuracy. Increasing the foreground pool size from 10\% to 100\% raises the average top-1 accuracy by 22.9 pp (averaged over the five models), but across background pool sizes the top-1 accuracy varies by only 0.82 pp (averaged over the 20 model $\times$ foreground-pool combinations). Furthermore, the background effect has no clear monotonic direction, meaning enlarging the background pool from 10\% to 100\% increases the top-1 in 9 and decreases it in 11 of the 20 model $\times$ foreground-pool combinations. 
+\Cref{fig:fg-bg-heatmaps-baseline-300} visualizes the results of this part of the experiment and \Cref{tab:fg-bg-heatmaps-baseline-300} summarizes the change in accuracy when foregrounds and backgrounds are varied for all five selected models. In all scenarios, top-1 accuracy increases with an increase in foreground pool size, and background pool size barely moves the accuracy. Increasing the foreground pool size from 10\% to 100\% raises the average top-1 accuracy by 22.9 pp (averaged over the five models), but across background pool sizes the top-1 accuracy varies by only 0.82 pp (averaged over the 20 model $\times$ foreground-pool combinations). Furthermore, the background effect has no clear monotonic direction, meaning enlarging the background pool from 10\% to 100\% increases the top-1 in 9 and decreases it in 11 of the 20 model $\times$ foreground-pool combinations. All per-run recorded metrics are summarized in the appendix (see \Cref{tab:appendix-fg-bg-grid-master}). 
 
 
 \begin{figure}[htpb]
@@ -362,7 +362,7 @@ The change in $\alpha$ we observe at the 300 epoch training budget between the \
     \label{tab:extreme-bg-best-epoch}
 \end{table}
 
-\Cref{fig:extreme-bg-threshold} shows how cosine and 0.0 (constant) original image mixing schedules affect the model performance at smaller background pool sizes. 
+\Cref{fig:extreme-bg-threshold} shows how cosine and 0.0 (constant) original image mixing schedules affect the model performance at smaller background pool sizes. All per-run recorded metrics are summarized in the appendix (see \Cref{tab:appendix-extreme-bg-master}). 
 
 For the cosine original image mixing schedule, after reducing the background pool size by six orders of magnitude, top-1 accuracy lowers by 0.73 pp (ViT-S/16), 0.87 pp (ViT-B/16), and 1.14 pp (ViT-L/16) and it increases the minimum validation loss by 0.023, 0.067, and 0.057 for ViT-S/16, ViT-B/16, and ViT-L/16 models, respectively. While without original-image mixing, the top-1 accuracy is lowered by 13.2 pp (ViT-S/16), 12.2 pp (ViT-B/16), and 12.8 pp (ViT-L/16) below the cosine mixing. Unlike background pool, when we shrink the foreground pool and mix the original images using cosine annealing the top-1 accuracy declines quickly.
 
