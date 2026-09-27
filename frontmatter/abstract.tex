@@ -4,15 +4,16 @@
 \section*{Abstract}
 
 \begin{center}
-\begin{minipage}[t]{0.7\textwidth}
-	TODO
+\begin{minipage}[t]{0.9\textwidth}
+	Vision scaling studies treat dataset as a homogenous entity, and they ignore the composition of the dataset. We do the first scaling law analysis of \emph{ForAug} augmentation, which alters the composition of dataset, and in addition to that we also investigate the contribution of foregrounds and backgrounds to the neural scaling. Our analysis spans across 8 models, 4 ImageNet-1k's subsets, 3 baseline training budgets, and 2 augmentation regimes. We find that \emph{ForAug} flattens the scaling exponent $|\alpha|$ and lowers prefactor $a$ for every model at every baseline budget. At 300 epoch baseline training budget \emph{ForAug} reduces mean $|\alpha|$ from 0.284 to 0.221. \emph{ForAug} gives the largest gains under data-scarce conditions and its advantage shrinks as data grows. On the Pareto frontier \emph{ForAug} lowers the asymptote $L_{\infty}$ from 1.69 to 1.61, and it also extends the frontier from 3.83 to 5.75 EFLOPs by improving the ViT-S/16 model further with increase in compute. Additionally, we find that with \emph{ForAug} foreground pool diversity is more important than the background pool diversity. Quantitatively, increasing foreground pool size from 10\% to 100\% gives top-1 delta gain of +22.9 pp, while varying background pool size from 10\% to 100\%  moves the top-1 accuracy by only 0.82 pp in non-consistent direction, and shift in $\alpha$ induced by the \emph{ForAug} is invariant to background pool size. After training models on extremely smaller background pools (e.g., 1 background sample) with two different original image mixing schedule, we conclude that mixing schedule is more important than background pool size. 
 \end{minipage}
 \end{center}
 
-\vfill
+\newpage
+
+
 
 \section*{Zusammenfassung}
-
 \begin{center}
 \begin{minipage}[t]{0.7\textwidth}
 	TODO
