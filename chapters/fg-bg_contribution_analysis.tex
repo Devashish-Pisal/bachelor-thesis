@@ -16,7 +16,7 @@ Here we discuss our experimental setups for the foreground-background contributi
 \label{subsec:fg-bg-pool-diversity-setup}
 
 
-We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, and ViT-B/28 on each combination of foreground-background subset, resulting in 16 combinations ($4\text{ FG subsets} \times 4\text{ BG subsets} = 16$) per model, and we evaluate them on ImageNet-1k's validation dataset. For this analysis we only use one baseline training budget of 300 epochs, and it is scaled using the same equation that we define in \Cref{sec:compute-aware-scaling-methodology}. Similar to the scaling law analysis (\Cref{chap:scaling-law-analysis}), here also we use cosine annealing as our \gls{oims}. \Cref{tab:fg-bg-contribution-experimental-matrix} gives an overview of our experimental design for this analysis. 
+We train ViT-Ti/16, ViT-S/16, ViT-S/32, ViT-B/16, and ViT-B/28 on each combination of foreground-background subsets, resulting in 16 combinations ($4\text{ FG subsets} \times 4\text{ BG subsets} = 16$) per model, and we evaluate them on ImageNet-1k's validation dataset. For this analysis we only use one baseline training budget of 300 epochs, and it is scaled using the same equation that we define in \Cref{sec:compute-aware-scaling-methodology}. Similar to the scaling law analysis (\Cref{chap:scaling-law-analysis}), here also we use cosine annealing as our \gls{oims}. \Cref{tab:fg-bg-contribution-experimental-matrix} gives an overview of our experimental design for this analysis. 
 
 
 
@@ -108,7 +108,7 @@ Each row represents the model, \gls{oims}, and the used background subset sizes.
 \end{table}
 
 
-We fix the foreground subset size to 100\% and aggressively reduce the background subset size by orders of magnitude from 100\% (1.27M samples) to 0.0001\% (1 sample). For this ablation study, we use no mixing (0.0) and cosine mixing (\emph{cos}) as our mixing strategy (\gls{oims}), and we limit our model pool to S/16, B/16, and L/16 models. For a 0.0 mixing schedule, we train the selected models on all background subsets. But since with the cosine mixing schedule we do not observe major variation in ViT-S/16's performance even after using only 1 background sample, we decide to skip some insignificant training runs of ViT-B/16 and ViT-L/16 models. We explain this further in \Cref{subsec:fg-bg-contribution-results-extreme-bg-pool-ablation}. The experiment matrix and training configuration of this analysis part are summarized in \Cref{tab:exp-matrix-extreme-bg-size-ablation}. 
+We fix the foreground subset size to 100\% and aggressively reduce the background subset size by orders of magnitude from 100\% (1.27M samples) to 0.0001\% (1 sample). For this ablation study, we use no mixing (0.0) and cosine mixing (\emph{cos}) as our mixing strategies (\glspl{oims}), and we limit our model pool to S/16, B/16, and L/16 models. For a 0.0 mixing schedule, we train the selected models on all background subsets. But since with the cosine mixing schedule we do not observe major variation in ViT-S/16's performance even after using only 1 background sample, we decide to skip some insignificant training runs of ViT-B/16 and ViT-L/16 models. We explain this further in \Cref{subsec:fg-bg-contribution-results-extreme-bg-pool-ablation}. The experiment matrix and training configuration of this analysis part are summarized in \Cref{tab:exp-matrix-extreme-bg-size-ablation}. 
 
 
 
