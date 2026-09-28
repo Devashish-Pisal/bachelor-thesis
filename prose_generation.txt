@@ -1,20 +1,21 @@
-Plain-text export of the chapters (PDF-faithful prose)
-=======================================================
+Plain-text export of the abstract and chapters (PDF-faithful prose)
+====================================================================
 
-extract_prose.py turns each chapter into plain text that reads exactly like main.pdf:
+extract_prose.py turns the abstract and each chapter into plain text that reads exactly like main.pdf:
   - citations from main.bbl                  -> "Nauen et al. [2025a]", "[Kaplan et al., 2020]"
   - \Cref numbers from the .aux files         -> "Figure 5.1", "Section 4.4", "Equation (4.3)"
   - acronyms from frontmatter/acronyms.tex    -> "Vision Transformer (ViT)" on first use, "ViT" after
 Figure and table captions are kept as their own paragraphs ("Figure 5.1: ..."); the
 figure/table bodies, equations and listings are dropped, so no axis label or table cell
 leaks into the prose. Every paragraph is written on ONE line. The .tex sources are never modified.
+abstract.txt holds both the Abstract and the Zusammenfassung; the per-section files split them apart.
 
 Prerequisites: pandoc on PATH, and a completed build (latexmk -pdf main.tex) so that
 main.bbl and the .aux files exist. Output goes to proofreading/ (gitignored).
 
 macOS/Linux:
 
-python3 extract_prose.py                 # chapter files -> proofreading/<chapter>.txt
+python3 extract_prose.py                 # proofreading/abstract.txt + proofreading/<chapter>.txt
 python3 extract_prose.py --plan 2000     # also one file per \section -> proofreading/sections/,
                                          # grouped into <=2000-word batches for proofreading in pieces
 python3 extract_prose.py --no-captions   # body text only, without the figure/table captions

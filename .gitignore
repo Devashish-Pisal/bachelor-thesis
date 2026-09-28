@@ -25,6 +25,7 @@
 # Build folders
 out/
 build/
+__pycache__/
 
 # OS files
 .DS_Store

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the thesis chapters as plain prose that matches the compiled PDF.
+"""Export the thesis abstract and chapters as plain prose that matches the compiled PDF.
 
 pandoc alone drops natbib citations, renders \\gls{} as the bare key and
 cannot number \\Cref{}. This script resolves all three from the build
@@ -14,6 +14,8 @@ Figure and table captions are kept as their own paragraphs ("Figure 5.1: ..."),
 while the figure/table bodies, equations and listings are removed, so no axis
 label or table cell leaks into the prose. --no-captions drops the captions too.
 Each paragraph is written as ONE line (no hard wrapping).
+The abstract (Abstract and Zusammenfassung) goes to abstract.txt, ahead of the
+chapters in reading order.
 The .tex sources are never modified.
 
 Requires pandoc and a completed build (run `latexmk -pdf main.tex` first so
@@ -44,10 +46,10 @@ FLOAT_ENVS = ["table*", "table", "figure*", "figure", "equation*", "equation",
 
 # ----------------------------------------------------------------- inputs
 
-def chapter_files(root):
+def prose_files(root):
     main = (root / "main.tex").read_text()
     return [root / (m.group(1) + ".tex") for m in
-            re.finditer(r'^\s*\\include\{(chapters/[^}]+?)(?:\.tex)?\}', main, re.M)]
+            re.finditer(r'^\s*\\include\{(frontmatter/abstract|chapters/[^}]+?)(?:\.tex)?\}', main, re.M)]
 
 
 def load_acronyms(root):
@@ -248,7 +250,7 @@ def main():
 
     acr, (nums, types), cites, ops = load_acronyms(root), load_labels(root), load_bbl(root), load_math_ops(root)
     used, report, plan = set(), [], []
-    for f in chapter_files(root):
+    for f in prose_files(root):
         tex = expand_math_ops(strip_comments(f.read_text()), ops)
         tex = resolve_gls(tex, acr, used)        # before floats are cut: a first use may sit in a table
         tex = resolve_cites(tex, cites)
@@ -259,9 +261,9 @@ def main():
         leftovers = sorted(set(re.findall(r'\\[A-Za-z]+|\?\?[\w:-]+', plain)))
         report.append((f.stem, len(plain.split()), leftovers))
         if a.by_section:
-            chunks = re.split(r'(?=\\section\{)', tex)
+            chunks = re.split(r'(?=\\section\*?\{)', tex)
             for i, ch in enumerate(chunks):
-                m = re.match(r'\\section\{([^}]*)\}', ch)
+                m = re.match(r'\\section\*?\{([^}]*)\}', ch)
                 title = m.group(1) if m else ("intro" if len(chunks) > 1 else "all")
                 p = to_plain(ch)
                 if len(p.split()) > 5:
@@ -269,13 +271,13 @@ def main():
                     (sec_dir / name).write_text(p)
                     plan.append((name, len(p.split())))
 
-    print(f"{'chapter':32s} {'words':>6s}  unresolved")
+    print(f"{'file':32s} {'words':>6s}  unresolved")
     for stem, words, left in report:
         print(f"{stem:32s} {words:6d}  {' '.join(left) or '-'}")
     print(f"{'total':32s} {sum(w for _, w, _ in report):6d}")
     def rel(p):
         return p.relative_to(root) if p.is_relative_to(root) else p
-    print(f"\nchapter files in {rel(out)}/" + (f", section files in {rel(sec_dir)}/" if a.by_section else ""))
+    print(f"\nabstract and chapter files in {rel(out)}/" + (f", section files in {rel(sec_dir)}/" if a.by_section else ""))
     if a.plan:
         batches, cur, n = [], [], 0
         for name, w in plan:

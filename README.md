@@ -114,7 +114,7 @@ bachelor-thesis/
 ├── main.tex                 # preamble and \include order
 ├── main.pdf                 # compiled thesis (committed)
 ├── references.bib           # BibTeX bibliography
-├── extract_prose.py         # chapters -> PDF-faithful plain text, see Editor setup
+├── extract_prose.py         # abstract + chapters -> PDF-faithful plain text, see Editor setup
 ├── prose_generation.txt     # the export commands and what the export resolves
 ├── frontmatter/             # title page, authorship statement, abstract, acronyms
 ├── chapters/                # the seven chapters
@@ -182,7 +182,7 @@ Visual Studio Code with the **LaTeX Workshop** (James Yu) and **LTeX+** extensio
 dictionary, disabled rules and false positives are committed under `.vscode/`, so domain vocabulary
 (ViT variants, ForAug, CutMix, …) is shared rather than re-flagged on every machine.
 
-For a proofreading pass, export the chapters to plain text with `extract_prose.py`. It resolves what
+For a proofreading pass, export the abstract and chapters to plain text with `extract_prose.py`. It resolves what
 pandoc alone cannot — natbib citations from `main.bbl`, `\Cref` numbers from the `.aux` files, `\gls`
 acronyms from `frontmatter/acronyms.tex` — so the output reads exactly as the compiled PDF does: every
 paragraph on a single line, figure and table captions included as their own paragraphs, and no table
@@ -190,15 +190,17 @@ cells, figure text or equations mixed in. It needs pandoc and a completed build
 (`latexmk -pdf main.tex`); the `.tex` sources are never modified.
 
 ```bash
-python3 extract_prose.py                 # chapter files -> proofreading/<chapter>.txt
+python3 extract_prose.py                 # proofreading/abstract.txt + proofreading/<chapter>.txt
 python3 extract_prose.py --plan 2000     # also one file per \section -> proofreading/sections/,
                                          # grouped into <=2000-word batches for proofreading in pieces
 python3 extract_prose.py --no-captions   # body text only, without the figure/table captions
 python3 extract_prose.py --help
 ```
 
-On Windows use `python` instead of `python3`. `--by-section` writes the per-section files without the
-batch listing. `proofreading/` is gitignored; `prose_generation.txt` documents the same commands.
+On Windows use `python` instead of `python3`. `abstract.txt` holds both the Abstract and the
+Zusammenfassung; the per-section files split them apart. `--by-section` writes the per-section files
+without the batch listing. `proofreading/` is gitignored; `prose_generation.txt` documents the same
+commands.
 
 ## Related repository
 
