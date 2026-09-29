@@ -87,7 +87,7 @@ From the model variants mentioned in \Cref{tab:vit-variants}, we select ViT-Ti, 
 \section{Training Configuration}
 \label{sec:training-configuration}
 
-To ensure consistency and comparability across datasets, we use the same training configuration for both datasets. Only model, augmentation, dataset size, and training duration (steps/epochs) are the variables. The complete training configuration is summarized in \Cref{tab:training-configuration}. This training setup is adopted from \citet{nauenForAugRecombiningForegrounds2025b} and \citet{touvronDeiTIIIRevenge2022}. As a common baseline augmentation, we use the 3-Augment policy from \citet{touvronDeiTIIIRevenge2022} along with sample-level augmentations like resize, random crop, horizontal flip, and color jitter, and batch-level augmentation like CutMix. These are the downstream augmentations, which are applied to both the recombined and original ImageNet-1k samples during training. 
+To ensure consistency and comparability across runs, we use the same training configuration for both augmentation regimes. Only model, augmentation, dataset size, and training duration (steps/epochs) are the variables. The complete training configuration is summarized in \Cref{tab:training-configuration}. This training setup is adopted from \citet{nauenForAugRecombiningForegrounds2025b} and \citet{touvronDeiTIIIRevenge2022}. As a common baseline augmentation, we use the 3-Augment policy from \citet{touvronDeiTIIIRevenge2022} along with sample-level augmentations like resize, random crop, horizontal flip, and color jitter, and batch-level augmentation like CutMix. These are the downstream augmentations, which are applied to both the recombined and original ImageNet-1k samples during training. 
 
 
 \begin{table*}[!ht]
@@ -147,10 +147,10 @@ To evaluate the performance of the trained models, we track multiple metrics, su
 
 We define delta gain for top-1/top-5 validation accuracy as follows:
 \begin{equation}
-    \Delta acc(M, D) = acc_{fornet}(M, D) - acc_{imagenet}(M, D).
+    \Delta \mathrm{acc}(M, D) = \mathrm{acc}_{\text{with ForAug}}(M, D) - \mathrm{acc}_{\text{without ForAug}}(M, D).
     \label{eq:delta-gain-def}
 \end{equation}
-Here, $M$ represents the model, and $D$ stands for the dataset size. Unless explicitly stated otherwise, while comparing the delta gain we use all the samples in the background pool. 
+Here, $M$ represents the model, and $D$ stands for the dataset size, and to report delta gain we always subtract the accuracy of the 3-Augment regime from that of the \emph{ForAug} + 3-Augment regime. Unless explicitly stated otherwise, while comparing the delta gain we use all the samples in the background pool. 
 
 To analyze the quality of the fitted scaling laws, we use  the \emph{coefficient of determination} ($R^{2}$) metric, which is also used by \citet{ghorbaniScalingLawsNeural2021} to quantify the quality of their fitted scaling laws. The mathematical formula of $R^{2}$ is given in \Cref{eq:r-squared}.
 
@@ -164,12 +164,12 @@ In \Cref{eq:r-squared}, $y_i$ is the observed data point, $\hat{y}_i$ is the pre
 
 To estimate the total training compute of each run, we use programmatically computed inference \glspl{flop} reported in \Cref{tab:model-parameter-flops-mapping}. According to \citet{epoch2022estimatingtrainingcompute}, training compute can be estimated with \Cref{eq:org-compute-estimation-formula}. We use the inference \glspl{flop} per image as the number of operations in the forward pass. After substituting it into \Cref{eq:org-compute-estimation-formula}, we get \Cref{eq:derived-compute-estimation-formula}.
 \begin{equation}
-    \text{training\_compute}
+    \text{Training compute}
     =
-    \text{ops\_per\_forward\_pass}
+    \text{Operations per forward pass}
     \times 3
-    \times \text{n\_epochs}
-    \times \text{n\_examples}
+    \times \text{Epochs}
+    \times \text{Samples}
     \label{eq:org-compute-estimation-formula}
 \end{equation}
 \begin{equation}
@@ -178,9 +178,9 @@ To estimate the total training compute of each run, we use programmatically comp
     3 \times
     \text{Inference FLOPs/Image}
     \times
-    \text{Samples}
-    \times
     \text{Epochs}
+    \times
+    \text{Samples}
     \label{eq:derived-compute-estimation-formula}
 \end{equation}
 
