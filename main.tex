@@ -288,7 +288,10 @@
 
 \cleardoublepage                    % Open right (req. for bookmark)
 \pdfbookmark[0]{\contentsname}{toc} % Add TOC to PDF bookmarks
+\begingroup
+\hypersetup{linkcolor=black}        % ToC entries: clickable, but black
 \tableofcontents                    % Print TOC
+\endgroup
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % print acronyms glossary  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
