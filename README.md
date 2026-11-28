@@ -129,7 +129,7 @@ not extrapolated to larger datasets such as ImageNet-21k or JFT.
 ## Citation
 
 ```bibtex
-@mastersthesis{pisal2026foregroundbackground,
+@thesis{pisal2026foregroundbackground,
   author = {Devashish Pisal},
   title  = {Investigating the Contribution of Foreground and Background to Neural Scaling in Vision Models},
   type   = {Bachelor's thesis},
